@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     const { slotId, available } = await request.json();
     if (typeof slotId !== "string" || typeof available !== "boolean") return json({ error: "invalid_input" }, 400);
-    const result = await database("rpc/probe_set_available", { method: "POST", body: JSON.stringify({ p_slot_id: slotId, p_available: available }) });
+    const result = await database("availability", [slotId, available]);
     return json(result, result.ok ? 200 : 409);
   } catch { return json({ error: "update_failed" }, 503); }
 }

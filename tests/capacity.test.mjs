@@ -7,8 +7,8 @@ import { PGlite } from '@electric-sql/pglite';
 test('database capacity, retry identity, and access restrictions', async () => {
   const db = new PGlite();
   try {
-    await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
-    await db.exec(await readFile(new URL('../supabase/migrations/202611240001_deployment_probe.sql', import.meta.url), 'utf8'));
+    await db.exec('create role anon;');
+    await db.exec(await readFile(new URL('../database/migrations/202611240001_deployment_probe.sql', import.meta.url), 'utf8'));
     const slot = '10000000-0000-4000-8000-000000000003';
     const request = randomUUID();
     const reserve = async (id, key) => (await db.query('select public.probe_reserve($1, $2) as result', [id, key])).rows[0].result;

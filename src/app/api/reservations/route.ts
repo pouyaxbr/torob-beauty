@@ -10,7 +10,7 @@ export async function POST(request: Request) {
       const response = await mixin("/api/reservations", { method: "POST", body: JSON.stringify({ slotId, requestId }) });
       return json(await response.json(), response.status);
     }
-    const result = await database("rpc/probe_reserve", { method: "POST", body: JSON.stringify({ p_slot_id: slotId, p_request_id: requestId }) });
+    const result = await database("reserve", [slotId, requestId]);
     return json(result, result.ok ? 200 : 409);
   } catch { return json({ error: "reservation_unconfirmed" }, 503); }
 }

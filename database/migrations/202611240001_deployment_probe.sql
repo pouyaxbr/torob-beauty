@@ -13,8 +13,7 @@ create table public.probe_reservations (
 );
 alter table public.probe_slots enable row level security;
 alter table public.probe_reservations enable row level security;
-revoke all on public.probe_slots, public.probe_reservations from anon, authenticated;
-grant select, insert, update on public.probe_slots, public.probe_reservations to service_role;
+revoke all on public.probe_slots, public.probe_reservations from public;
 
 create function public.probe_reserve(p_slot_id uuid, p_request_id uuid)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
@@ -53,9 +52,8 @@ begin
   return jsonb_build_object('ok', true);
 end;
 $$;
-revoke all on function public.probe_reserve(uuid, uuid) from public, anon, authenticated;
-revoke all on function public.probe_set_available(uuid, boolean) from public, anon, authenticated;
-grant execute on function public.probe_reserve(uuid, uuid), public.probe_set_available(uuid, boolean) to service_role;
+revoke all on function public.probe_reserve(uuid, uuid) from public;
+revoke all on function public.probe_set_available(uuid, boolean) from public;
 
 insert into public.probe_slots(id, title, starts_at) values
 ('10000000-0000-4000-8000-000000000001', 'زمین تنیس آزمایشی', now() + interval '7 days'),

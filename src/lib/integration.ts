@@ -1,3 +1,4 @@
+import { neon } from "@neondatabase/serverless";
 import { timingSafeEqual } from "node:crypto";
 
 export function mode() {
@@ -19,20 +20,17 @@ export function json(data: unknown, status = 200) {
 }
 
 // Only the Mixin deployment receives database credentials.
-export async function database(path: string, init: RequestInit = {}) {
+export async function database(operation: "slots" | "reserve" | "availability", params: unknown[] = []) {
   if (mode() !== "mixin") throw new Error("Database belongs to the Mixin simulator");
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!base || !key) throw new Error("Database configuration is missing");
-  const response = await fetch(`${base}/rest/v1/${path}`, {
-    ...init,
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000),
-    headers: { apikey: key, "Content-Type": "application/json", ...init.headers },
-  });
-  // Do not return upstream errors or credentials to browsers.
-  if (!response.ok) throw new Error("Database request failed");
-  return response.json();
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Database configuration is missing");
+  const sql = neon(url);
+  if (operation === "slots") return sql.query("select id,title,starts_at,available,updated_at from public.probe_slots order by starts_at");
+  const query = operation === "reserve"
+    ? "select public.probe_reserve($1::uuid, $2::uuid) as result"
+    : "select public.probe_set_available($1::uuid, $2::boolean) as result";
+  const rows = await sql.query(query, params);
+  return rows[0].result;
 }
 
 export async function mixin(path: string, init: RequestInit = {}) {

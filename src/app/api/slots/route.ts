@@ -7,6 +7,6 @@ export async function GET() {
       return json(await response.json());
     }
     // Public test inventory has no personal information. Integration uses the same endpoint.
-    return json(await database("probe_slots?select=id,title,starts_at,available,updated_at&order=starts_at.asc"));
+    return json(await database("slots"));
   } catch { return json({ error: "service_unavailable" }, 503); }
 }
