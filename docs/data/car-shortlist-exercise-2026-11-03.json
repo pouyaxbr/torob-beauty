@@ -1,0 +1,27 @@
+{
+  "type": "offline_data_exercise_not_user_test",
+  "source_snapshot": "2026-11-03 11:41 UTC",
+  "scenario": {
+    "budget_toman": 1600000000,
+    "max_odometer_km": 80000,
+    "gearbox": "manual",
+    "cities": [
+      "Tehran",
+      "Rey"
+    ],
+    "payment_preference": "cash"
+  },
+  "numeric_filter_matches": [
+    "gapLM5cV",
+    "gapL80CU",
+    "3572424"
+  ],
+  "requires_cash_price_clarification": [
+    "gapLM5cV"
+  ],
+  "other_candidates": [
+    "gapL80CU",
+    "3572424"
+  ],
+  "interpretation": "All prices are displayed prices, not verified final payable quotes. Rana installment listing needs clarification whether displayed number is full cash price. Hamrah Quik has separately labeled vehicle price and platform inspection report; Divar Quik has seller assessment. No availability, condition, source rights, or user improvement validated."
+}
