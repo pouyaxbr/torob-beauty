@@ -10,11 +10,12 @@ import {
 } from "./catalog.ts";
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
+  source?:{id:string;url:string;label:string;observedAt:string;phone:string|null;bookingUrl:string|null;services:import("../beauty-crawler/model.ts").ObservedService[];attribution:string|null};
   id: string;
   name: string;
   district: string;
   region: string;
-  coordinate: [number, number];
+  coordinate: [number, number]|null;
   audiences: Audience[];
   categories: BeautyCategory[];
   connection: "mixin" | "external" | "contact";
@@ -180,8 +181,9 @@ const specs: Record<string, [number, number]> = {
 };
 export function venueServices(venue: BeautyVenue, selection: BeautySelection) {
   return servicesFor(selection.audience, selection.category)
-    .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))))
+    .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))) && (!venue.source || venue.source.services.some(v=>v.serviceId===s.id)))
     .map((s) => {
+      if(venue.source){const observed=venue.source.services.filter(v=>v.serviceId===s.id),prices=observed.flatMap(v=>v.price!==null?[v.price]:[]),durations=observed.flatMap(v=>v.durationMinutes!==null?[v.durationMinutes]:[]);return {...s,price:prices.length?Math.min(...prices):0,duration:durations.length?Math.min(...durations):0};}
       if(venue.live){const setup=venue.live.venue.beauty!;if(setup.scheduleMode){const offers=(setup.offerings||[]).filter(o=>o.serviceId===s.id&&setup.staff.some(p=>p.id===o.staffId&&p.active));return {...s,duration:offers.length?Math.min(...offers.map(o=>o.duration)):0,price:offers.length?Math.min(...offers.flatMap(o=>[o.price,...(o.priceRules||[]).map(r=>r.price)])):0};}const rows=venue.live.venue.beauty!.calendars.filter(c=>c.serviceIds.includes(s.id)).flatMap(c=>c.rows),prices=rows.flatMap(r=>r.days.map(d=>r.dayPrices?.[String(d)] ?? r.price));return {...s,duration:rows.length?Math.min(...rows.map(r=>Number(r.end.slice(0,2))*60+Number(r.end.slice(3))-Number(r.start.slice(0,2))*60-Number(r.start.slice(3)))):0,price:prices.length?Math.min(...prices):0};}
       return ({
       ...s,
@@ -217,6 +219,7 @@ export const beautyAmenities = [
   "فضای خصوصی",
 ];
 export function venueProviders(venue: BeautyVenue,serviceId?:string|null) {
+  if(venue.source)return [];
   if(venue.live)return venue.live.venue.beauty!.staff.filter(s=>s.active && (!serviceId || (venue.live!.venue.beauty!.scheduleMode ? venue.live!.venue.beauty!.offerings?.some(o=>o.staffId===s.id&&o.serviceId===serviceId) : venue.live!.venue.beauty!.calendars.some(c=>c.staffIds.includes(s.id)&&c.serviceIds.includes(serviceId))))).map(s=>s.id);
   return venue.audiences.includes("women")
     ? ["نگار احمدی", "سارا کریمی"]
@@ -228,7 +231,7 @@ export function allDemoSlots(
   date = selection.date,
   now = Date.now(),
 ): BeautySlot[] {
-  if (venue.connection === "contact") return [];
+  if (venue.source || venue.connection === "contact") return [];
   if (!selection.serviceId)
     return venueServices(venue, selection).flatMap((s) =>
       allDemoSlots(venue, { ...selection, serviceId: s.id }, date, now),

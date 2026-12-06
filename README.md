@@ -103,3 +103,7 @@ npm run dev:design
 * [محدودیت زمان بندی رایگان Vercel](https://vercel.com/docs/cron-jobs/usage-and-pricing)
 * [نمونه باشگاه توچال در الوپلی](https://aloplay.io/fa/tennis/clubs/133)
 * [نمونه زمین یک تنیس پلاز در الو ورزش](https://alo-varzesh.com/products/3455/)
+
+## منابع زیبایی
+
+کاتالوگ زیبایی از داده ذخیره‌شده منابع عمومی خوانده می‌شود؛ باز کردن جستجو کراول ایجاد نمی‌کند. مشاهده قیمت و مسیر رزرو، تایید وقت آزاد نیست. [روش استخراج، بازخوانی و محدودیت داده‌ها](docs/BEAUTY-DATA.md) و [خروجی بررسی](docs/data/beauty-catalog-2026-12-07.json) در مخزن‌اند.

@@ -15,7 +15,8 @@
     "crawl:inspect": "node scripts/inspect-crawler.mjs",
     "crawl:audit": "node scripts/audit-alo-varzesh.mjs",
     "crawl:worker": "node --env-file=.env.local scripts/crawl-worker.mjs",
-    "crawl:report": "node scripts/render-crawler-audit.mjs"
+    "crawl:report": "node scripts/render-crawler-audit.mjs",
+    "crawl:beauty": "node scripts/crawl-beauty.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",

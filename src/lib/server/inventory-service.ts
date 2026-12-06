@@ -24,6 +24,8 @@ const {createExternalCatalog}=await import("./external-catalog.ts");
 const external=await createExternalCatalog(db);
 const {createClubHandoff}=await import("./club-handoff.ts");
 const handoff=await createClubHandoff(db);
+const {createBeautyCatalog}=await import("./beauty-catalog.ts");
+const beautyCatalog=await createBeautyCatalog(db);
 
  const checkout=async(input:any)=>{
   const profile=await shoppers.profile(input.visitorId),customer={firstName:profile.firstName,lastName:profile.lastName,phone:profile.phone};
@@ -54,6 +56,8 @@ const handoff=await createClubHandoff(db);
     return reply(401, { error: "unauthorized" });
   const url = new URL(request.url);
   const token = request.headers.get("x-mixin-session") || undefined;
+  if(url.pathname==="/beauty-catalog"&&request.method==="GET")return reply(200,await beautyCatalog.publicList());
+  if(url.pathname==="/beauty-crawl"&&request.method==="POST")return reply(200,await beautyCatalog.run());
   if(url.pathname==="/crawl" && request.method==="POST")return reply(200,await external.run());
   if (url.pathname !== "/inventory") {
     try {
