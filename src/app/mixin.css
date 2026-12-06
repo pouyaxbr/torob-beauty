@@ -5871,3 +5871,6 @@ html[data-mobile-field-size="16"] .mx-client-voucher { --mx-checkout-field-size:
 .mx-client-booking-bar .booking-selection-lines{inset-inline:max(16px,calc((100vw - 1120px)/2))}
 @media(max-width:600px){.booking-selection-lines{padding:12px 16px}.mx-client-booking-bar .booking-selection-lines{inset-inline:0}}
 .source-service-prices{margin:16px 0 0;display:grid;gap:12px}.source-service-prices>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}.source-service-prices dt{font-weight:500}.source-service-prices dd{margin:0;flex-shrink:0;color:var(--muted);font-size:12px}
+.booking-footer .booking-add-service{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.5}
+.booking-footer .booking-add-service>svg{display:block;flex:0 0 auto}
+.booking-footer .booking-add-service>span{display:block}

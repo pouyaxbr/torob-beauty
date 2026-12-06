@@ -319,7 +319,7 @@ export default function BeautyResults({
                   : "قیمت نهایی در سایت سالن"}
           </strong>
         </div>
-        {detail.connection==="mixin"&&picked&&<button type="button" className="secondary-button" disabled={chosenSlots.length>=6||handoffLoading} onClick={()=>{setBookingCart(chosenSlots);setPicked(null);}}> <Icon name="plus" size={16}/>خدمت دیگر</button>}
+        {detail.connection==="mixin"&&picked&&<button type="button" className="secondary-button booking-add-service" disabled={chosenSlots.length>=6||handoffLoading} onClick={()=>{setBookingCart(chosenSlots);setPicked(null);}}><Icon name="plus" size={16}/><span>خدمت دیگر</span></button>}
         <button
           className="primary-button"
           disabled={detail.connection === "mixin" && (!chosenSlots.length||handoffLoading)}
