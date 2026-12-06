@@ -1,0 +1,24 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {PGlite} from '@electric-sql/pglite';
+import {initialInventory} from '../src/lib/sport/demo-inventory.ts';import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';import {rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';import {liveBeautyVenues} from '../src/lib/beauty/live.ts';import {allDemoSlots,venueServices,venueProviders,providerLabel,candidates} from '../src/lib/beauty/demo.ts';import {scopedInventory} from '../src/lib/sport/mixin-model.ts';import {beautyResourceId} from '../src/lib/beauty/appointments.ts';import {createClubHandoff} from '../src/lib/server/club-handoff.ts';
+function fixture(){const dates=rollingCalendarDates(30),staffId='staff-'+randomUUID(),id=initialInventory.venues[0].id;
+const venue={...initialInventory.venues[0],connection:'mixin',published:true,torobStatus:'connected',siteSlug:'live-beauty',instagram:'https://www.instagram.com/instagram/',beauty:{audience:'women',staff:[{id:staffId,name:'نگار احمدی',active:true}],serviceIds:['haircut','color'],disabledServiceIds:[],calendars:[{id:'calendar-'+randomUUID(),name:'برنامه',staffIds:[staffId],serviceIds:['haircut','color'],from:dates[0],to:dates.at(-1),rolling:true,rows:[{start:'10:00',end:'10:45',price:700000,days:[0,1,2,3,4,5,6]}]}]}};
+return {data:{...initialInventory,venues:[venue]},venue,date:dates[1],staffId,id,resourceId:beautyResourceId(staffId,'haircut')};}
+test('live discovery uses public salon calendars, IDs and prices instead of generated demo schedules',()=>{
+const f=fixture(),v=liveBeautyVenues(f.data)[0],selection={audience:'women',category:'hair',serviceId:'haircut',date:f.date};const slots=allDemoSlots(v,selection);
+assert.equal(slots.length,1);assert.equal(slots[0].time,'10:00');assert.equal(slots[0].duration,45);assert.equal(slots[0].price,700000);assert.equal(slots[0].resourceId,f.resourceId);assert.deepEqual(venueProviders(v,'haircut'),[f.staffId]);assert.equal(providerLabel(v,f.staffId),'نگار احمدی');assert.equal(venueServices(v,selection)[0].price,700000);
+assert.equal(candidates(selection,[v]).length,1);assert.equal(liveBeautyVenues({...f.data,venues:[{...f.venue,torobStatus:'off'}]}).length,0);
+});
+test('public live discovery blocks a specialist across overlapping services without exposing customer details',()=>{
+const f=fixture(),booked=applyInventoryAction(f.data,{type:'set-slot-state',venueId:f.id,date:f.date,courtId:f.resourceId,time:'10:00',state:'reserved',source:'phone',customer:{firstName:'نام',lastName:'تستی',phone:'09120000000'}}),publicData=scopedInventory({data:booked,revision:1}).data,v=liveBeautyVenues(publicData)[0];
+const slots=allDemoSlots(v,{audience:'women',category:'hair',serviceId:'color',date:f.date});assert.equal(slots[0].state,'reserved');assert.equal(slots[0].available,false);assert.ok(!Object.values(publicData.schedules).flat().some(s=>s.customer));
+});
+test('instagram accepts a profile or handle, rejects other domains and supports removal',()=>{
+const f=fixture();const action={type:'club-settings',venueId:f.id,name:f.venue.name,district:f.venue.district,coordinate:f.venue.coordinate,sports:f.venue.sports,amenities:f.venue.amenities,appearance:{mode:'light',color:'red'},bookingWindowDays:30,contactPhone:'',cancellationPolicy:''};
+for(const instagram of ['@sample.salon','instagram.com/sample.salon/','https://www.instagram.com/sample.salon/?x=1']){const next=applyInventoryAction(f.data,{...action,instagram});assert.match(next.venues[0].instagram,/instagram.com\/sample.salon\/$/);}
+assert.throws(()=>applyInventoryAction(f.data,{...action,instagram:'https://evil.test/profile'}));assert.equal(applyInventoryAction(f.data,{...action,instagram:''}).venues[0].instagram,undefined);
+});
+test('beauty handoff revalidates availability and transfers the service, specialist, date and theme once',async()=>{const db=new PGlite();try{
+const f=fixture(),handoff=await createClubHandoff(db),input={venueId:f.id,visitorId:'demo-athlete',selection:{court:f.resourceId,date:f.date,time:'10:00',theme:'dark'}};
+const token=await handoff.issue(f.data,input),claims=await handoff.consume(token),url=new URL(claims.path,'https://mixin.test');assert.equal(url.pathname,'/sites/beauty/live-beauty');assert.equal(url.searchParams.get('court'),f.resourceId);assert.equal(url.searchParams.get('review'),'1');assert.equal(url.searchParams.get('theme'),'dark');assert.equal(await handoff.consume(token),null);
+const booked=applyInventoryAction(f.data,{type:'set-slot-state',venueId:f.id,date:f.date,courtId:f.resourceId,time:'10:00',state:'reserved',source:'phone',customer:{firstName:'نام',lastName:'تستی',phone:'09120000000'}});await assert.rejects(handoff.issue(booked,input));
+}finally{await db.close();}});

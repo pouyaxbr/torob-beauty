@@ -1,0 +1,147 @@
+import { servicesFor, type Audience } from "./catalog.ts";
+import {
+  validateWeeklyProgram,
+  validDate,
+  type WeeklySlot,
+} from "../sport/club-calendar.ts";
+export type BeautyStaff = { id: string; name: string; active: boolean };
+export type BeautyCalendar = {
+  id: string;
+  name: string;
+  staffIds: string[];
+  serviceIds: string[];
+  rolling?: boolean;
+  from: string;
+  to: string;
+  rows: WeeklySlot[];
+};
+export type BeautySetup = {
+  audience: Audience;
+  audiences?: Audience[];
+  staff: BeautyStaff[];
+  serviceIds: string[];
+  disabledServiceIds: string[];
+  calendars: BeautyCalendar[];
+};
+export function beautySetup(value?: BeautySetup): BeautySetup {
+  return (
+    value || {
+      audience: "women",
+      staff: [],
+      serviceIds: [],
+      disabledServiceIds: [],
+      calendars: [],
+    }
+  );
+}
+export function beautyServiceOptions(audience: Audience | Audience[]): ReturnType<typeof servicesFor> {
+  if(Array.isArray(audience)) return [...new Map(audience.flatMap(a=>beautyServiceOptions(a)).map(s=>[s.id,s])).values()];
+  return ["hair", "nails", "makeup", "lashes", "skin"].flatMap((category) =>
+    servicesFor(audience, category as Parameters<typeof servicesFor>[1]),
+  );
+}
+export function validateBeautySetup(input: BeautySetup): BeautySetup {
+  const fail = (message: string): never => {
+    throw Error(message);
+  };
+  if (
+    !input ||
+    !["women", "men"].includes(input.audience) ||
+    !Array.isArray(input.staff) ||
+    !Array.isArray(input.serviceIds) ||
+    !Array.isArray(input.disabledServiceIds) ||
+    !Array.isArray(input.calendars) ||
+    input.staff.length > 100 ||
+    input.calendars.length > 100
+  )
+    fail("اطلاعات نوبت دهی معتبر نیست.");
+  const accepted = input.audiences || [input.audience];
+  if(!Array.isArray(accepted) || !accepted.length || accepted.length>2 || new Set(accepted).size!==accepted.length || accepted.some(a=>!["women","men"].includes(a)) || !accepted.includes(input.audience)) fail("نوع پذیرش سالن معتبر نیست.");
+  const options = beautyServiceOptions(accepted);
+  const unique = (list: unknown): list is string[] =>
+    Array.isArray(list) &&
+    list.every((v) => typeof v === "string" && v.length <= 100) &&
+    new Set(list).size === list.length;
+  if (
+    !unique(input.serviceIds) ||
+    !input.serviceIds.every((id) => options.some((s) => s.id === id)) ||
+    !unique(input.disabledServiceIds) ||
+    !input.disabledServiceIds.every((id) => input.serviceIds.includes(id))
+  )
+    fail("خدمات انتخاب شده معتبر نیستند.");
+  if (
+    !input.staff.every(
+      (s) =>
+        s &&
+        /^staff-[a-f0-9-]{36}$/.test(s.id) &&
+        typeof s.name === "string" &&
+        s.name.trim().length >= 2 &&
+        s.name.length <= 80 &&
+        typeof s.active === "boolean",
+    ) ||
+    new Set(input.staff.map((s) => s.id)).size !== input.staff.length
+  )
+    fail("نام متخصص را بررسی کن.");
+  if (
+    new Set(input.calendars.map((c) => c?.id)).size !== input.calendars.length
+  )
+    fail("شناسه تقویم تکراری است.");
+  const calendars = input.calendars.map((c) => {
+    if (
+      !c ||
+      !/^calendar-[a-f0-9-]{36}$/.test(c.id) ||
+      typeof c.name !== "string" ||
+      !c.name.trim() ||
+      c.name.length > 80 ||
+      !unique(c.staffIds) ||
+      !c.staffIds.length ||
+      !c.staffIds.every((id) => input.staff.some((s) => s.id === id)) ||
+      !unique(c.serviceIds) ||
+      !c.serviceIds.length ||
+      !c.serviceIds.every((id) => input.serviceIds.includes(id)) ||
+      !Array.isArray(c.rows) ||
+      !c.rows.length ||
+      c.rows.length > 96 ||
+      !validDate(c.from) ||
+      !validDate(c.to) ||
+      c.to < c.from
+    )
+      fail("نام تقویم، متخصص و نوع خدمت را بررسی کن.");
+    if(c.rows.some(r=>!r || !Array.isArray(r.days) || !r.days.length || new Set(r.days).size!==r.days.length || r.days.some(d=>!Number.isInteger(d)||d<0||d>6) || (r.dayPrices && Object.entries(r.dayPrices).some(([d,p])=>!r.days.includes(Number(d))||!Number.isSafeInteger(p)||p<=0)))) fail("روزهای هفته و قیمت هر بازه را بررسی کن.");
+    validateWeeklyProgram(c.rows);
+    return {
+      id: c.id,
+      name: c.name.trim(),
+      staffIds: [...c.staffIds],
+      serviceIds: [...c.serviceIds],
+      rolling: true,
+      from: c.from,
+      to: c.to,
+      rows: c.rows.map((r) => ({
+        start: r.start,
+        end: r.end,
+        price: r.price,
+        days: [...r.days],
+        ...(r.dayPrices ? { dayPrices: { ...r.dayPrices } } : {}),
+      })),
+    };
+  });
+  // Parallel offerings are allowed across services, but a specialist/service
+  // pair cannot have two conflicting prices or intervals on the same weekday.
+  for(const person of input.staff)for(const serviceId of input.serviceIds){
+    const rows=calendars.filter(c=>c.staffIds.includes(person.id)&&c.serviceIds.includes(serviceId)).flatMap(c=>c.rows);
+    if(rows.length)validateWeeklyProgram(rows);
+  }
+  return {
+    ...(input.audiences ? {audiences:[...accepted]} : {}),
+    audience: input.audience,
+    staff: input.staff.map((s) => ({
+      id: s.id,
+      name: s.name.trim(),
+      active: s.active,
+    })),
+    serviceIds: [...input.serviceIds],
+    disabledServiceIds: [...input.disabledServiceIds],
+    calendars,
+  };
+}

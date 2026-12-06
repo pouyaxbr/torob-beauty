@@ -1,17 +1,25 @@
 {
-  "name": "torob-sport",
+  "name": "torob-beauty",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test": "node --test tests/*.test.mjs",
-    "test:deployment": "node scripts/check-deployment.mjs"
+    "test:deployment": "node scripts/check-deployment.mjs",
+    "dev:design": "node scripts/dev-design.mjs",
+    "dev:inventory": "node --env-file=.env.local scripts/inventory-server.mjs",
+    "crawl": "node --env-file=.env.local scripts/crawl-sources.mjs",
+    "crawl:inspect": "node scripts/inspect-crawler.mjs",
+    "crawl:audit": "node scripts/audit-alo-varzesh.mjs",
+    "crawl:worker": "node --env-file=.env.local scripts/crawl-worker.mjs",
+    "crawl:report": "node scripts/render-crawler-audit.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -19,8 +27,13 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
+    "@radix-ui/react-slider": "^1.6.1",
+    "@tabler/icons-react": "^3.54.0",
+    "cheerio": "^1.2.0",
+    "leaflet": "^1.9.4",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
-  }
+  },
+  "type": "module"
 }

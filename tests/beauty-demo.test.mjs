@@ -1,0 +1,92 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  allDemoSlots,
+  venueProviders,
+  candidates,
+  demoSlots,
+  daySummary,
+  venueServices,
+} from "../src/lib/beauty/demo.ts";
+const selection = {
+  audience: "women",
+  category: "hair",
+  serviceId: "color",
+  date: "2026-12-10",
+};
+const now = Date.parse("2026-12-10T12:01:00+03:30");
+test("beauty discovery keeps the chosen audience and category", () => {
+  for (const audience of ["men", "women"])
+    for (const category of ["hair", "nails", "makeup", "lashes", "skin"]) {
+      const s = { ...selection, audience, category };
+      assert.equal(
+        candidates(s).length,
+        audience === "men" && ["nails", "makeup", "lashes"].includes(category)
+          ? 0
+          : 4,
+      );
+      for (const v of candidates(s))
+        for (const service of venueServices(v, s)) {
+          assert.ok(service.audiences.includes(audience));
+          assert.equal(service.category, category);
+        }
+    }
+});
+test("appointments exclude elapsed times and respect duration, closing time and discount", () => {
+  const v = candidates(selection)[0],
+    spec = venueServices(v, selection).find(
+      (s) => s.id === selection.serviceId,
+    );
+  const slots = demoSlots(v, selection, selection.date, now);
+  assert.ok(slots.length);
+  for (const s of slots) {
+    const begin = Date.parse(`${selection.date}T${s.time}:00+03:30`),
+      end = Date.parse(`${selection.date}T${s.end}:00+03:30`);
+    assert.ok(begin > now);
+    assert.equal(end - begin, spec.duration * 60000);
+    assert.ok(s.end <= "21:00");
+    assert.equal(s.price, Math.round(s.originalPrice * (1 - v.discount / 100)));
+  }
+});
+test("contact route never invents available appointments", () => {
+  assert.deepEqual(
+    demoSlots(
+      candidates(selection).find((v) => v.connection === "contact"),
+      selection,
+      selection.date,
+      0,
+    ),
+    [],
+  );
+});
+test("a salon calendar summary only counts that salon and selected service", () => {
+  const future = { ...selection, date: "2099-01-05" },
+    v = candidates(future)[0],
+    slots = demoSlots(v, future);
+  const summary = daySummary(future, future.date, v);
+  assert.equal(summary.count, slots.length);
+  assert.equal(summary.minimum, Math.min(...slots.map((s) => s.price)));
+  assert.equal(
+    daySummary({ ...future, serviceId: null }, future.date, v).count,
+    venueServices(v, future).flatMap((s) =>
+      demoSlots(v, { ...future, serviceId: s.id }),
+    ).length,
+  );
+});
+
+test("salon calendar preserves booked and closed slots and keeps staff schedules separate", () => {
+  const s = { ...selection, date: "2099-01-05" },
+    v = candidates(s)[0],
+    slots = allDemoSlots(v, s, s.date, 0);
+  assert.ok(slots.some((x) => x.state === "reserved"));
+  assert.ok(slots.some((x) => x.state === "closed"));
+  for (const person of venueProviders(v)) {
+    const appointments = slots.filter((x) => x.provider === person);
+    assert.ok(appointments.length);
+    for (let i = 1; i < appointments.length; i++)
+      assert.ok(appointments[i].time >= appointments[i - 1].end);
+    const free = appointments.filter((x) => x.available);
+    assert.equal(daySummary(s, s.date, v, person).count, free.length);
+  }
+  assert.ok(demoSlots(v, s, s.date, 0).every((x) => x.available));
+});

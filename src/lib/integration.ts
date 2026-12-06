@@ -7,7 +7,7 @@ export function mode() {
   return value;
 }
 
-export function allowed(request: Request, key: "INTEGRATION_SECRET" | "DEMO_ADMIN_KEY") {
+export function allowed(request: Request, key: "INTEGRATION_SECRET" | "DEMO_ADMIN_KEY" | "INVENTORY_SERVICE_KEY" | "CRON_SECRET") {
   const expected = process.env[key];
   const provided = request.headers.get("authorization")?.replace(/^Bearer /, "");
   if (!expected || expected.length < 24 || !provided) return false;

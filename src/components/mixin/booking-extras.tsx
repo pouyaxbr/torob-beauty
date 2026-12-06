@@ -1,0 +1,89 @@
+"use client";
+import Icon from "../sport/icon";
+import {hasTorobOffer,offerPrice,type OfferVenue} from "../../lib/sport/discounts";
+import { number, price } from "../../lib/sport/catalog";
+import type { ClubService } from "../../lib/sport/mixin-model";
+export default function BookingExtras({
+  services,
+  value,
+  onChange,
+  disabled = false,
+  offer,
+}: {
+  services: ClubService[];
+  value: Record<string, number>;
+  onChange: (value: Record<string, number>) => void;
+  disabled?: boolean;
+  offer?: OfferVenue;
+}) {
+  if (!services.length) return null;
+  return (
+    <section className="mx-booking-extras">
+      <div className="mx-order-payment-heading">
+        <h3>تجهیزات و خدمات</h3>
+        <span className="mx-badge">اختیاری</span>
+      </div>
+      {services.map((service) => {
+        const count = value[service.id] || 0;
+        return (
+          <div className="mx-booking-extra" key={service.id}>
+            <div>
+              <strong>{service.name}</strong>
+              <span>
+                {hasTorobOffer(offer || {}) && <del>{price(service.price)}</del>}{price(offerPrice(offer || {},service.price))}
+                {service.unit === "each" ? " برای هر عدد" : " برای هر سانس"}
+              </span>
+            </div>
+            {service.unit === "each" ? (
+              <div className="mx-extra-counter">
+                <button
+                  type="button"
+                  className="mx-outline"
+                  disabled={disabled || count >= Math.min(10,service.capacity ?? 10)}
+                  aria-label={"افزودن " + service.name}
+                  onClick={() =>
+                    onChange({ ...value, [service.id]: count + 1 })
+                  }
+                >
+                  <Icon name="plus" size={17} />
+                  {!count && "افزودن"}
+                </button>
+                {count > 0 && (
+                  <>
+                    <b>{number(count)}</b>
+                    <button
+                      type="button"
+                      className="mx-outline"
+                      disabled={disabled}
+                      aria-label={"کم کردن " + service.name}
+                      onClick={() =>
+                        onChange({ ...value, [service.id]: count - 1 })
+                      }
+                    >
+                      <Icon name={count === 1 ? "trash" : "minus"} size={17} />
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <label className="check-field">
+                <input
+                  type="checkbox"
+                  aria-label={"افزودن " + service.name}
+                  checked={!!count}
+                  disabled={disabled}
+                  onChange={(event) =>
+                    onChange({
+                      ...value,
+                      [service.id]: event.target.checked ? 1 : 0,
+                    })
+                  }
+                />
+              </label>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
