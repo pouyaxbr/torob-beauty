@@ -20,6 +20,8 @@ import {
   type OrderFilters,
 } from "../../lib/sport/orders";
 import Modal from "./modal";
+import {bookingOrders,filterBookingOrders} from "../../lib/beauty/booking-orders";
+import BookingOrderDetails from "./booking-order-details";
 import Icon from "../sport/icon";
 import PriceRange from "../sport/price-range";
 import DatePicker from "../sport/date-picker";
@@ -68,7 +70,7 @@ export default function Orders({
   const [filterOpen, setFilterOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState("created");
-  const allRows = venueOrders(data, venue.id);
+  const allRows = bookingOrders(venueOrders(data, venue.id));
   const firstOrderDate = allRows.reduce(
     (first, order) => (order.date < first ? order.date : first),
     todayTehran(),
@@ -81,7 +83,7 @@ export default function Orders({
       ),
     ]),
   ];
-  const rows = filterOrders(allRows, filters, query).sort((a, b) =>
+  const rows = filterBookingOrders(allRows, filters, query).sort((a, b) =>
     sort === "amount"
       ? orderTotal(b) - orderTotal(a)
       : sort === "date"
@@ -102,7 +104,7 @@ export default function Orders({
       selectedKey,
   );
   const upcoming = allRows
-    .filter((s) => s.date >= todayTehran() && s.orderStatus !== "cancelled")
+    .filter((s) => s.items.some(i=>i.date>=todayTehran()&&i.orderStatus!=="cancelled"))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
     .slice(0, 4);
   const select = (s: (typeof allRows)[number], mode = "view") => {
@@ -338,15 +340,13 @@ export default function Orders({
                   </span>
                   <span className="mx-order-row-booking">
                     <strong className="mx-order-booking-desktop">
-                      {venue.courts.find((c) => c.id === s.courtId)?.name ||
-                        s.courtName}
+                      {s.items.length>1?s.courtName:(venue.courts.find((c) => c.id === s.courtId)?.name || s.courtName)}
                     </strong>
                     <small className="mx-order-booking-desktop">
                       {dateLabel(s.date)} - {persianDigits(s.time)}
                     </small>
                     <small className="mx-order-booking-mobile">
-                      {venue.courts.find((c) => c.id === s.courtId)?.name ||
-                        s.courtName}{" "}
+                      {s.items.length>1?s.courtName:(venue.courts.find((c) => c.id === s.courtId)?.name || s.courtName)}{" "}
                       - {dateLabel(s.date)} - {persianDigits(s.time)}
                     </small>
                   </span>
@@ -539,7 +539,7 @@ export default function Orders({
               setFilterOpen(false);
             }}
           >
-            نمایش {number(filterOrders(allRows, draft, query).length)} سفارش
+            نمایش {number(filterBookingOrders(allRows, draft, query).length)} سفارش
             <Icon name="check" size={17} />
           </button>
           <button
@@ -569,10 +569,10 @@ export default function Orders({
         busy={pending}
       >
         {selected &&
-          (actionMode === "edit" ? (
+          (selected.items.length>1?<BookingOrderDetails key={selectedKey+actionMode} order={selected} venue={venue} data={data} pending={pending} mode={actionMode} onSave={onSave} onClose={()=>setSelectedKey("")}/>:actionMode === "edit" ? (
             <ReservationEditor
               key={selectedKey}
-              slot={selected}
+              slot={selected.items[0]}
               data={data}
               venue={venue}
               pending={pending}
@@ -581,7 +581,7 @@ export default function Orders({
             />
           ) : actionMode === "cancel" ? (
             <CancelOrder
-              slot={selected}
+              slot={selected.items[0]}
               venue={venue}
               pending={pending}
               onSave={onSave}
@@ -590,7 +590,7 @@ export default function Orders({
           ) : (
             <OrderDetails
               key={selectedKey}
-              slot={selected}
+              slot={selected.items[0]}
               venue={venue}
               pending={pending}
               onSave={onSave}

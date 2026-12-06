@@ -1,0 +1,197 @@
+{
+  "status": "research_pilot_not_production_catalog",
+  "method": "استخراج دستی از صفحات عمومی بررسی شده؛ شناسه سالن مشترک بین منابع هنوز احراز نشده و ادغام خودکار انجام نشده است.",
+  "fieldPolicy": {
+    "missing": "null",
+    "externalRatings": "منبع هر امتیاز حفظ می شود؛ رای های منابع مختلف جمع نمی شوند.",
+    "availability": "فقط با تایید تاریخ و خدمت و متخصص، ظرفیت تلقی شود.",
+    "identity": "نام شبیه به تنهایی برای ادغام کافی نیست؛ تلفن و نشانی یا نقطه دقیق بررسی شوند."
+  },
+  "records": [
+    {
+      "name": "سالن زیبایی إلماه",
+      "city": "تهران",
+      "audience": "women",
+      "categories": [
+        "hair",
+        "nails",
+        "makeup",
+        "lashes",
+        "skin"
+      ],
+      "address": "پاسداران، انتهای کوچه کوکب، مجتمع بینش",
+      "coordinate": null,
+      "phone": null,
+      "rating": {
+        "value": 5,
+        "count": 601,
+        "source": "behtarino"
+      },
+      "services": [
+        {
+          "category": "hair",
+          "sourceName": "پروتئین گرم - تا سرشانه",
+          "variant": "تا سرشانه",
+          "price": 7000000,
+          "currency": "تومان",
+          "durationMinutes": null
+        },
+        {
+          "category": "hair",
+          "sourceName": "پروتئین گرم - تا پایین کتف",
+          "variant": "تا پایین کتف",
+          "price": 11000000,
+          "currency": "تومان",
+          "durationMinutes": null
+        }
+      ],
+      "appointments": null,
+      "source": "behtarino",
+      "url": "https://behtarino.com/p/tibsvaexwa~سالن-زیبایی-و-آرایشگاه-زنانه-إلماه",
+      "evidenceStatus": "previously_observed_public_profile",
+      "caution": "زمان آزاد تایید نشده؛ نمونه قیمت از ممیزی اولیه است. عنوان پروتئین مو با رنگ مو ادغام نمی شود.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "name": "آرایشگاه مردانه آپدیت",
+      "city": "تهران",
+      "audience": "men",
+      "categories": [
+        "hair"
+      ],
+      "address": "پاسداران، ۲۵۶",
+      "coordinate": null,
+      "phone": null,
+      "rating": null,
+      "services": [],
+      "appointments": null,
+      "source": "freshu",
+      "url": "https://freshu.ir/salons/barber/tehran/آرایشگاه-مردانه-آپدیت-dir_osm_node_10013610180",
+      "evidenceStatus": "public_directory",
+      "caution": "تلفن نیمه پنهان است؛ معرفی آرایشگاه، وجود همه خدمات مو یا نوبت آزاد را ثابت نمی کند. انتساب OSM فهرست حفظ شود.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "name": "سالن زیبایی میناکا",
+      "city": "تهران",
+      "audience": "women",
+      "categories": [
+        "makeup"
+      ],
+      "address": "تهران نو، خیابان دماوند، مسیل جاجرود، نبش کوچه غفاری",
+      "coordinate": null,
+      "phone": null,
+      "rating": {
+        "value": 3.5,
+        "count": 4,
+        "source": "maahsho"
+      },
+      "services": [
+        {
+          "category": "makeup",
+          "sourceName": "میکاپ عروس",
+          "price": null,
+          "durationMinutes": null
+        }
+      ],
+      "appointments": null,
+      "source": "maahsho",
+      "url": "https://maahsho.com/place/minaka/",
+      "evidenceStatus": "unclaimed_public_profile",
+      "caution": "نقشه محله است، نه مختصات دقیق. قیمت و ساعت آزاد از ساعت کاری حدس زده نمی شوند.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "name": "عاتکه خاکی",
+      "city": "کرج",
+      "audience": "women",
+      "categories": [
+        "hair",
+        "nails",
+        "makeup",
+        "lashes"
+      ],
+      "address": "بلوار ارم، ساختمان خلیج فارس، بلوک B، واحد ۱۰۹",
+      "coordinate": null,
+      "phone": "09356502663",
+      "instagram": null,
+      "rating": null,
+      "services": [
+        {
+          "category": "nails",
+          "sourceName": "ترمیم ناخن(پودر-ژل)",
+          "price": 700000,
+          "currency": "تومان",
+          "durationMinutes": 90
+        },
+        {
+          "category": "lashes",
+          "sourceName": "اکستنشن مژه",
+          "price": 1100000,
+          "currency": "تومان",
+          "durationMinutes": 90
+        },
+        {
+          "category": "hair",
+          "sourceName": "رنگ و لایت تخصصی",
+          "price": null,
+          "priceType": "negotiable",
+          "durationMinutes": 300
+        }
+      ],
+      "appointments": null,
+      "source": "timeam",
+      "url": "https://timeam.ir/supplier/f8e99fe8-a55e-4f8f-940d-67a99d3ef8f0",
+      "evidenceStatus": "public_service_menu",
+      "caution": "کرج خارج از اسکوپ تهران است؛ فقط برای آزمون نگاشت داده. لینک اینستاگرام تا بررسی href تایید نشود.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "name": "سالن مردانه آریا",
+      "city": "تهران",
+      "audience": "men",
+      "categories": [
+        "hair",
+        "skin"
+      ],
+      "address": "تجریش، خیابان دربندی، کوچه یاس، پلاک ۷",
+      "coordinate": null,
+      "phone": null,
+      "rating": null,
+      "services": [
+        {
+          "category": "hair",
+          "sourceName": "اصلاح مو مردانه",
+          "price": 260000,
+          "currency": "تومان",
+          "durationMinutes": 30
+        },
+        {
+          "category": "hair",
+          "sourceName": "پکیج اصلاح مو و ریش",
+          "price": 380000,
+          "currency": "تومان",
+          "durationMinutes": 45
+        },
+        {
+          "category": "skin",
+          "sourceName": "پاکسازی پوست مردانه",
+          "price": 750000,
+          "currency": "تومان",
+          "durationMinutes": 50
+        }
+      ],
+      "appointments": null,
+      "displayedAppointmentStarts": [
+        "18:00",
+        "18:30",
+        "19:00"
+      ],
+      "source": "zibatoonline",
+      "url": "https://zibatoonline.ir/s/TEHM01/",
+      "evidenceStatus": "public_menu_and_time_labels",
+      "caution": "ساعت ها در پروفایل نمایش داده شدند؛ صفحه بعدی انتخاب نوبت قابل بررسی نبود، پس ظرفیت قابل رزرو تایید نشده است.",
+      "checkedOn": "2026-12-06"
+    }
+  ]
+}

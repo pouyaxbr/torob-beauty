@@ -1,4 +1,6 @@
 "use client";
+import OrderAppointments from "./order-appointments";
+import type {Order} from "../../lib/sport/orders";
 import { useState } from "react";
 import type { ManagedSlot } from "../../lib/sport/demo-inventory";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
@@ -15,13 +17,14 @@ import Modal, { FormActions } from "./modal";
 import Icon from "../sport/icon";
 import { useToast } from "./toasts";
 type Props = {
+  items?:Order[];
   slot: ManagedSlot & { date: string; courtId: string };
   venue: Venue;
   pending: boolean;
   onSave: (action: InventoryAction, message: string) => Promise<boolean>;
   onClose: () => void;
 };
-export function CancelOrder({ slot, venue, pending, onSave, onClose }: Props) {
+export function CancelOrder({ slot, venue, pending, onSave, onClose,items }: Props) {
   const blocked = (slot.payment?.received ?? 0) > 0;
   return (
     <form
@@ -30,22 +33,14 @@ export function CancelOrder({ slot, venue, pending, onSave, onClose }: Props) {
         e.preventDefault();
         if (blocked || pending) return;
         const saved = await onSave(
-          {
-            type: "update-order",
-            venueId: venue.id,
-            date: slot.date,
-            courtId: slot.courtId,
-            time: slot.time,
-            orderNumber: slot.orderNumber!,
-            orderStatus: "cancelled",
-          },
+          items&&items.length>1?{type:'cancel-booking-order',venueId:venue.id,groupId:slot.bookingGroup!}:{type:'update-order',venueId:venue.id,date:slot.date,courtId:slot.courtId,time:slot.time,orderNumber:slot.orderNumber!,orderStatus:'cancelled'},
           "سفارش لغو شد.",
         );
         if (saved) onClose();
       }}
     >
       <div className="mx-order-totals">
-        <strong>{slot.orderNumber}</strong>
+        <strong>{slot.bookingOrderNumber||slot.orderNumber}</strong>
         <span>
           {slot.courtName} - {dateLabel(slot.date)} - {persianDigits(slot.time)}
         </span>
@@ -66,7 +61,7 @@ export function CancelOrder({ slot, venue, pending, onSave, onClose }: Props) {
   );
 }
 export default function OrderDetails({
-  slot,
+  slot,items,
   venue,
   pending,
   onSave,
@@ -79,7 +74,7 @@ export default function OrderDetails({
     [status, setStatus] = useState<"reserved" | "cancelled">(
       cancelled ? "cancelled" : "reserved",
     ),
-    [note, setNote] = useState(slot.internalNote ?? "");
+    [note, setNote] = useState(items&&items.length>1?[...new Set(items.map(i=>i.internalNote?.trim()).filter(Boolean))].join("\n\n"):(slot.internalNote ?? ""));
   const [mode, setMode] = useState(paymentStatus(slot)),
     [amount, setAmount] = useState(String(slot.payment?.received ?? "")),
     [confirmCancel, setConfirmCancel] = useState(false);
@@ -135,15 +130,7 @@ export default function OrderDetails({
                 ? { received }
                 : { orderStatus: status };
           const saved = await onSave(
-            {
-              type: "update-order",
-              venueId: venue.id,
-              date: slot.date,
-              courtId: slot.courtId,
-              time: slot.time,
-              orderNumber: slot.orderNumber!,
-              ...patch,
-            },
+            items&&items.length>1&&tab==='notes'?{type:'note-booking-order',venueId:venue.id,groupId:slot.bookingGroup!,note}:{type:'update-order',venueId:venue.id,date:slot.date,courtId:slot.courtId,time:slot.time,orderNumber:slot.orderNumber!,...patch},
             "اطلاعات سفارش ذخیره شد.",
           );
           if (saved) onClose();
@@ -208,7 +195,7 @@ export default function OrderDetails({
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(
-                        slot.orderNumber ?? "",
+                        slot.bookingOrderNumber||slot.orderNumber||"",
                       );
                       notify("شماره سفارش کپی شد.");
                     } catch {
@@ -216,7 +203,7 @@ export default function OrderDetails({
                     }
                   }}
                 >
-                  <bdi dir="ltr">{slot.orderNumber ?? "ثبت نشده"}</bdi>
+                  <bdi dir="ltr">{slot.bookingOrderNumber||slot.orderNumber||"ثبت نشده"}</bdi>
                   <Icon name="copy" size={17} />
                 </button>
               </div>
@@ -240,42 +227,7 @@ export default function OrderDetails({
                   )}
                 </div>
               </section>
-              <section className="mx-order-overview">
-                <div className="mx-order-heading">
-                  <Icon name="field" size={24} />
-                  <h3>
-                    {venue.courts.find((c) => c.id === slot.courtId)?.name ??
-                      slot.courtName}
-                  </h3>
-                  <span
-                    className={
-                      "mx-badge mx-slot-tag " +
-                      (cancelled ? "closed" : "reserved")
-                    }
-                  >
-                    {cancelled ? "لغو شده" : "رزرو شده"}
-                  </span>
-                </div>
-                <div className="mx-order-when">
-                  <span>
-                    <Icon name="calendar" size={18} />
-                    {dateLabel(slot.date)}
-                  </span>
-                  <span>
-                    <Icon name="clock" size={18} />
-                    <b dir="ltr">
-                      {persianDigits(venue.beauty ? slot.time : slot.time + " - " + endTime)}
-                    </b>
-                    {!venue.beauty && <small>({number(slot.duration)} دقیقه)</small>}
-                  </span>
-                </div>
-                <span className="mx-badge">
-                  {sourceLabels[slot.source ?? ""] ?? "ثبت در تقویم"}
-                </span>
-                <p className="mx-order-created">
-                  زمان ثبت سفارش: {timeStamp(slot.createdAt)}
-                </p>
-              </section>
+              <OrderAppointments venue={venue} items={(items||[slot]).map(i=>({id:i.courtId,name:i.courtName||venue.courts.find(c=>c.id===i.courtId)?.name,date:i.date,time:i.time,duration:i.duration,amount:items&&items.length>1?orderTotal(i):undefined,cancelled:i.orderStatus==='cancelled'}))}/>
               {!!slot.extras?.length && (
                 <section className="mx-order-section">
                   <h3>تجهیزات و خدمات</h3>
@@ -439,6 +391,7 @@ export default function OrderDetails({
         {confirmCancel && (
           <CancelOrder
             slot={slot}
+            items={items}
             venue={venue}
             pending={pending}
             onSave={async (action, message) => {

@@ -25,6 +25,16 @@ const external=await createExternalCatalog(db);
 const {createClubHandoff}=await import("./club-handoff.ts");
 const handoff=await createClubHandoff(db);
 
+ const checkout=async(input:any)=>{
+  const profile=await shoppers.profile(input.visitorId),customer={firstName:profile.firstName,lastName:profile.lastName,phone:profile.phone};
+  const action=input.items?{type:'beauty-cart-checkout' as const,venueId:input.venueId,items:input.items,total:input.total,customer,visitorId:input.visitorId,paymentId:input.requestId,voucher:input.voucher,gatewayType:input.gatewayType}:{type:'demo-checkout' as const,venueId:input.venueId,date:input.date,courtId:input.courtId,time:input.time,total:input.total,extras:input.extras,customer,visitorId:input.visitorId,paymentId:input.requestId,voucher:input.voucher,gatewayType:input.gatewayType};
+  const result=await store.mutate(action,input.revision,input.requestId);
+  const orders=Object.values(result.data.schedules).flat().filter(s=>s.payment?.gateway?.transactionId===input.requestId);
+  return {orderNumber:orders[0]?.bookingOrderNumber||orders[0]?.orderNumber,orderNumbers:[...new Set(orders.map(o=>o.bookingOrderNumber||o.orderNumber))],appointmentCount:orders.length,total:orders.reduce((s,o)=>s+(o.payment?.received||0),0)};
+ };
+ const {createDemoPayments}=await import('./demo-payment.ts');
+ const payments=await createDemoPayments(db,checkout);
+
  await db.exec("create table if not exists sport_service_attempts(id text primary key,count integer not null,expires_at timestamptz not null)");
  async function consumeAttempt(value:string,limit:number){
   const id=createHash("sha256").update(value).digest("hex");
@@ -149,12 +159,16 @@ const handoff=await createClubHandoff(db);
       }
       if(url.pathname==="/public-checkout") {
         if(input.visitorId!=="demo-athlete")return reply(401,{error:"ابتدا وارد حسابت شو."});
-        const profile=await shoppers.profile(input.visitorId);
-        const action={type:"demo-checkout" as const,venueId:input.venueId,date:input.date,courtId:input.courtId,time:input.time,total:input.total,extras:input.extras,customer:{firstName:profile.firstName,lastName:profile.lastName,phone:profile.phone},visitorId:input.visitorId,paymentId:input.requestId,voucher:input.voucher,gatewayType:input.gatewayType};
-        const result=await store.mutate(action,input.revision,input.requestId);
-        const order=Object.values(result.data.schedules).flat().find(s=>s.payment?.gateway?.transactionId===input.requestId);
-        return reply(200,{orderNumber:order?.orderNumber,total:order?.payment?.received});
+        return reply(200,await checkout(input));
       }
+      if(url.pathname==='/payment-create'){
+        const snapshot=await store.read(),venue=snapshot.data.venues.find(v=>v.id===input.venueId&&v.published);
+        if(!venue?.siteSlug)return reply(404,{error:'سالن پیدا نشد.'});
+        const {salonPath}=await import('../beauty/site.ts');return reply(200,await payments.issue(input,salonPath(venue)));
+      }
+      if(url.pathname==='/payment-status')return reply(200,await payments.status(input.token,input.visitorId));
+      if(url.pathname==='/payment-complete')return reply(200,await payments.complete(input.token,input.visitorId,input.outcome));
+
       if (!account) return reply(401, { error: "ابتدا وارد حسابت شو." });
       if(url.pathname==="/owner-reviews" && account.venueId){await reviews.moderate(account.venueId,input);return reply(200,{reviews:await reviews.ownerList(account.venueId)});}
       if (url.pathname === "/password") {

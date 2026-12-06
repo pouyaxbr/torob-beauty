@@ -26,6 +26,8 @@ export function publicManagedSlots(
   return managedSlots(data, venue, date, sport, courtId,todayTehran(now)).map(slot=>{const expired=slotHasStarted(date,slot.time,now);return {...slot,expired,available:slot.available&&!expired};});
 }
 export type ManagedSlot = Slot & {
+  bookingGroup?:string;
+  bookingOrderNumber?:string;
   busy?:boolean;
   expired?:boolean;
   visitorId?: string;

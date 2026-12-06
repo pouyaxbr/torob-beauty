@@ -1,3 +1,4 @@
+import {backfillBookingOrderNumbers} from "../beauty/booking-orders.ts";
 import {migrateManagedDiscountCodes} from "../sport/discounts.ts";
 import {trialPeriod} from "../sport/mixin-model.ts";
 import { createHash } from "node:crypto";
@@ -40,7 +41,7 @@ export async function createInventoryStore(db: Database,clock:()=>number=Date.no
         "select data, revision from sport_demo_inventory where id = 1 for update",
       )
     ).rows[0];
-    const data = migrateManagedDiscountCodes(enableRollingCalendars(backfillOrderNumbers(row.data)));
+    const data = backfillBookingOrderNumbers(migrateManagedDiscountCodes(enableRollingCalendars(backfillOrderNumbers(row.data))));
     if (data !== row.data)
       await tx.query(
         "update sport_demo_inventory set data=$1::jsonb, revision=revision+1 where id=1",
@@ -105,6 +106,7 @@ export async function createInventoryStore(db: Database,clock:()=>number=Date.no
         throw new InventoryError("دسترسی به این باشگاه نداری.", 403);
       if (ownerVenueId && action.type === "put-slot" && !action.originalTime)
         throw new InventoryError("سانس تازه را در برنامه هفتگی بساز.");
+      if(action.type==='beauty-cart-checkout'&&Array.isArray(action.items)&&action.items.some(item=>slotHasStarted(item.date,item.time,clock())))throw new InventoryError("زمان یکی از نوبت‌ها گذشته است.",409);
       const booking=action.type==="demo-checkout" || (action.type==="set-slot-state" && action.state==="reserved") ? action : action.type==="edit-reservation" && (action.target?.date!==action.date || action.target?.time!==action.time || action.target?.courtId!==action.courtId) ? action.target : null;
       if(booking && slotHasStarted(booking.date,booking.time,clock()))throw new InventoryError("زمان شروع این سانس گذشته؛ سانس دیگری را انتخاب کن.",409);
       const courtPhotos =

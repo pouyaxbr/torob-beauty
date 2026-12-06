@@ -1,3 +1,4 @@
+import {mixinPath} from "../../lib/mixin-path";
 import Link from "next/link";
 import Icon from "../sport/icon";
 import CategoryIcon from "../beauty/category-icon";
@@ -39,13 +40,13 @@ export default function MixinPricing() {
   return (
     <div className="mx-site" dir="rtl">
       <header className="mx-marketing-header">
-        <Link className="mx-wordmark" href="/mixin">
+        <Link className="mx-wordmark" href={mixinPath('/mixin')}>
           میکسین<span>سایت ساز کسب و کار شما</span>
         </Link>
         <nav>
           <a href="#plans">تعرفه ها</a>
           <a href="#features">امکانات رزرو</a>
-          <Link href="/mixin/login">
+          <Link href={mixinPath('/mixin/login')}>
             ورود به پنل <Icon name="user" size={17} />
           </Link>
         </nav>
@@ -64,7 +65,7 @@ export default function MixinPricing() {
               اینترنتی، تلفنی و حضوری را از یک پنل مدیریت کن.
             </p>
             <div className="mx-hero-actions">
-              <Link className="mixin-primary" href="/mixin/signup">
+              <Link className="mixin-primary" href={mixinPath('/mixin/signup')}>
                 سایت سالن خودم را بسازم <Icon name="chevron" size={18} />
               </Link>
               <a className="mx-outline" href="#plans">
@@ -153,7 +154,7 @@ export default function MixinPricing() {
                 <del>{number(reservationPlan.annualBeforeDiscount)} تومان</del>
                 <div className="mx-plan-price"><b>{number(reservationPlan.annual)}</b><span>تومان / سال</span></div>
               </div>
-              <Link className="mixin-primary" href="/mixin/signup">
+              <Link className="mixin-primary" href={mixinPath('/mixin/signup')}>
                 شروع دموی رایگان
               </Link>
               <ul>

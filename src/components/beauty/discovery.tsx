@@ -32,6 +32,14 @@ export default function BeautyDiscovery({ today }: { today: string }) {
     [review, setReview] = useState(false),
     [login, setLogin] = useState(false),
     [user, setUser] = useState<Visitor | null>(null);
+  const [urlReady,setUrlReady]=useState(false);
+  const applyingHistory=useRef(false);
+  useEffect(()=>{
+    const read=()=>{const q=new URLSearchParams(location.search),audience=q.get('audience'),category=q.get('category'),date=q.get('date');const valid=(audience==='women'||audience==='men')&&categories.some(c=>c.id===category&&c.active)&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&!Number.isNaN(Date.parse(date!));applyingHistory.current=true;if(valid){setSelection({audience:audience as BeautySelection['audience'],category:category as BeautySelection['category'],date:date!,serviceId:null});setReview(true);}else{setReview(false);setStep(1);}window.scrollTo({top:0,behavior:'instant'});};
+    read();setUrlReady(true);window.addEventListener('popstate',read);return()=>window.removeEventListener('popstate',read);
+  },[]);
+  useEffect(()=>{if(!urlReady)return;if(applyingHistory.current){applyingHistory.current=false;return;}const next=review&&selection.audience&&selection.category?'/search?'+new URLSearchParams({audience:selection.audience,category:selection.category,date:selection.date}):'/';if(location.pathname+location.search!==next)history.pushState(null,'',next);},[urlReady,review,selection.audience,selection.category,selection.date]);
+  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[review,step]);
   const rail = useRef<HTMLDivElement>(null),
     header = useRef<HTMLElement>(null),
     root = useRef<HTMLDivElement>(null);

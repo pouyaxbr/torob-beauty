@@ -72,6 +72,8 @@ export const services: Service[] = [
     label: "ترمیم ناخن",
     audiences: ["women"],
   },
+  {id:"gel-polish-hands",category:"nails",label:"ژلیش دست",audiences:["women"]},
+  {id:"gel-polish-feet",category:"nails",label:"ژلیش پا",audiences:["women"]},
   {
     id: "gel-polish",
     category: "nails",

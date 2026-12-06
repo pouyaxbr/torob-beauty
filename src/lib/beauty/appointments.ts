@@ -14,7 +14,7 @@ export function beautyVenue(venue: Venue, data?:DemoInventory): Venue {
   const setup = beautySetup(venue.beauty);
   const options = beautyServiceOptions(setup.audiences || setup.audience);
   const courts: Court[] = setup.staff.flatMap(person => setup.serviceIds.filter(serviceId =>
-    setup.calendars.some(c => c.staffIds.includes(person.id) && c.serviceIds.includes(serviceId)) ||
+    (setup.scheduleMode ? setup.offerings?.some(o=>o.staffId===person.id&&o.serviceId===serviceId) : setup.calendars.some(c => c.staffIds.includes(person.id) && c.serviceIds.includes(serviceId))) ||
     !!data && (Object.entries(data.schedules).some(([key,slots])=>key.split("/")[0]===venue.id&&key.split("/")[2]===beautyResourceId(person.id,serviceId)&&slots.some(s=>s.state==="reserved")) || data.archivedOrders?.some(o=>o.venueId===venue.id&&o.courtId===beautyResourceId(person.id,serviceId)))
   ).map(serviceId => ({
     id: beautyResourceId(person.id,serviceId),
@@ -45,7 +45,17 @@ export function beautySlots(data: DemoInventory,venue: Venue,date: string,resour
   const result=stored.map(s=>({...s,expired:slotHasStarted(date,s.time,now)}));
   if(person.active && !setup.disabledServiceIds.includes(service.id) && bookingDateAllowed(date,venue.bookingWindowDays || 14,asOf)) {
     const day=new Date(date+"T12:00:00Z").getUTCDay();
-    for(const calendar of setup.calendars.filter(c=>c.staffIds.includes(person.id)&&c.serviceIds.includes(service.id)))
+    if(setup.scheduleMode){
+      const offering=setup.offerings?.find(o=>o.staffId===person.id&&o.serviceId===service.id);
+      const cadence=Math.min(...(setup.offerings||[]).filter(o=>o.staffId===person.id&&!setup.disabledServiceIds.includes(o.serviceId)&&setup.serviceIds.includes(o.serviceId)).map(o=>o.duration));
+      if(offering)for(const calendar of setup.calendars.filter(c=>c.staffIds.includes(person.id)))for(const row of calendar.rows.filter(r=>r.days.includes(day))){
+        for(let start=minute(row.start);start+offering.duration<=minute(row.end);start+=cadence){
+          const time=String(Math.floor(start/60)).padStart(2,"0")+":"+String(start%60).padStart(2,"0");
+          if(result.some(s=>s.time===time))continue;
+          result.push({courtId:resourceId,courtName:`${service.label} - ${person.name}`,time,duration:offering.duration,price:offering.priceRules?.find(r=>r.days.includes(day)&&start>=minute(r.start)&&start<minute(r.end))?.price??offering.price,available:true,state:"open",calendarId:calendar.id,expired:slotHasStarted(date,time,now)});
+        }
+      }
+    }else for(const calendar of setup.calendars.filter(c=>c.staffIds.includes(person.id)&&c.serviceIds.includes(service.id)))
       for(const row of calendar.rows.filter(r=>r.days.includes(day))) {
         const start=minute(row.start),end=minute(row.end);
         if(result.some(s=>start<minute(s.time)+s.duration&&minute(s.time)<end))continue;
@@ -53,8 +63,8 @@ export function beautySlots(data: DemoInventory,venue: Venue,date: string,resour
       }
   }
   const occupied=Object.entries(data.schedules).filter(([k])=>{
-    const [owner,day,id]=k.split("/");return owner===venue.id&&day===date&&id!==resourceId&&beautyResource(id)?.staffId===person.id;
-  }).flatMap(([,slots])=>slots.filter(s=>s.state==="reserved"));
+    const [owner,day,id]=k.split("/");return owner===venue.id&&day===date&&(setup.scheduleMode || id!==resourceId)&&beautyResource(id)?.staffId===person.id;
+  }).flatMap(([,slots])=>slots.filter(s=>s.state==="reserved" || (setup.scheduleMode && s.state==="closed" && !s.busy)));
   return result.map(s=>s.state==="open"&&occupied.some(other=>minute(s.time)<minute(other.time)+other.duration&&minute(other.time)<minute(s.time)+s.duration)
     ? {...s,state:"closed" as const,available:false,busy:true}
     : {...s,available:s.state==="open"&&!s.expired}).sort((a,b)=>a.time.localeCompare(b.time));

@@ -167,6 +167,8 @@ const specs: Record<string, [number, number]> = {
   "nail-extension": [120, 1200000],
   "nail-refill": [90, 800000],
   "gel-polish": [60, 600000],
+  "gel-polish-hands": [60, 600000],
+  "gel-polish-feet": [45, 450000],
   makeup: [90, 1800000],
   bridal: [180, 6500000],
   groom: [90, 1500000],
@@ -180,7 +182,7 @@ export function venueServices(venue: BeautyVenue, selection: BeautySelection) {
   return servicesFor(selection.audience, selection.category)
     .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))))
     .map((s) => {
-      if(venue.live){const rows=venue.live.venue.beauty!.calendars.filter(c=>c.serviceIds.includes(s.id)).flatMap(c=>c.rows),prices=rows.flatMap(r=>r.days.map(d=>r.dayPrices?.[String(d)] ?? r.price));return {...s,duration:rows.length?Math.min(...rows.map(r=>Number(r.end.slice(0,2))*60+Number(r.end.slice(3))-Number(r.start.slice(0,2))*60-Number(r.start.slice(3)))):0,price:prices.length?Math.min(...prices):0};}
+      if(venue.live){const setup=venue.live.venue.beauty!;if(setup.scheduleMode){const offers=(setup.offerings||[]).filter(o=>o.serviceId===s.id&&setup.staff.some(p=>p.id===o.staffId&&p.active));return {...s,duration:offers.length?Math.min(...offers.map(o=>o.duration)):0,price:offers.length?Math.min(...offers.flatMap(o=>[o.price,...(o.priceRules||[]).map(r=>r.price)])):0};}const rows=venue.live.venue.beauty!.calendars.filter(c=>c.serviceIds.includes(s.id)).flatMap(c=>c.rows),prices=rows.flatMap(r=>r.days.map(d=>r.dayPrices?.[String(d)] ?? r.price));return {...s,duration:rows.length?Math.min(...rows.map(r=>Number(r.end.slice(0,2))*60+Number(r.end.slice(3))-Number(r.start.slice(0,2))*60-Number(r.start.slice(3)))):0,price:prices.length?Math.min(...prices):0};}
       return ({
       ...s,
       duration: specs[s.id][0],
@@ -215,7 +217,7 @@ export const beautyAmenities = [
   "فضای خصوصی",
 ];
 export function venueProviders(venue: BeautyVenue,serviceId?:string|null) {
-  if(venue.live)return venue.live.venue.beauty!.staff.filter(s=>s.active && (!serviceId || venue.live!.venue.beauty!.calendars.some(c=>c.staffIds.includes(s.id)&&c.serviceIds.includes(serviceId)))).map(s=>s.id);
+  if(venue.live)return venue.live.venue.beauty!.staff.filter(s=>s.active && (!serviceId || (venue.live!.venue.beauty!.scheduleMode ? venue.live!.venue.beauty!.offerings?.some(o=>o.staffId===s.id&&o.serviceId===serviceId) : venue.live!.venue.beauty!.calendars.some(c=>c.staffIds.includes(s.id)&&c.serviceIds.includes(serviceId))))).map(s=>s.id);
   return venue.audiences.includes("women")
     ? ["نگار احمدی", "سارا کریمی"]
     : ["علی احمدی", "رضا کریمی"];

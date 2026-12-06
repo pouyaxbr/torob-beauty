@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Icon from "../sport/icon";
 import CategoryIcon from "./category-icon";
+import BookingSelection from "../mixin/booking-selection";
 import FitItems from "../sport/fit-items";
 import PriceRange from "../sport/price-range";
 import DateNavigation from "../sport/date-navigation";
@@ -92,6 +93,9 @@ export default function BeautyResults({
     [provider, setProvider] = useState<string | null>(null),
     [tab, setTab] = useState("booking"),
     [review, setReview] = useState(false);
+  const [bookingCart,setBookingCart]=useState<(BeautySlot & {date:string})[]>([]);
+  const chosenSlots=[...bookingCart,...(picked&&!bookingCart.some(s=>s.resourceId===picked.resourceId&&s.date===detailDate&&s.time===picked.time)?[{...picked,date:detailDate}]:[])];
+  const selectionKey=(s:BeautySlot & {date:string})=>s.resourceId+"/"+s.date+"/"+s.time;
   const detail=detailItem ? venues.find(v=>v.id===detailItem.id) || detailItem : null;
   const filters = useRef<HTMLDialogElement>(null),
     details = useRef<HTMLDialogElement>(null);
@@ -250,6 +254,7 @@ export default function BeautyResults({
             ?.id || null,
     );
     setDetailDate(selection.date);
+    setBookingCart([]);
     setPicked(null);
     setProvider(venueProviders(v)[0]);
     setTab("booking");
@@ -268,6 +273,8 @@ export default function BeautyResults({
           (s) => (s.providerId || s.provider) === activeProvider,
         )
       : [];
+  const freeDetailSlots=detailSlots.filter(s=>s.available&&!bookingCart.some(i=>i.date===detailDate&&Number(s.time.slice(0,2))*60+Number(s.time.slice(3))<Number(i.time.slice(0,2))*60+Number(i.time.slice(3))+i.duration&&Number(i.time.slice(0,2))*60+Number(i.time.slice(3))<Number(s.time.slice(0,2))*60+Number(s.time.slice(3))+s.duration));
+  const shownDetailSlots=freeDetailSlots;
   const detailSpec = detail
     ? venueServices(detail, detailSelection).find((s) => s.id === detailService)
     : null;
@@ -279,14 +286,18 @@ export default function BeautyResults({
         : "مشاهده اطلاعات تماس";
   const instagramUrl = instagramProfileUrl(detail?.instagram || null);
   async function continueCheckout(){
-    if(!detail?.live || !picked?.resourceId || handoffLoading)return;
+    if(!detail?.live || !chosenSlots.length || handoffLoading)return;
     setHandoffLoading(true);setHandoffError("");
     try{
       const fresh=await onRefresh();
       const venue=fresh&&liveBeautyVenues(fresh).find(v=>v.id===detail.id);
-      const slot=venue&&allDemoSlots(venue,detailSelection).find(s=>s.resourceId===picked.resourceId&&s.time===picked.time);
-      if(!venue || !slot?.available || slot.price!==picked.price || slot.duration!==picked.duration){setReview(false);setPicked(null);throw Error("وضعیت یا قیمت نوبت تغییر کرده؛ دوباره انتخاب کن.");}
-      const response=await fetch('/api/club-handoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({venueId:venue.id,selection:{court:picked.resourceId,date:detailDate,time:picked.time,theme:dark?'dark':'light',review:'1',source:'torob'}}),signal:AbortSignal.timeout(12000)});
+      for(const item of chosenSlots){
+        const slot=venue&&allDemoSlots(venue,{...detailSelection,date:item.date,serviceId:item.serviceId||null}).find(s=>s.resourceId===item.resourceId&&s.time===item.time);
+        if(!slot?.available || slot.price!==item.price || slot.duration!==item.duration){setReview(false);throw Error("وضعیت یا قیمت نوبت تغییر کرده؛ دوباره انتخاب کن.");}
+      }
+      if(!venue)throw Error('سالن در دسترس نیست.');
+      const items=chosenSlots.map(s=>({specialist:s.providerId,service:s.serviceId,date:s.date,time:s.time})),first=items[0];
+      const response=await fetch('/api/club-handoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({venueId:venue.id,selection:{...first,items,theme:dark?'dark':'light',review:'1',source:'torob'}}),signal:AbortSignal.timeout(12000)});
       const result=await response.json();if(!response.ok)throw Error(result.error || 'انتقال انجام نشد.');
       window.location.assign(result.url);
     }catch(e){setHandoffError((e as Error).message);}finally{setHandoffLoading(false);}
@@ -294,21 +305,22 @@ export default function BeautyResults({
   const footer =
     detail && tab === "booking" && !review ? (
       <div className="dialog-actions booking-footer">
-        <span>
-          مبلغ کل
+        <div className="booking-footer-summary">
+          {detail.connection==="mixin"&&chosenSlots.length>0?<BookingSelection lines={chosenSlots.map(s=>({id:selectionKey(s),label:(venueServices(detail,{...detailSelection,serviceId:s.serviceId||null}).find(v=>v.id===s.serviceId)?.label||"خدمت")+" - "+s.provider,date:s.date,time:s.time,amount:s.price}))} onRemove={id=>{setBookingCart(bookingCart.filter(s=>selectionKey(s)!==id));if(picked&&selectionKey({...picked,date:detailDate})===id)setPicked(null);}}/>:"مبلغ کل"}
           <strong>
-            {picked
-              ? price(picked.price)
+            {chosenSlots.length
+              ? price(chosenSlots.reduce((sum,s)=>sum+s.price,0))
               : detail.connection === "mixin"
                 ? "ابتدا نوبت را انتخاب کن"
                 : detail.connection === "contact"
                   ? "تماس بگیرید"
                   : "قیمت نهایی در سایت سالن"}
           </strong>
-        </span>
+        </div>
+        {detail.connection==="mixin"&&picked&&<button type="button" className="secondary-button" disabled={chosenSlots.length>=6||handoffLoading} onClick={()=>{setBookingCart(chosenSlots);setPicked(null);}}> <Icon name="plus" size={16}/>خدمت دیگر</button>}
         <button
           className="primary-button"
-          disabled={detail.connection === "mixin" && !picked}
+          disabled={detail.connection === "mixin" && (!chosenSlots.length||handoffLoading)}
           onClick={() => {
             if (review) {
               setReview(false);
@@ -325,7 +337,7 @@ export default function BeautyResults({
                 return;
               }
               if(!user){onLogin();return;}
-              setReview(true);
+              void continueCheckout();
             } else
               onNotify(
                 detail.connection === "external"
@@ -827,7 +839,7 @@ export default function BeautyResults({
                           >
                             <span className="service-radio" />
                             <span>
-                              <strong>{s.label}</strong>
+                              <strong>{s.label}</strong><small>{number(detail.live?.venue.beauty?.offerings?.find(o=>o.serviceId===s.id&&o.staffId===activeProvider)?.duration||s.duration)} دقیقه</small>
                             </span>
                           </button>
                         ))}
@@ -881,8 +893,8 @@ export default function BeautyResults({
                         برای دیدن نوبت ها، یک خدمت را انتخاب کن.
                       </p>
                     ) : (
-                      <TimeSlotGrid
-                        slots={detailSlots.map((s) => ({
+                      <>{!shownDetailSlots.length?<div className="mx-empty mx-client-empty"><Icon name="calendar" size={38}/><h3>نوبت آزادی برای این روز نداریم</h3><p>روز دیگری یا متخصص دیگری را انتخاب کن.</p></div>:<TimeSlotGrid
+                        slots={shownDetailSlots.map((s) => ({
                           ...s,
                           stateLabel:
                             s.state === "reserved"
@@ -899,7 +911,7 @@ export default function BeautyResults({
                             detailSlots.find((s) => s.id === id) || null,
                           )
                         }
-                      />
+                      />}</>
                     )}
                   </>
                 )}

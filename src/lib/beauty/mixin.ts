@@ -15,7 +15,10 @@ export type BeautyCalendar = {
   to: string;
   rows: WeeklySlot[];
 };
+export type BeautyOffering = {serviceId:string;staffId:string;price:number;duration:number;priceRules?:{start:string;end:string;days:number[];price:number}[]};
 export type BeautySetup = {
+  scheduleMode?: "working-hours";
+  offerings?:BeautyOffering[];
   audience: Audience;
   audiences?: Audience[];
   staff: BeautyStaff[];
@@ -97,7 +100,7 @@ export function validateBeautySetup(input: BeautySetup): BeautySetup {
       !c.staffIds.length ||
       !c.staffIds.every((id) => input.staff.some((s) => s.id === id)) ||
       !unique(c.serviceIds) ||
-      !c.serviceIds.length ||
+      (!input.scheduleMode && !c.serviceIds.length) ||
       !c.serviceIds.every((id) => input.serviceIds.includes(id)) ||
       !Array.isArray(c.rows) ||
       !c.rows.length ||
@@ -108,7 +111,7 @@ export function validateBeautySetup(input: BeautySetup): BeautySetup {
     )
       fail("نام تقویم، متخصص و نوع خدمت را بررسی کن.");
     if(c.rows.some(r=>!r || !Array.isArray(r.days) || !r.days.length || new Set(r.days).size!==r.days.length || r.days.some(d=>!Number.isInteger(d)||d<0||d>6) || (r.dayPrices && Object.entries(r.dayPrices).some(([d,p])=>!r.days.includes(Number(d))||!Number.isSafeInteger(p)||p<=0)))) fail("روزهای هفته و قیمت هر بازه را بررسی کن.");
-    validateWeeklyProgram(c.rows);
+    validateWeeklyProgram(input.scheduleMode ? c.rows.map(r=>({...r,price:1,dayPrices:undefined})) : c.rows);
     return {
       id: c.id,
       name: c.name.trim(),
@@ -130,9 +133,16 @@ export function validateBeautySetup(input: BeautySetup): BeautySetup {
   // pair cannot have two conflicting prices or intervals on the same weekday.
   for(const person of input.staff)for(const serviceId of input.serviceIds){
     const rows=calendars.filter(c=>c.staffIds.includes(person.id)&&c.serviceIds.includes(serviceId)).flatMap(c=>c.rows);
-    if(rows.length)validateWeeklyProgram(rows);
+    if(!input.scheduleMode && rows.length)validateWeeklyProgram(rows);
   }
+  const offerings=input.offerings || [];
+  if(!Array.isArray(offerings)||offerings.length>1000||offerings.some(o=>!o||!input.serviceIds.includes(o.serviceId)||!input.staff.some(p=>p.id===o.staffId)||!Number.isSafeInteger(o.price)||o.price<=0||o.price>100000000||!Number.isInteger(o.duration)||o.duration<5||o.duration>720||o.duration%5!==0)||new Set(offerings.map(o=>o.staffId+"/"+o.serviceId)).size!==offerings.length)fail("قیمت و مدت هر خدمت و متخصص را بررسی کن؛ مدت باید مضربی از ۵ دقیقه باشد.");
+  for(const offering of offerings){if(offering.priceRules){if(!Array.isArray(offering.priceRules)||offering.priceRules.length>40)fail('بازه‌های قیمت معتبر نیستند.');if(offering.priceRules.some(r=>!r||!Array.isArray(r.days)||new Set(r.days).size!==r.days.length||r.days.some(d=>!Number.isInteger(d)||d<0||d>6)||!Number.isSafeInteger(r.price)||r.price>100000000))fail('روزها و مبلغ بازه قیمت را بررسی کن.');validateWeeklyProgram(offering.priceRules);}}
+  if(input.scheduleMode && input.scheduleMode!=="working-hours")fail("نوع برنامه معتبر نیست.");
+  if(input.scheduleMode)for(const person of input.staff){const rows=calendars.filter(c=>c.staffIds.includes(person.id)).flatMap(c=>c.rows);if(rows.length)validateWeeklyProgram(rows.map(r=>({...r,price:1,dayPrices:undefined})));}
   return {
+    ...(input.scheduleMode ? {scheduleMode:input.scheduleMode} : {}),
+    ...(input.offerings ? {offerings:offerings.map(o=>({...o}))} : {}),
     ...(input.audiences ? {audiences:[...accepted]} : {}),
     audience: input.audience,
     staff: input.staff.map((s) => ({
@@ -144,4 +154,22 @@ export function validateBeautySetup(input: BeautySetup): BeautySetup {
     disabledServiceIds: [...input.disabledServiceIds],
     calendars,
   };
+}
+
+// Convert legacy rows to staff working windows only when the owner saves the new schedule.
+export function workingCalendars(setup:BeautySetup):BeautyCalendar[]{
+ if(setup.scheduleMode)return setup.calendars;
+ const used=new Set<string>();
+ return setup.staff.flatMap(person=>{
+  const source=setup.calendars.filter(c=>c.staffIds.includes(person.id));if(!source.length)return [];
+  const grouped=new Map<string,WeeklySlot>();
+  for(let day=0;day<7;day++){
+   const ranges=source.flatMap(c=>c.rows.filter(r=>r.days.includes(day)).map(r=>({start:r.start,end:r.end}))).sort((a,b)=>a.start.localeCompare(b.start));
+   const merged:{start:string;end:string}[]=[];
+   for(const r of ranges){const last=merged.at(-1);if(last&&r.start<=last.end){if(r.end>last.end)last.end=r.end;}else merged.push({...r});}
+   for(const r of merged){const key=r.start+'/'+r.end;const row=grouped.get(key)||{...r,price:0,days:[]};row.days.push(day);grouped.set(key,row);}
+  }
+  let id=source[0].id;if(used.has(id))id='calendar-'+person.id.slice(6);used.add(id);
+  return [{...source[0],id,name:'برنامه '+person.name,staffIds:[person.id],serviceIds:[],rows:[...grouped.values()]}];
+ });
 }

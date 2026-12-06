@@ -24,7 +24,7 @@ export default function Staff({
     [name, setName] = useState("");
   const save = (staff: BeautyStaff[], message: string) =>
     onSave(
-      { type: "beauty-setup", venueId: venue.id, setup: { ...setup, staff } },
+      { type: "beauty-setup", venueId: venue.id, setup: { ...setup, staff,offerings:setup.offerings?.filter(o=>staff.some(p=>p.id===o.staffId)) } },
       message,
     );
   function begin(person?: BeautyStaff) {
@@ -47,8 +47,7 @@ export default function Staff({
           <Icon name="user" size={40} />
           <h2>هنوز متخصصی ثبت نکرده ای</h2>
           <p>
-            متخصصان را اضافه کن؛ سپس در تقویم، خدمت و ساعت های کاری آنها را مشخص
-            کن.
+            متخصصان را اضافه کن؛ قیمت و مدت را در خدمات و ساعت حضور را در تقویم مشخص کن.
           </p>
           <button className="mixin-primary" onClick={() => begin()}>
             افزودن اولین متخصص

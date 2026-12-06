@@ -22,6 +22,9 @@ import Icon from "../sport/icon";
 import BookingExtras from "./booking-extras";
 import ReservationEditor from "./reservation-editor";
 import SessionList from "./session-list";
+import {beautyResource} from '../../lib/beauty/appointments';
+import {venueOrders,type Order} from '../../lib/sport/orders';
+import OrderDetails from './order-details';
 import { sessionSummary, sessionEnd } from "../../lib/sport/session-view";
 import { clockLabel, minutesOf } from "../../lib/sport/filters";
 function todayInTehran() {
@@ -32,6 +35,7 @@ function todayInTehran() {
     day: "2-digit",
   }).format(new Date());
 }
+const parseTime=(s:string)=>Number(s.slice(0,2))*60+Number(s.slice(3));
 export default function MixinAdmin() {
   const client = useDemoInventory();
   return (
@@ -66,6 +70,8 @@ export function CalendarEditor({
   const venue = supply.find((v) => v.id === venueId) || supply[0];
   const [sectionState, setSection] = useState("calendar");
   const section = embedded ? tab : sectionState;
+  const [beautyServiceId,setBeautyServiceId]=useState(''),[beautyStaffIds,setBeautyStaffIds]=useState<string[]>([]);
+  const [viewingBooking,setViewingBooking]=useState<Order|null>(null);
   const [courtId, setCourtId] = useState(venue.courts[0].id);
   const court = venue.courts.find((c) => c.id === courtId) || venue.courts[0];
   const [date, setDate] = useState(todayInTehran);
@@ -98,7 +104,15 @@ export function CalendarEditor({
   const [start, setStart] = useState("13:00"),
     [end, setEnd] = useState("14:00"),
     [amount, setAmount] = useState("850000");
-  const slots = managedSlots(data, venue, date, court.sport, court.id);
+  const selectedResources=venue.beauty?venue.courts.filter(c=>beautyResource(c.id)?.serviceId===beautyServiceId&&(!beautyStaffIds.length||beautyStaffIds.includes(beautyResource(c.id)!.staffId))):[court];
+  const slotsForDay=(day:string)=>selectedResources.flatMap(c=>{
+    const used=new Set<string>();
+    return managedSlots(data,venue,day,c.sport,c.id).flatMap(s=>{
+      if(s.busy){const target=venueOrders(data,venue.id).find(o=>o.date===day&&beautyResource(o.courtId)?.staffId===beautyResource(c.id)?.staffId&&parseTime(s.time)<parseTime(o.time)+o.duration&&parseTime(o.time)<parseTime(s.time)+s.duration);if(target){if(target.courtId===c.id)return [];if(used.has(target.orderNumber!))return [];used.add(target.orderNumber!);return [{...s,time:target.time,duration:target.duration,courtId:c.id,courtName:c.name}];}}
+      return [{...s,courtId:c.id,courtName:c.name}];
+    });
+  });
+  const slots = slotsForDay(date);
   const firstDate = Object.keys(data.schedules)
     .filter(
       (key) => key.startsWith(venue.id + "/") && key.endsWith("/" + court.id),
@@ -112,11 +126,13 @@ export function CalendarEditor({
     0,
   );
   function beginBooking(slot: ManagedSlot) {
+    if(slot.courtId)setCourtId(slot.courtId);
     setExtras({});
     setCustomer({ firstName: "", lastName: "", phone: "" });
     setBooking({ slot, source: "phone" });
   }
   function editSlot(slot: ManagedSlot) {
+    if(slot.courtId)setCourtId(slot.courtId);
     if (slot.state === "reserved") {
       setEditingOrder(slot);
       return;
@@ -162,7 +178,7 @@ export function CalendarEditor({
         type: "set-slot-state",
         venueId: venue.id,
         date,
-        courtId: court.id,
+        courtId: slot.courtId || court.id,
         time: slot.time,
         state,
         source,
@@ -336,7 +352,7 @@ export function CalendarEditor({
             }}
           >
             {cancelling && (
-              <SlotSummary court={court} date={date} slot={cancelling} />
+              <SlotSummary court={venue.courts.find(c=>c.id===cancelling.courtId)||court} date={date} slot={cancelling} />
             )}
             <p>این رزرو لغو و نوبت دوباره آزاد شود؟</p>
             <FormActions
@@ -359,10 +375,12 @@ export function CalendarEditor({
                 date={date}
                 minimumDate={minimumDate}
                 slots={slots}
+                beautyServiceId={beautyServiceId}
+                beautyStaffIds={beautyStaffIds}
+                onBeautySelection={(serviceId,staffIds)=>{setBeautyServiceId(serviceId);setBeautyStaffIds(staffIds);}}
+                onViewBooking={slot=>{const person=beautyResource(slot.courtId||court.id)?.staffId;const match=venueOrders(data,venue.id).find(o=>o.date===date&&beautyResource(o.courtId)?.staffId===person&&Number(o.time.replace(':',''))<=Number(slot.time.replace(':',''))&&parseTime(o.time)+o.duration>parseTime(slot.time));if(match)setViewingBooking(match);}}
                 summaryForDate={(day) =>
-                  sessionSummary(
-                    managedSlots(data, venue, day, court.sport, court.id),
-                  )
+                  sessionSummary(slotsForDay(day))
                 }
                 onCourt={(id) => {
                   setCourtId(id);
@@ -392,6 +410,7 @@ export function CalendarEditor({
                     : undefined
                 }
               />
+              <Modal open={!!viewingBooking} title="اطلاعات رزرو" onClose={()=>setViewingBooking(null)}>{viewingBooking&&<OrderDetails key={viewingBooking.orderNumber} slot={viewingBooking} venue={venue} pending={pending} onClose={()=>setViewingBooking(null)} onSave={async(action,message)=>{try{await save(action);setMessage(message);return true;}catch(e){notify((e as Error).message,'error');return false;}}}/>}</Modal>
               <Modal
                 open={!!editingOrder}
                 title="ویرایش رزرو"
@@ -401,7 +420,7 @@ export function CalendarEditor({
                 {editingOrder && (
                   <ReservationEditor
                     data={data}
-                    slot={{ ...editingOrder, date, courtId: court.id }}
+                    slot={{ ...editingOrder, date, courtId: editingOrder.courtId || court.id }}
                     venue={venue}
                     pending={pending}
                     onClose={() => setEditingOrder(null)}
@@ -449,7 +468,7 @@ export function CalendarEditor({
                     }}
                   >
                     <SlotSummary
-                      court={court}
+                      court={venue.courts.find(c=>c.id===booking.slot.courtId)||court}
                       date={date}
                       slot={booking.slot}
                     />

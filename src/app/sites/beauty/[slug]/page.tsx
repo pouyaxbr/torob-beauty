@@ -1,5 +1,5 @@
-import ClubSite from "../../../../components/mixin/club-site";
+import SalonPage from "../../../../components/mixin/salon-page";
 export default async function Page({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;
- return <ClubSite slug={slug}/>;
+ return <SalonPage slug={slug}/>;
 }

@@ -1,3 +1,4 @@
+import {minutesOf} from './filters.ts';
 import {connectedGateways,gatewayLabels,type GatewayType} from './payment-gateways.ts';
 import {instagramProfileUrl} from "../beauty/catalog.ts";
 import {beautyResource,beautyVenue,beautyServiceUsed} from "../beauty/appointments.ts";
@@ -27,6 +28,9 @@ import {
 } from "./club-calendar.ts";
 import {validateBeautySetup,type BeautySetup} from "../beauty/mixin.ts";
 export type InventoryAction =
+  | {type:"beauty-cart-checkout";venueId:string;items:{courtId:string;date:string;time:string}[];total:number;visitorId:string;customer:NonNullable<ManagedSlot["customer"]>;paymentId:string;gatewayType:GatewayType;voucher?:string}
+  | {type:"note-booking-order";venueId:string;groupId:string;note:string}
+  | {type:"cancel-booking-order";venueId:string;groupId:string}
   | {type:"delete-beauty-service";venueId:string;serviceId:string}
   | {type:"beauty-setup";venueId:string;setup:BeautySetup}
   | {type:"change-torob-offer";venueId:string;percent:number}
@@ -154,6 +158,19 @@ export function applyInventoryAction(
 ): DemoInventory {
   if (!action || typeof action !== "object")
     throw new Error("درخواست معتبر نیست.");
+  if(action.type==='note-booking-order'){
+    if(typeof action.note!=='string'||action.note.length>3000||!action.groupId)throw Error('یادداشت معتبر نیست.');
+    if(!Object.entries(data.schedules).some(([k,rows])=>k.startsWith(action.venueId+'/')&&rows.some(s=>s.bookingGroup===action.groupId))&&!data.archivedOrders?.some(o=>o.venueId===action.venueId&&o.bookingGroup===action.groupId))throw Error('سفارش پیدا نشد.');
+    return {...data,archivedOrders:data.archivedOrders?.map(o=>o.venueId===action.venueId&&o.bookingGroup===action.groupId?{...o,internalNote:action.note.trim()}:o),schedules:Object.fromEntries(Object.entries(data.schedules).map(([key,rows])=>[key,key.startsWith(action.venueId+'/')?rows.map(s=>s.bookingGroup===action.groupId?{...s,internalNote:action.note.trim()}:s):rows]))};
+  }
+  if(action.type==='cancel-booking-order'){
+    if(typeof action.groupId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(action.groupId))throw Error('شناسه سفارش معتبر نیست.');
+    const venue=data.venues.find(v=>v.id===action.venueId);if(!venue)throw Error('سالن پیدا نشد.');
+    const entries=Object.entries(data.schedules).filter(([key])=>key.startsWith(venue.id+'/')).flatMap(([key,slots])=>slots.filter(s=>s.bookingGroup===action.groupId&&s.state==='reserved').map(slot=>({key,slot})));
+    if(!entries.length)throw Error('سفارش پیدا نشد.');
+    if(entries.some(({slot})=>(slot.payment?.received||0)>0))throw Error('پیش از لغو سفارش، بازگشت وجه باید تعیین تکلیف شود.');
+    let next=data;for(const {key,slot}of entries){const [,date,courtId]=key.split('/');next=applyInventoryAction(next,{type:'set-slot-state',venueId:venue.id,date,courtId,time:slot.time,state:'open'});}return next;
+  }
   if(action.type==="delete-beauty-service") {
     const venue=data.venues.find(v=>v.id===action.venueId && v.connection==="mixin");
     if(!venue)throw Error("سالن پیدا نشد.");
@@ -161,7 +178,7 @@ export function applyInventoryAction(
     if(!setup.serviceIds.includes(action.serviceId))throw Error("خدمت پیدا نشد.");
     if(setup.calendars.some(c=>c.serviceIds.includes(action.serviceId)))throw Error("اول این خدمت را از تقویم جدا کن. برای توقف نوبت دهی می توانی آن را غیرفعال کنی.");
     if(beautyServiceUsed(data,venue.id,action.serviceId))throw Error("این خدمت سابقه سفارش دارد؛ به جای حذف آن را غیرفعال کن.");
-    return applyInventoryAction(data,{type:"beauty-setup",venueId:venue.id,setup:{...setup,serviceIds:setup.serviceIds.filter(id=>id!==action.serviceId),disabledServiceIds:setup.disabledServiceIds.filter(id=>id!==action.serviceId)}});
+    return applyInventoryAction(data,{type:"beauty-setup",venueId:venue.id,setup:{...setup,serviceIds:setup.serviceIds.filter(id=>id!==action.serviceId),disabledServiceIds:setup.disabledServiceIds.filter(id=>id!==action.serviceId),offerings:setup.offerings?.filter(o=>o.serviceId!==action.serviceId)}});
   }
   if(action.type==="beauty-setup") {
     const venue=data.venues.find(v=>v.id===action.venueId&&v.connection==="mixin");
@@ -197,6 +214,29 @@ export function applyInventoryAction(
       discounts=[...discounts.filter(c=>c.id!==d.id),{id:d.id,code,type:d.type,value:d.value,minimum:d.minimum,limit:d.limit,expiresOn:d.expiresOn,active:d.active,used:existing?.used || 0}];
     }
     return {...data,venues:data.venues.map(v=>v.id===venue.id ? {...v,discounts} : v)};
+  }
+  if(action.type==="beauty-cart-checkout"){
+    const venue=data.venues.find(v=>v.id===action.venueId&&v.beauty&&v.published);
+    if(!venue||!connectedGateways(venue).includes(action.gatewayType)||!Array.isArray(action.items)||action.items.some(i=>!i||typeof i.courtId!=="string"||typeof i.date!=="string"||typeof i.time!=="string")||!action.items.length||action.items.length>6||!/^[a-f0-9-]{36}$/.test(action.paymentId))throw Error("اطلاعات رزرو معتبر نیست.");
+    let next=data;const lines:{key:string;time:string;price:number}[]=[];
+    for(const item of action.items){
+      if(!beautyResource(item.courtId)||!bookingDateAllowed(item.date,venue.bookingWindowDays||14))throw Error("نوبت معتبر نیست.");
+      next=applyInventoryAction(next,{type:'set-slot-state',venueId:venue.id,courtId:item.courtId,date:item.date,time:item.time,state:'reserved',source:'phone',customer:action.customer});
+      const key=scheduleKey(venue.id,item.date,item.courtId),booked=next.schedules[key].find(s=>s.time===item.time)!;
+      if(lines.some(line=>line.key.split('/')[1]===item.date&&minutesOf(item.time)<minutesOf(line.time)+next.schedules[line.key].find(s=>s.time===line.time)!.duration&&minutesOf(line.time)<minutesOf(item.time)+booked.duration))throw Error('نوبت‌های انتخاب‌شده هم‌زمان هستند؛ زمان بعدی را پس از پایان خدمت قبلی انتخاب کن.');
+      lines.push({key,time:item.time,price:booked.price});
+    }
+    const subtotal=lines.reduce((s,l)=>s+l.price,0);
+    const discount=discountQuote(venue.discounts,action.voucher||(hasTorobOffer(venue)?torobOfferCode:''),subtotal,todayTehran());
+    if(discount?.code===torobOfferCode)discount.amount=subtotal-lines.reduce((s,l)=>s+offerSubtotal(venue,l.price,[]),0);
+    if(subtotal-(discount?.amount||0)!==action.total)throw Error("مبلغ رزرو تغییر کرده؛ انتخاب‌ها را دوباره بررسی کن.");
+    const bookingOrderNumber=next.schedules[lines[0].key].find(s=>s.time===lines[0].time)!.orderNumber;
+    let remaining=discount?.amount||0;const now=new Date().toISOString();
+    for(const [i,line]of lines.entries()){
+      const amount=i===lines.length-1?remaining:Math.floor((discount?.amount||0)*line.price/subtotal);remaining-=amount;
+      next={...next,schedules:{...next.schedules,[line.key]:next.schedules[line.key].map(s=>s.time!==line.time?s:{...s,source:'online',visitorId:action.visitorId,bookingGroup:action.paymentId,bookingOrderNumber,discount:discount?{...discount,amount}:undefined,payment:{received:line.price-amount,updatedAt:now,gateway:{provider:gatewayLabels[action.gatewayType],transactionId:action.paymentId,reference:bookingOrderNumber,paidAt:now}}})}};
+    }
+    return {...next,venues:next.venues.map(v=>v.id===venue.id&&discount?{...v,discounts:v.discounts?.map(c=>c.id===discount.id?{...c,used:c.used+1}:c)}:v)};
   }
   if(action.type==="demo-checkout") {
     const venue=data.venues.find(v=>v.id===action.venueId);
@@ -618,7 +658,7 @@ export function applyInventoryAction(
           throw new Error("وضعیت اتصال معتبر نیست.");
         if (
           action.torobStatus !== "off" &&
-          (!next.published || (next.beauty ? !next.beauty.calendars.some(c=>c.staffIds.some(id=>next.beauty!.staff.some(p=>p.id===id&&p.active))&&c.serviceIds.some(id=>!next.beauty!.disabledServiceIds.includes(id))) : !next.courts.length))
+          (!next.published || (next.beauty ? !next.beauty.calendars.some(c=>c.staffIds.some(id=>next.beauty!.staff.some(p=>p.id===id&&p.active))&&(next.beauty!.scheduleMode?next.beauty!.offerings?.some(o=>c.staffIds.includes(o.staffId)&&!next.beauty!.disabledServiceIds.includes(o.serviceId)):c.serviceIds.some(id=>!next.beauty!.disabledServiceIds.includes(id)))) : !next.courts.length))
         )
           throw new Error(next.beauty ? "ابتدا سایت و یک تقویم فعال را آماده کن." : "ابتدا سایت و دست کم یک زمین را آماده کن.");
         if (
@@ -874,6 +914,8 @@ export function applyInventoryAction(
       internalNote: original.internalNote,
       orderStatus: original.orderStatus,
       visitorId: original.visitorId,
+      bookingGroup:original.bookingGroup,
+      bookingOrderNumber:original.bookingOrderNumber,
       discount: original.discount,
       payment: original.payment,
       extras,
@@ -912,6 +954,8 @@ export function applyInventoryAction(
       createdAt,
       customer,
       payment,
+      bookingGroup: oldGroup,
+      bookingOrderNumber: oldGroupNumber,
       extras: oldExtras,
       discount: oldDiscount,
       source,
@@ -930,7 +974,7 @@ export function applyInventoryAction(
       changes[targetKey] = (
         targetKey === originalKey ? changes[originalKey] : targetSlots
       ).map((s) => (s.time === t.time ? updated : s));
-    return { ...data, schedules: Object.fromEntries(Object.entries(changes).map(([key,rows])=>[key,rows.filter(s=>!s.busy)])) };
+    return { ...data,archivedOrders:data.archivedOrders?.map(o=>original.bookingGroup&&o.venueId===venue.id&&o.bookingGroup===original.bookingGroup?{...o,customer:updated.customer}:o), schedules: Object.fromEntries(Object.entries(changes).map(([key,rows])=>[key,rows.filter(s=>!s.busy).map(s=>original.bookingGroup&&key.startsWith(venue.id+'/')&&s.state==='reserved'&&s.bookingGroup===original.bookingGroup?{...s,customer:updated.customer}:s)])) };
   }
   if (action.type === "record-payment") {
     const slot = slots.find((s) => s.time === action.time);
@@ -1061,6 +1105,8 @@ export function applyInventoryAction(
               ...s,
               orderNumber,
               visitorId: undefined,
+              bookingGroup:undefined,
+              bookingOrderNumber:undefined,
               discount: undefined,
               payment: undefined,
               createdAt: new Date().toISOString(),
@@ -1102,6 +1148,8 @@ export function applyInventoryAction(
               orderNumber: undefined,
               customer: undefined,
               visitorId: undefined,
+              bookingGroup:undefined,
+              bookingOrderNumber:undefined,
               discount: undefined,
               payment: undefined,
               createdAt: undefined,

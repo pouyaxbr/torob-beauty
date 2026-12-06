@@ -1,11 +1,16 @@
+import {bookingOrders} from "../beauty/booking-orders.ts";
+import type {Order} from "../sport/orders.ts";
 import type {Database} from "./database.ts";
 import type {DemoInventory} from "../sport/demo-inventory.ts";
 import {venueOrders,orderTotal,paymentStatus} from "../sport/orders.ts";
 import {latinDigits} from "../sport/numbers.ts";
 import {demoVisitor} from "./visitor-session.ts";
+function receipt(o:Order){return {courtId:o.courtId,orderNumber:o.orderNumber,date:o.date,time:o.time,duration:o.duration,basePrice:o.price,customerName:o.customer?[o.customer.firstName,o.customer.lastName].join(' '):undefined,phone:o.customer?.phone,paidAt:o.payment?.gateway?.paidAt,gateway:o.payment?.gateway?.provider,courtName:o.courtName,orderStatus:o.orderStatus||'reserved',total:orderTotal(o),paymentStatus:paymentStatus(o),createdAt:o.createdAt,extras:o.extras||[],discount:o.discount,reference:o.bookingOrderNumber||o.payment?.gateway?.reference};}
 export function shopperOrders(data:DemoInventory,venueId:string,visitorId:string){
- return venueOrders(data,venueId).filter(o=>o.visitorId===visitorId || (!o.visitorId && visitorId===demoVisitor.id && o.customer?.phone===demoVisitor.phone)).sort((a,b)=>(b.createdAt || b.date).localeCompare(a.createdAt || a.date)).map(o=>({orderNumber:o.orderNumber,date:o.date,time:o.time,duration:o.duration,basePrice:o.price,customerName:o.customer ? [o.customer.firstName,o.customer.lastName].join(" ") : undefined,phone:o.customer?.phone,paidAt:o.payment?.gateway?.paidAt,gateway:o.payment?.gateway?.provider,courtName:o.courtName || data.venues.find(v=>v.id===venueId)?.courts.find(c=>c.id===o.courtId)?.name,orderStatus:o.orderStatus || "reserved",total:orderTotal(o),paymentStatus:paymentStatus(o),createdAt:o.createdAt,extras:o.extras || [],discount:o.discount,reference:o.payment?.gateway?.reference}));
+ const own=venueOrders(data,venueId).filter(o=>o.visitorId===visitorId||(!o.visitorId&&visitorId===demoVisitor.id&&o.customer?.phone===demoVisitor.phone)).map(o=>({...o,courtName:o.courtName||data.venues.find(v=>v.id===venueId)?.courts.find(c=>c.id===o.courtId)?.name}));
+ return bookingOrders(own).sort((a,b)=>(b.createdAt||b.date).localeCompare(a.createdAt||a.date)).map(group=>({...receipt(group),...(group.items.length>1?{items:group.items.map(receipt)}:{})}));
 }
+
 export async function createShopperAccounts(db:Database){
  await db.exec("create table if not exists mixin_shopper_profiles(id text primary key,profile jsonb not null)");
  async function profile(id:string){const row=(await db.query<{profile:typeof demoVisitor}>("select profile from mixin_shopper_profiles where id=$1",[id])).rows[0];return row?.profile || {...demoVisitor,id};}

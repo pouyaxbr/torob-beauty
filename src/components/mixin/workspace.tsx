@@ -1,4 +1,5 @@
 "use client";
+import {mixinPath} from "../../lib/mixin-path";
 import {salonPath} from "../../lib/beauty/site";
 
 import {beautyPanelData} from "../../lib/beauty/appointments";
@@ -27,7 +28,9 @@ import ClubSettings from "./settings";
 import Orders from "./orders";
 import { CalendarEditor } from "./admin";
 import { useTenantInventory } from "./use-tenant-inventory";
-import { orderTotal } from "../../lib/sport/orders";
+import { orderTotal,venueOrders } from "../../lib/sport/orders";
+import {bookingOrders} from "../../lib/beauty/booking-orders";
+import {suggestedStarts} from "../../lib/beauty/slot-display";
 import { managedSlots } from "../../lib/sport/demo-inventory";
 import { number, price } from "../../lib/sport/catalog";
 import { persianDigits } from "../../lib/sport/numbers";
@@ -51,8 +54,8 @@ export default function MixinWorkspace() {
     fetch("/api/mixin/session", { cache: "no-store" })
       .then((r) => r.json())
       .then((v) => {
-        if (!v.account) router.replace("/mixin/login"+(new URLSearchParams(window.location.search).get("section")==="connection"?"?next=connection":""));
-        else if (!v.account.venueId) router.replace("/mixin/onboarding");
+        if (!v.account) router.replace(mixinPath("/mixin/login"+(new URLSearchParams(window.location.search).get("section")==="connection"?"?next=connection":"")));
+        else if (!v.account.venueId) router.replace(mixinPath("/mixin/onboarding"));
         else setAccount(v.account);
       })
       .catch(() =>
@@ -132,12 +135,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
   }, [menuOpen]);
   const venue = data.venues[0];
   if (!venue) return <PanelLoading frame error={error} onRetry={()=>void refresh()}/>;
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Tehran",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran"}).format(new Date(data.serverNow??Date.now()));
   const setup=beautySetup(venue.beauty),bookingData=beautyPanelData(data),bookingVenue=bookingData.venues.find(v=>v.id===venue.id)!;
   const slots = bookingVenue.courts.flatMap((c) =>
     managedSlots(bookingData, bookingVenue, today, c.sport, c.id).map((slot) => ({
@@ -148,15 +146,16 @@ function TenantConsole({ account }: { account: MixinAccount }) {
   );
   const canManage=bookingVenue.courts.length>0 && (setup.calendars.length>0 || Object.values(bookingData.schedules).some(rows=>rows.some(s=>s.state!=="open")));
   const nextSetup=!setup.staff.length ? {title:"اول متخصصان سالن را اضافه کن",button:"افزودن متخصص",section:"courts"} : !setup.serviceIds.length ? {title:"اول خدمات سالن را اضافه کن",button:"افزودن خدمات",section:"services"} : {title:"اول برنامه هفتگی را مشخص کن",button:"افزودن تقویم",section:"calendar"};
-  const readyCalendar=setup.calendars.some(c=>c.staffIds.some(id=>setup.staff.some(p=>p.id===id&&p.active))&&c.serviceIds.some(id=>!setup.disabledServiceIds.includes(id)));
+  const readyCalendar=setup.calendars.some(c=>c.staffIds.some(id=>setup.staff.some(p=>p.id===id&&p.active))&&(setup.scheduleMode?setup.offerings?.some(o=>c.staffIds.includes(o.staffId)&&!setup.disabledServiceIds.includes(o.serviceId)):c.serviceIds.some(id=>!setup.disabledServiceIds.includes(id))));
   const dashboardSlots=slots.filter(s=>new Date(`${today}T${s.time}:00+03:30`).getTime()+s.duration*60000>(data.serverNow ?? Date.now()) && (s.state!=="open" || !s.expired));
+  const registeredToday=bookingOrders(venueOrders(bookingData,venue.id)).filter(o=>o.createdAt&&new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran'}).format(new Date(o.createdAt))===today);
   const reserved = slots.filter((s) => s.state === "reserved"),
     open = slots.filter((s) => s.state === "open" && !s.expired);
   const steps = [
     {done:/^09\d{9}$/.test(user.phone || ""),title:"تکمیل اطلاعات کاربری",section:"profile"},
     {done:setup.staff.length>0,title:"افزودن متخصصان سالن",section:"courts"},
-    {done:setup.serviceIds.length>0,title:"افزودن خدمات سالن",section:"services"},
-    {done:setup.calendars.length>0,title:"ایجاد تقویم هفتگی و تعیین قیمت نوبت ها",section:"calendar"},
+    {done:setup.serviceIds.length>0&&(!setup.scheduleMode||setup.serviceIds.filter(id=>!setup.disabledServiceIds.includes(id)).every(id=>setup.offerings?.some(o=>o.serviceId===id))),title:"تعیین خدمات، قیمت و مدت",section:"services"},
+    {done:setup.calendars.length>0,title:"تعیین ساعت کاری متخصصان",section:"calendar"},
     {done:!!venue.settingsCompletedAt,title:"شخصی سازی تنظیمات سایت",section:"settings"},
     {done:!!venue.published && !!venue.commerceReadiness?.enamadVerified && !!venue.commerceReadiness?.gatewayVerified,title:"انتشار سایت اختصاصی",section:"settings",hint:"پس از تایید اینماد و درگاه پرداخت"},
     {done:venue.torobStatus==="connected",title:"اتصال به ترب بیوتی",section:"settings",tag:"رزرو بیشتر از ترب"},
@@ -177,7 +176,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
     try {
       const response = await fetch("/api/mixin/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
       if (!response.ok) throw Error("خروج انجام نشد؛ دوباره تلاش کن.");
-      router.replace("/mixin/login"); router.refresh();
+      router.replace(mixinPath("/mixin/login")); router.refresh();
     } catch (error) { notify((error as Error).message, "error"); }
     finally { setLogoutBusy(false); }
   }
@@ -226,7 +225,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
           >
             <Icon name="menu" size={20} />
           </button>
-          <Link className="mx-wordmark" href="/mixin">
+          <Link className="mx-wordmark" href={mixinPath('/mixin')}>
             میکسین<small>رزرو و نوبت دهی</small>
           </Link>
         </div>
@@ -263,7 +262,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                   <Icon name="check" size={15} />
                   {venue.name}
                 </span>
-                <Link href="/mixin#plans">
+                <Link href={mixinPath('/mixin#plans')}>
                   <Icon name="plus" size={17} />
                   افزودن سایت جدید
                 </Link>
@@ -347,7 +346,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
               value={Math.min(trialTotalDays, remaining)}
               max={trialTotalDays}
             />
-            <Link className="mx-plan-detail" href="/mixin#plans">
+            <Link className="mx-plan-detail" href={mixinPath('/mixin#plans')}>
               {remaining?"مشاهده تعرفه ها":"تمدید اشتراک"} <Icon name="external" size={14} />
             </Link>
           </div>
@@ -414,7 +413,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                     <Icon name="user" size={17} />
                     اطلاعات کاربری
                   </button>
-                  <Link href="/mixin#plans">
+                  <Link href={mixinPath('/mixin#plans')}>
                     <Icon name="calendar" size={17} />
                     اشتراک و تعرفه ها
                   </Link>
@@ -439,7 +438,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
               <span>
                 {remaining ? <><b>{number(remaining)} روز</b> از {venue.subscription?"اشتراک":"دوره رایگان"} باقی مانده</> : <b>اعتبار اشتراک تمام شده؛ وقت تمدید است</b>}
               </span>
-              <Link href="/mixin#plans">مشاهده پلن رزرو</Link>
+              <Link href={mixinPath('/mixin#plans')}>مشاهده پلن رزرو</Link>
             </div>
           )}
           {error && (
@@ -491,19 +490,19 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                     icon: "user" as const,
                   },
                   {
-                    label: "نوبت آزاد امروز",
-                    value: number(open.length),
+                    label: "نوبت آزاد باقی‌مانده امروز",
+                    value: number([...new Set(open.map(s=>s.courtId))].flatMap(id=>suggestedStarts(open.filter(s=>s.courtId===id))).length),
                     icon: "calendar" as const,
                   },
                   {
-                    label: "رزرو ثبت شده امروز",
-                    value: number(reserved.length),
+                    label: "سفارش ثبت‌شده امروز",
+                    value: number(registeredToday.length),
                     icon: "check" as const,
                   },
                   {
-                    label: "مبلغ رزروهای امروز",
+                    label: "مبلغ سفارش‌های امروز",
                     value: price(
-                      reserved.reduce((sum, s) => sum + orderTotal(s), 0),
+                      registeredToday.filter(o=>o.orderStatus!=="cancelled").reduce((sum,s)=>sum+orderTotal(s),0),
                     ),
                     icon: "chart" as const,
                   },
@@ -566,7 +565,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                   ) : (
                     <div className="mx-dashboard-empty">
                       <Icon name="calendar" size={28} />
-                      <p>برای امروز نوبتی تعریف نشده.</p>
+                      <p>برای امروز نوبتی باقی نمانده.</p>
                     </div>
                   )}
                   <div className="mx-dashboard-module-footer">

@@ -2,7 +2,8 @@ import type {Database} from "./database.ts";
 import type { DemoInventory } from '../sport/demo-inventory.ts';
 import { shopperOrders } from './shopper-account.ts';
 export type ClubReview={id:string;venueId:string;orderNumber:string;visitorId:string;name:string;stars:number;comment:string;createdAt:string;updatedAt:string;reply:string;reported:boolean};
-export function reviewEligible(order:ReturnType<typeof shopperOrders>[number],now=Date.now()){
+export function reviewEligible(order:ReturnType<typeof shopperOrders>[number],now=Date.now()):boolean{
+ if(order.items)return order.items.some(i=>i.orderStatus!=='cancelled')&&order.items.filter(i=>i.orderStatus!=='cancelled').every(i=>reviewEligible(i,now));
  const end=Date.parse(`${order.date}T${order.time}:00+03:30`)+order.duration*60000;
  return order.orderStatus!=='cancelled' && order.paymentStatus==='paid' && Number.isFinite(end) && now>=end;
 }

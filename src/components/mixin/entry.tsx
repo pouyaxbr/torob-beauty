@@ -1,4 +1,5 @@
 "use client";
+import {mixinPath} from "../../lib/mixin-path";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +21,7 @@ async function post(path: string, body: unknown) {
   if (!r.ok) throw Error(value.error);
   return value;
 }
-function accountDestination(hasSite:boolean){const next=new URLSearchParams(window.location.search).get("next")==="connection";return hasSite?"/mixin/admin"+(next?"?section=connection":""):"/mixin/onboarding"+(next?"?next=connection":"");}
+function accountDestination(hasSite:boolean){const next=new URLSearchParams(window.location.search).get("next")==="connection";return mixinPath(hasSite?"/mixin/admin"+(next?"?section=connection":""):"/mixin/onboarding"+(next?"?next=connection":""));}
 export default function MixinEntry({
   mode,
 }: {
@@ -50,7 +51,7 @@ export default function MixinEntry({
       .then((r) => r.json())
       .then((v) => {
         if (mode === "onboarding") {
-          if (!v.account) router.replace("/mixin/login");
+          if (!v.account) router.replace(mixinPath("/mixin/login"));
           else if (v.account.venueId) router.replace(accountDestination(true));
           else {
             setName(v.account.name);
@@ -124,10 +125,10 @@ export default function MixinEntry({
   return (
     <div className="mx-site mx-entry" dir="rtl">
       <header className="mx-marketing-header">
-        <Link className="mx-wordmark" href="/mixin">
+        <Link className="mx-wordmark" href={mixinPath('/mixin')}>
           میکسین<span>سایت اختصاصی سالن شما</span>
         </Link>
-        <Link className="mx-pricing-link" href="/mixin#plans">
+        <Link className="mx-pricing-link" href={mixinPath('/mixin#plans')}>
           تعرفه ها <Icon name="chevron" size={16} />
         </Link>
       </header>
@@ -336,7 +337,7 @@ export default function MixinEntry({
                 <p className="mx-entry-switch">
                   {mode === "signup" ? "قبلا حساب ساخته ای؟" : "حساب نداری؟"}{" "}
                   <Link
-                    href={mode === "signup" ? "/mixin/login" : "/mixin/signup"}
+                    href={mixinPath(mode === "signup" ? "/mixin/login" : "/mixin/signup")}
                   >
                     {mode === "signup" ? "وارد شو" : "رایگان شروع کن"}
                   </Link>

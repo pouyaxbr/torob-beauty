@@ -1,0 +1,15 @@
+"use client";
+import {useEffect,useState} from 'react';
+import VisitorLogin,{type Visitor} from '../mixin/visitor-login';
+import Icon from '../sport/icon';
+import brand from '../../../docs/assets/torob-beauty.svg';
+import mono from '../../../docs/assets/torob-beauty-mono.svg';
+import {mixinPath} from '../../lib/mixin-path';
+const messages:Record<number,[string,string]>={401:['برای ادامه وارد حساب شو','ممکن است مدت ورودت تمام شده باشد. دوباره وارد شو.'],403:['به این صفحه دسترسی نداری','با حسابی وارد شو که اجازه دسترسی به این بخش را دارد.'],404:['این صفحه پیدا نشد','ممکن است نشانی عوض شده باشد یا صفحه دیگر در دسترس نباشد.'],409:['این نوبت دیگر آزاد نیست','یک زمان دیگر انتخاب کن. اطلاعات نوبت را تازه کن.'],410:['این سالن فعلا در دسترس نیست','می‌توانی سالن‌های دیگر را بررسی کنی.'],429:['کمی صبر کن و دوباره تلاش کن','درخواست‌های زیادی در زمان کوتاه فرستاده شده است.'],500:['مشکلی پیش آمده','دوباره تلاش کن. اگر مشکل ادامه داشت، کمی بعد برگرد.'],503:['ارتباط با سرویس برقرار نشد','اتصال اینترنت را بررسی کن و دوباره تلاش کن.']};
+export default function ErrorScreen({status=500,mixin=false,onRetry,mode}:{status?:number;mixin?:boolean;onRetry?:()=>void;mode?:"light"|"dark"}){
+ const [loginOpen,setLoginOpen]=useState(false),[visitor,setVisitor]=useState<Visitor|null>(null);
+ const [dark,setDark]=useState(false);useEffect(()=>{try{setDark(localStorage.getItem('torob-appearance')==='dark');}catch{}},[]);
+ const isDark=mode?mode==="dark":dark;
+ const [title,description]=messages[status]||messages[500],login=status===401||status===403,retry=[429,500,503].includes(status);
+ return <main className={'product-error-page '+(mixin?'mx-site mx-club-site':'sport-app beauty-app')} data-theme={isDark?'dark':'light'} data-mode={isDark?'dark':'light'} dir="rtl"><a className="product-error-brand" href={mixin?mixinPath('/mixin'):'/'}>{mixin?<strong>میکسین</strong>:<><img src={isDark?mono.src:brand.src} width="40" height="40" alt=""/><strong>ترب بیوتی</strong></>}</a><section className="product-error-content" role="status"><span className="product-error-symbol"><Icon name={login?'lock':status===404?'search':status===409?'calendar':'alert'} size={40}/></span><span className="product-error-code">{String(status).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}</span><h1>{title}</h1><p>{description}</p><div className="product-error-actions">{(login||retry)&&<>{login?(mixin?<a className="mixin-primary" href={mixinPath('/mixin/login')}><Icon name="user" size={18}/>ورود به حساب</a>:<button className="primary-button" onClick={()=>setLoginOpen(true)}><Icon name="user" size={18}/>ورود به حساب</button>):<button type="button" className={mixin?'mixin-primary':'primary-button'} onClick={()=>onRetry?onRetry():window.location.reload()}><Icon name="refresh" size={18}/>تلاش دوباره</button>}</>}<a className={mixin?'mx-outline':'secondary-button'} href={mixin?mixinPath('/mixin'):'/'}><Icon name="home" size={18}/>صفحه اصلی</a></div></section>{!mixin&&login&&<VisitorLogin user={visitor} onUser={setVisitor} open={loginOpen} onClose={()=>setLoginOpen(false)}/>}</main>;
+}

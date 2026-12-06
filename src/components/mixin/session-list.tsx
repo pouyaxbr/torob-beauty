@@ -1,4 +1,6 @@
 "use client";
+import {beautyResource} from "../../lib/beauty/appointments";
+import {beautyServiceOptions,beautySetup} from "../../lib/beauty/mixin";
 import { useState } from "react";
 import type { Venue } from "../../lib/sport/catalog";
 import { number, price, shiftDate } from "../../lib/sport/catalog";
@@ -36,7 +38,7 @@ export default function SessionList({
   onBlock,
   onReopen,
   onCancel,
-  onAdd,
+  onAdd,beautyServiceId="",beautyStaffIds=[],onBeautySelection,onViewBooking,
 }: {
   venue: Venue;
   court: Venue["courts"][number];
@@ -52,14 +54,17 @@ export default function SessionList({
   onReopen: (slot: ManagedSlot) => void;
   onCancel: (slot: ManagedSlot) => void;
   onAdd?: () => void;
+  beautyServiceId?:string;beautyStaffIds?:string[];onBeautySelection?:(serviceId:string,staffIds:string[])=>void;onViewBooking?:(slot:ManagedSlot)=>void;
 }) {
   const [courtOpen, setCourtOpen] = useState(false),
     [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<SessionFilters>(emptySessionFilters),
     [draft, setDraft] = useState<SessionFilters>(emptySessionFilters);
-  const rows = filterSessions(slots, filters).sort((a, b) =>
-    a.time.localeCompare(b.time),
-  );
+  const setup=beautySetup(venue.beauty),options=beautyServiceOptions(setup.audiences||setup.audience).filter(s=>setup.serviceIds.includes(s.id));
+  const [draftService,setDraftService]=useState(''),[draftStaff,setDraftStaff]=useState<string[]>([]);
+  const filtered=filterSessions(slots,filters);
+  const rows=filtered.sort((a,b)=>a.time.localeCompare(b.time));
+  const openSelection=()=>{setDraftService(beautyServiceId);setDraftStaff(beautyStaffIds);setCourtOpen(true);};
   const priceBounds: [number, number] = slots.length
     ? [
         Math.min(...slots.map((slot) => slot.price)),
@@ -122,11 +127,11 @@ export default function SessionList({
         <div className="mx-session-toolbar">
           <button
             className="mx-outline mx-session-court-trigger"
-            onClick={() => setCourtOpen(true)}
+            onClick={openSelection}
             aria-label="انتخاب خدمت و متخصص"
           >
             <Icon name={venue.beauty ? "user" : "field"} size={19} />
-            <span>{court.name}</span>
+            <span className="mx-session-selection-label">{venue.beauty?(options.find(s=>s.id===beautyServiceId)?.label||'انتخاب نوع خدمت')+(beautyServiceId?' - '+(beautyStaffIds.length===1?setup.staff.find(p=>p.id===beautyStaffIds[0])?.name:beautyStaffIds.length?number(beautyStaffIds.length)+' متخصص':'همه متخصصان'):''):court.name}</span>
             <Icon
               name="chevron"
               size={16}
@@ -195,11 +200,12 @@ export default function SessionList({
               <span role="columnheader">عملیات</span>
             </div>
             {rows.map((slot) => (
-              <div className="mx-session-row" role="row" key={slot.time}>
+              <div className="mx-session-row" role="row" key={(slot.courtId||court.id)+slot.time}>
                 <div className="mx-session-time" role="cell">
                   <strong dir="ltr">
                     {clockLabel(minutesOf(slot.time))}{!venue.beauty && <> - {clockLabel(sessionEnd(slot))}</>}
                   </strong>
+                  {venue.beauty&&<small>{setup.staff.find(p=>p.id===beautyResource(slot.courtId||court.id)?.staffId)?.name}</small>}
                   {!venue.beauty && <small>({number(slot.duration)} دقیقه)</small>}
                 </div>
                 <div className="mx-session-price" role="cell">
@@ -240,7 +246,7 @@ export default function SessionList({
                         <Icon name="lock" size={18} />
                       </button>
                     </>
-                  ) : slot.busy ? (<span className="mx-muted">رزرو خدمت دیگر</span>) : slot.fixture ? (
+                  ) : slot.busy ? (<button type="button" className="mx-outline" onClick={()=>onViewBooking?.(slot)}><Icon name="orders" size={17}/>مشاهده رزرو</button>) : slot.fixture ? (
                     <span className="mx-muted">رزرو نمونه</span>
                   ) : slot.state === "closed" ? (
                     <button
@@ -282,10 +288,11 @@ export default function SessionList({
           <div className="mixin-panel mx-empty">
             <Icon name="calendar" size={38} />
             <h3>
-              {slots.length
+              {venue.beauty&&!beautyServiceId ? "اول نوع خدمت را انتخاب کن" : slots.length
                 ? "نوبتی با این فیلترها پیدا نشد"
                 : "برای این روز نوبتی تعریف نشده"}
             </h3>
+            {venue.beauty&&!beautyServiceId&&<><p>بعد از انتخاب خدمت، نوبت‌های متخصصان آن را می‌بینی.</p><button type="button" className="mixin-primary" onClick={openSelection}><Icon name="services" size={18}/>انتخاب خدمت</button></>}
             {slots.length > 0 && (
               <button
                 className="mx-outline"
@@ -310,7 +317,7 @@ export default function SessionList({
         title="انتخاب خدمت و متخصص"
         onClose={() => setCourtOpen(false)}
       >
-        <div className="filter-chip-group">
+        {venue.beauty?<div className="mx-session-selection"><section><h3>نوع خدمت</h3><div className="mx-choice-row">{options.map(s=><Choice key={s.id} selected={draftService===s.id} onClick={()=>{setDraftService(s.id);setDraftStaff([]);}}>{s.label}</Choice>)}</div></section>{draftService&&<section><h3>متخصصان <small>(اختیاری)</small></h3><p className="mx-muted">اگر کسی را انتخاب نکنی، نوبت‌های همه متخصصان این خدمت نمایش داده می‌شوند.</p><div className="mx-choice-row">{setup.staff.filter(p=>venue.courts.some(c=>{const r=beautyResource(c.id);return r?.serviceId===draftService&&r.staffId===p.id;})).map(p=><Choice key={p.id} selected={draftStaff.includes(p.id)} onClick={()=>setDraftStaff(draftStaff.includes(p.id)?draftStaff.filter(id=>id!==p.id):[...draftStaff,p.id])}>{p.name}</Choice>)}</div></section>}<button type="button" className="mixin-primary" disabled={!draftService} onClick={()=>{onBeautySelection?.(draftService,draftStaff);setFilters(emptySessionFilters);setCourtOpen(false);}}><Icon name="check" size={18}/>نمایش نوبت‌ها</button></div>:        <div className="filter-chip-group">
           {venue.courts.map((item) => (
             <Choice
               key={item.id}
@@ -324,7 +331,7 @@ export default function SessionList({
               {item.name}
             </Choice>
           ))}
-        </div>
+        </div>}
       </Modal>
       <Modal
         open={filtersOpen}

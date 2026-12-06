@@ -2,14 +2,15 @@
 import { useState } from "react";
 import type { Venue } from "../../lib/sport/catalog";
 import { number, price } from "../../lib/sport/catalog";
-import { beautySetup, beautyServiceOptions } from "../../lib/beauty/mixin";
+import { beautySetup, beautyServiceOptions, type BeautyOffering } from "../../lib/beauty/mixin";
+import {weekdays} from "../../lib/sport/club-calendar";
 import { categories, type Audience } from "../../lib/beauty/catalog";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import { Choice } from "./controls";
+import { Choice, NumberInput, TimeInput } from "./controls";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
 import Icon from "../sport/icon";
 import CategoryIcon from "../beauty/category-icon";
-// Reuses Services' cards and modal controls; prices remain in WeeklyCalendar.
+// Reuses the existing service cards and modal controls.
 export default function BeautyServices({
   venue,
   pending,
@@ -25,6 +26,9 @@ export default function BeautyServices({
     accepted = setup.audiences || [setup.audience],
     options = beautyServiceOptions(accepted),
     defined = options.filter((s) => setup.serviceIds.includes(s.id));
+  const [editing,setEditing]=useState<string|null>(null);
+  const [offers,setOffers]=useState<BeautyOffering[]>([]);
+  function editService(id:string){setOffers((setup.offerings||[]).filter(o=>o.serviceId===id).map(o=>({...o})));setEditing(id);}
   const [deleting,setDeleting]=useState<string|null>(null);
   const [viewAudience,setViewAudience]=useState<Audience>(setup.audience);
   const visible = defined.filter(s=>accepted.length===1 || s.audiences.includes(viewAudience));
@@ -53,6 +57,7 @@ export default function BeautyServices({
           افزودن خدمات
         </button>
       </div>
+      {!setup.scheduleMode&&setup.calendars.length>0&&<div className="beauty-information"><p>برای فعال شدن برنامه جدید، قیمت و مدت خدمات را مشخص کن و بعد ساعت کاری را در تقویم ذخیره کن. تا آن زمان، نوبت‌ها با برنامه قبلی نمایش داده می‌شوند.</p></div>}
       {accepted.length>1 && <div className="mx-choice-row mx-beauty-audience">
         {accepted.map(a=><Choice key={a} selected={viewAudience===a} onClick={()=>setViewAudience(a)}>{a==="women"?"خدمات بانوان":"خدمات آقایان"}</Choice>)}
       </div>}
@@ -61,8 +66,7 @@ export default function BeautyServices({
           <Icon name="services" size={38} />
           <h2>هنوز خدمتی انتخاب نکرده ای</h2>
           <p>
-            خدمات سالن را انتخاب کن؛ قیمت و ساعت های ارائه را در تقویم مشخص می
-            کنی.
+            خدمات سالن را انتخاب کن؛ قیمت، مدت و متخصص هر خدمت را همین‌جا مشخص کن.
           </p>
           <button type="button" className="mixin-primary" onClick={begin}>
             <Icon name="plus" size={18} />
@@ -82,6 +86,8 @@ export default function BeautyServices({
                 r.days.map((d) => r.dayPrices?.[String(d)] ?? r.price),
               ),
             );
+          const definedOffers=(setup.offerings||[]).filter(o=>o.serviceId===s.id);
+          if(definedOffers.length)amounts.splice(0,amounts.length,...definedOffers.flatMap(o=>[o.price,...(o.priceRules||[]).map(r=>r.price)]));
           const minimum = Math.min(...amounts),
             maximum = Math.max(...amounts);
           return (
@@ -125,33 +131,25 @@ export default function BeautyServices({
                       ? minimum === maximum
                         ? price(minimum)
                         : `${number(minimum)} تا ${price(maximum)}`
-                      : "در تقویم مشخص کن"}
+                      : "قیمت را مشخص کن"}
                   </dd>
                 </div>
               </dl>
               <div className="mx-service-courts">
-                <span>تقویم های مرتبط</span>
+                <span>مدت خدمت</span>
                 <div className="mx-service-court-tags">
-                  {calendars.length ? (
-                    calendars.slice(0, 2).map((c) => (
-                      <span className="mx-badge" key={c.id}>
-                        {c.name}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="mx-muted">متصل نیست</span>
-                  )}
+                  {definedOffers.length ? <span className="mx-badge">{number(Math.min(...definedOffers.map(o=>o.duration)))}{Math.min(...definedOffers.map(o=>o.duration))!==Math.max(...definedOffers.map(o=>o.duration))?" تا "+number(Math.max(...definedOffers.map(o=>o.duration))):""} دقیقه</span> : <span className="mx-muted">مشخص نشده</span>}
                 </div>
               </div>
               <div className="mx-service-courts">
                 <span>متخصص های مرتبط</span>
-                <div className="mx-service-court-tags">{setup.staff.filter(person=>calendars.some(c=>c.staffIds.includes(person.id))).map(person=><span key={person.id} className="mx-badge">{person.name}</span>)}
-                {!setup.staff.some(person=>calendars.some(c=>c.staffIds.includes(person.id))) && <span className="mx-muted">متصل نیست</span>}</div>
+                <div className="mx-service-court-tags">{setup.staff.filter(person=>definedOffers.some(o=>o.staffId===person.id) || (!setup.scheduleMode&&calendars.some(c=>c.staffIds.includes(person.id)))).map(person=><span key={person.id} className="mx-badge">{person.name}</span>)}
+                {!setup.staff.some(person=>definedOffers.some(o=>o.staffId===person.id)||(!setup.scheduleMode&&calendars.some(c=>c.staffIds.includes(person.id)))) && <span className="mx-muted">متصل نیست</span>}</div>
               </div>
               <footer className="mx-beauty-service-actions">
-                <button type="button" className="mx-outline" onClick={onCalendar}>
-                  <Icon name="calendar" size={18} />
-                  مدیریت تقویم
+                <button type="button" className="mx-outline" onClick={()=>editService(s.id)}>
+                  <Icon name="edit" size={18} />
+                  قیمت و مدت
                 </button>
                 <button type="button" className="mx-outline mx-ground-delete" aria-label={"حذف " + s.label} title="حذف خدمت" disabled={pending} onClick={()=>setDeleting(s.id)}><Icon name="trash" size={18}/></button>
               </footer>
@@ -159,6 +157,15 @@ export default function BeautyServices({
           );
         })}
       </div>
+      <Modal open={!!editing} title={"قیمت و مدت "+(options.find(s=>s.id===editing)?.label||"")} busy={pending} onClose={()=>setEditing(null)}>
+        <form className="mx-editor-form" onSubmit={async e=>{e.preventDefault();if(await save({offerings:[...(setup.offerings||[]).filter(o=>o.serviceId!==editing),...offers]},"قیمت و مدت خدمت ذخیره شد."))setEditing(null);}}>
+          <p className="mx-muted">متخصصان این خدمت را انتخاب کن و برای هر نفر قیمت و مدت را مشخص کن. ساعت حضور در تقویم ثبت می‌شود.</p>
+          <div className="mx-choice-row">{setup.staff.filter(p=>p.active).map(person=><Choice key={person.id} selected={offers.some(o=>o.staffId===person.id)} onClick={()=>setOffers(offers.some(o=>o.staffId===person.id)?offers.filter(o=>o.staffId!==person.id):[...offers,{serviceId:editing!,staffId:person.id,price:0,duration:60}])}>{person.name}</Choice>)}</div>
+          {!setup.staff.length&&<p>اول یک متخصص به سالن اضافه کن.</p>}
+          {offers.map(o=><section className="mx-working-row" key={o.staffId}><strong>{setup.staff.find(p=>p.id===o.staffId)?.name}</strong><div className="mx-form-grid"><label>قیمت (تومان)<NumberInput required value={o.price||''} onValue={value=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,price:Number(value)}:v))}/></label><label>مدت (دقیقه)<NumberInput required grouped={false} value={o.duration||''} onValue={value=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,duration:Number(value)}:v))}/></label></div><details className="mx-price-rules"><summary>قیمت متفاوت برای بعضی ساعت‌ها</summary><p className="mx-muted">قیمت پایه برای بقیه ساعت‌هاست. قیمت هر نوبت با ساعت شروع آن مشخص می‌شود.</p>{(o.priceRules||[]).map((rule,index)=><section className="mx-working-row" key={index}><div className="mx-form-grid"><label>از ساعت<TimeInput required value={rule.start} onValue={start=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:v.priceRules!.map((r,j)=>j===index?{...r,start}:r)}:v))}/></label><label>تا ساعت<TimeInput required endOfDay value={rule.end} onValue={end=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:v.priceRules!.map((r,j)=>j===index?{...r,end}:r)}:v))}/></label><label>قیمت (تومان)<NumberInput required value={rule.price||''} onValue={price=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:v.priceRules!.map((r,j)=>j===index?{...r,price:Number(price)}:r)}:v))}/></label></div><div className="mx-choice-row">{weekdays.map(d=><Choice key={d.id} selected={rule.days.includes(d.id)} onClick={()=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:v.priceRules!.map((r,j)=>j===index?{...r,days:r.days.includes(d.id)?r.days.filter(day=>day!==d.id):[...r.days,d.id]}:r)}:v))}>{d.label}</Choice>)}</div><button type="button" className="mx-outline mx-ground-delete" aria-label="حذف بازه قیمت" onClick={()=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:v.priceRules!.filter((_,j)=>j!==index)}:v))}><Icon name="trash" size={18}/></button></section>)}<button type="button" className="mx-outline" onClick={()=>setOffers(offers.map(v=>v.staffId===o.staffId?{...v,priceRules:[...(v.priceRules||[]),{start:'16:00',end:'20:00',days:[0,1,2,3,4,5,6],price:v.price}]}:v))}><Icon name="plus" size={18}/>افزودن بازه</button></details></section>)}
+          <FormActions label="ذخیره خدمت" pending={pending} disabled={!offers.length||offers.some(o=>!o.price||!o.duration)} onCancel={()=>setEditing(null)}/>
+        </form>
+      </Modal>
       <ConfirmDialog open={!!deleting} title="حذف خدمت" label="حذف خدمت" pending={pending}
         message={setup.calendars.some(c=>c.serviceIds.includes(deleting || "")) ? "این خدمت به تقویم متصل است. اول اتصالش را از تقویم بردار؛ برای توقف نوبت دهی می توانی خدمت را غیرفعال کنی." : `خدمت «${options.find(s=>s.id===deleting)?.label || ""}» حذف شود؟`}
         disabled={setup.calendars.some(c=>c.serviceIds.includes(deleting || ""))} onClose={()=>setDeleting(null)}
@@ -177,6 +184,7 @@ export default function BeautyServices({
               await save(
                 {
                   serviceIds: selected,
+                  offerings:(setup.offerings||[]).filter(o=>selected.includes(o.serviceId)),
                   disabledServiceIds: setup.disabledServiceIds.filter((id) =>
                     selected.includes(id),
                   ),
@@ -194,7 +202,7 @@ export default function BeautyServices({
                 <legend>{category.label}</legend>
                 <div className="mx-choice-row">
                   {options
-                    .filter((s) => s.category === category.id && (accepted.length===1 || s.audiences.includes(viewAudience)))
+                    .filter((s) => s.category === category.id && (s.id!=="gel-polish"||setup.serviceIds.includes(s.id)) && (accepted.length===1 || s.audiences.includes(viewAudience)))
                     .map((s) => (
                       <Choice
                         key={s.id}

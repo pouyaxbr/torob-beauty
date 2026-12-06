@@ -76,7 +76,7 @@ export default function ReservationEditor({
     .map((s) => ({ id: s.id, quantity: extras[s.id] }));
   const total =
     (selected?.price ?? 0) +
-    services.reduce((n, s) => n + s.price * (extras[s.id] ?? 0), 0);
+    services.reduce((n, s) => n + s.price * (extras[s.id] ?? 0), 0) - (slot.discount?.amount ?? 0);
   const online = slot.source === "online";
   const effectiveMode =
     mode === "paid" && Number(amount) !== total ? "partial" : mode;
