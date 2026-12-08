@@ -153,6 +153,10 @@ export function servicesFor(
   );
 }
 
+export function publicServicesFor(audience: Audience | null, category: BeautyCategory | null) {
+  return servicesFor(audience, category).filter(service => !service.legacy);
+}
+
 export function availableForNewSetup(service: Service, audiences: readonly Audience[]) {
   if (service.legacy || service.id === "root-color") return false;
   if (service.category !== "hair" || audiences.includes("women") && service.audiences.includes("women")) return true;

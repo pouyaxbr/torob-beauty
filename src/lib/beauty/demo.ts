@@ -6,17 +6,18 @@ import {publicManagedSlots} from "../sport/demo-inventory.ts";
 import {beautyVenue,beautyResource} from "./appointments.ts";
 import type {Venue} from "../sport/catalog.ts";
 import {
-  servicesFor,
+  publicServicesFor,
   type Audience,
   type BeautyCategory,
   type BeautySelection,
 } from "./catalog.ts";
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
-  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
+  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
   id: string;
   name: string;
   district: string;
+  fullAddress?: string;
   coordinate: [number, number]|null;
   audiences: Audience[];
   categories: BeautyCategory[];
@@ -157,6 +158,8 @@ const specs: Record<string, [number, number]> = {
   color: [120, 1800000],
   blowdry: [45, 500000],
   updo: [90, 1600000],
+  "gel-manicure": [60, 600000],
+  "gel-pedicure": [75, 750000],
   manicure: [45, 350000],
   pedicure: [60, 500000],
   "nail-extension": [120, 1200000],
@@ -174,7 +177,7 @@ const specs: Record<string, [number, number]> = {
   "skin-care": [75, 950000],
 };
 export function venueServices(venue: BeautyVenue, selection: BeautySelection) {
-  return servicesFor(selection.audience, selection.category)
+  return publicServicesFor(selection.audience, selection.category)
     .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))) && (!venue.source || venue.source.services.some(v=>v.serviceId===s.id)))
     .filter((s) => venue.live || venue.source || Boolean(specs[s.id]))
     .map((s) => {
@@ -306,7 +309,7 @@ export function demoSlots(
 export function candidates(selection: BeautySelection, venues:BeautyVenue[]=beautyVenues) {
   return venues.filter(
     (v) =>
-      servicesFor(selection.audience, selection.category).length > 0 &&
+      publicServicesFor(selection.audience, selection.category).length > 0 &&
       selection.audience &&
       v.audiences.includes(selection.audience) &&
       selection.category &&

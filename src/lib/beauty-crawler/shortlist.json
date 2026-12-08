@@ -14,7 +14,7 @@
       51.3049368
     ],
     "phone": "02140440570",
-    "bookingUrl": "https://farimaahsalon.ir/",
+    "bookingUrl": "https://farimaahsalon.ir/reservation/",
     "instagram": null,
     "rating": 0,
     "reviews": 0,
@@ -25,7 +25,23 @@
       "فیشیال و پاکسازی",
       "ژلیش دست و مانیکور"
     ],
-    "sourceUrl": "https://farimaahsalon.ir/"
+    "sourceUrl": "https://farimaahsalon.ir/",
+    "address": "تهران، خیابان آیت‌الله کاشانی، نرسیده به جنت‌آباد، روبه‌روی اداره برق، جنب آزمایشگاه زیباشهر، پلاک ۵۴۰",
+    "prices": {
+      "haircut": {
+        "price": 150000,
+        "minutes": 30
+      },
+      "color": {
+        "price": 400000,
+        "minutes": 120
+      },
+      "lash-extension": {
+        "price": 400000,
+        "minutes": 120
+      }
+    },
+    "priceSource": "https://farimaahsalon.ir/price-list/"
   },
   "azita-amiri": {
     "name": "سالن زیبایی آزیتا امیری",
@@ -188,7 +204,27 @@
       "رنگ مو",
       "فیشیال و پاکسازی"
     ],
-    "sourceUrl": "https://nobatgir.com/doctorcut"
+    "sourceUrl": "https://nobatgir.com/doctorcut",
+    "address": "تهران، خانی‌آباد نو، خیابان علوی علی‌آبادی، روبه‌روی کفش ملی، پلاک ۳۶",
+    "prices": {
+      "full-grooming": {
+        "price": 550000,
+        "minutes": 45
+      },
+      "beard": {
+        "price": 150000,
+        "minutes": 15
+      },
+      "color": {
+        "price": 600000,
+        "minutes": 60
+      },
+      "skin-care": {
+        "price": 700000,
+        "minutes": 45
+      }
+    },
+    "priceSource": "https://nobatgir.com/doctorcut"
   },
   "omid-spa": {
     "name": "امید اسپا",
@@ -253,7 +289,8 @@
       "اصلاح کامل (مو و ریش)",
       "حالت‌دهی مو"
     ],
-    "sourceUrl": "https://loooi.ir/"
+    "sourceUrl": "https://loooi.ir/",
+    "address": "تهران، تهرانپارس، فلکه اول، خیابان امیری طائمه، بین چهارراه رشید و اتوبان باقری، پلاک ۷۹، طبقه ۵، واحد ۱۷"
   },
   "goodiflow": {
     "name": "گودی فلو (مسعود گودرزی)",

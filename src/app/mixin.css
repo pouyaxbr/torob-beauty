@@ -6342,3 +6342,13 @@ html:has(.booking-selection-expanded) { overflow: hidden; }
   .mx-landing-benefits { gap: 10px; }
   .mx-landing-trial li { grid-template-columns: 82px minmax(0,1fr); gap: 8px; }
 }
+
+.visitor-login-actions {
+  flex-wrap: nowrap;
+}
+.visitor-login-actions > button:first-child {
+  flex: 1;
+}
+.visitor-login-actions > button {
+  min-height: 46px;
+}

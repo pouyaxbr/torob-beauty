@@ -37,7 +37,7 @@ export default function BeautyServices({
   }
   const [deleting,setDeleting]=useState<string|null>(null);
   const [viewAudience,setViewAudience]=useState<Audience>(setup.audience);
-  const visible = defined.filter(s=>accepted.length===1 || s.audiences.includes(viewAudience));
+  const visible = defined.filter(s => !s.legacy && (accepted.length === 1 || s.audiences.includes(viewAudience)));
   const [open, setOpen] = useState(false),
     [selected, setSelected] = useState<string[]>([]);
   const save = (patch: Partial<typeof setup>, message: string) =>
@@ -215,7 +215,7 @@ export default function BeautyServices({
                 <legend>{category.label}</legend>
                 <div className="mx-choice-row">
                   {options
-                    .filter((s) => s.category === category.id && (availableForNewSetup(s,accepted.length===1 ? accepted : [viewAudience]) || setup.serviceIds.includes(s.id)) && (accepted.length===1 || s.audiences.includes(viewAudience)))
+                    .filter((s) => s.category === category.id && !s.legacy && (availableForNewSetup(s,accepted.length===1 ? accepted : [viewAudience]) || setup.serviceIds.includes(s.id)) && (accepted.length===1 || s.audiences.includes(viewAudience)))
                     .map((s) => (
                       <Choice
                         key={s.id}

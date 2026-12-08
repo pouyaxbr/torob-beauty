@@ -42,6 +42,7 @@ export type Venue = {
   id: string;
   name: string;
   district: string;
+  addressSummary?: string;
   region: import("./location").Region;
   regions?: import("./location").Region[];
   coordinate: [number, number];

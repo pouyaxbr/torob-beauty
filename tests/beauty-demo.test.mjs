@@ -90,3 +90,26 @@ test("salon calendar preserves booked and closed slots and keeps staff schedules
   }
   assert.ok(demoSlots(v, s, s.date, 0).every((x) => x.available));
 });
+
+test("public nail filters offer only the two packages and retain legacy service metadata", async () => {
+  const { publicServicesFor, servicesFor } = await import("../src/lib/beauty/catalog.ts");
+  assert.deepEqual(publicServicesFor("women", "nails").map(service => service.id), ["gel-manicure", "gel-pedicure"]);
+  assert.ok(servicesFor("women", "nails").some(service => service.id === "nail-repair"));
+});
+
+test("compact salon addresses retain the street and omit premises details", async () => {
+  const { compactSalonAddress } = await import("../src/lib/beauty/address.ts");
+  assert.equal(compactSalonAddress("تهران، سعادت‌آباد، بلوار دریا، چهارراه مسجد، پلاک ۴۹، طبقه ۵"),
+    "تهران، محدوده سعادت‌آباد، بلوار دریا");
+  assert.equal(compactSalonAddress("تهران، خیابان لبافی‌نژاد، پلاک ۱۵", "فلسطین"),
+    "تهران، محدوده فلسطین، خیابان لبافی‌نژاد");
+});
+
+test("external published prices stay scoped to the matching service and never produce calendar slots", async () => {
+  const { shortlistedBeautyVenues } = await import("../src/lib/beauty-crawler/shortlist.ts");
+  const farimah = shortlistedBeautyVenues().find(venue => venue.id === "shortlist-farimah");
+  assert.equal(venueServices(farimah, selection).find(service => service.id === "color").price, 400000);
+  const nails = { ...selection, category: "nails", serviceId: "gel-manicure" };
+  assert.equal(venueServices(farimah, nails)[0].price, 0);
+  assert.deepEqual(demoSlots(farimah, nails), []);
+});

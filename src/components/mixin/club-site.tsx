@@ -29,6 +29,7 @@ import {DiscountRibbon,InstallmentBadge} from "../sport/promotions";
 import {clubPresentation,installmentAvailable} from "../../lib/sport/club-presentation";
 import {offerPrice,offerSubtotal,torobOfferCode} from "../../lib/sport/discounts";
 import dynamic from "next/dynamic";
+import { compactSalonAddress } from "../../lib/beauty/address";
 import VisitorLogin, { type Visitor } from "./visitor-login";
 import { requestId } from "../../lib/sport/request-id";
 const ClubMap=dynamic(()=>import("./location-map"),{ssr:false,loading:()=> <div className="mx-location-map mx-location-loading">در حال آماده شدن نقشه...</div>});
@@ -67,7 +68,7 @@ function ClubContent({data,venue,error,onRetry,revision,entryTheme}:{entryTheme:
   const [categoryId,setCategoryId]=useState("");
   const [serviceId,setServiceId]=useState("");
   const beauty=!!venue.beauty,setup=beautySetup(venue.beauty);
-  const availableServiceOptions=beautyServiceOptions(setup.audiences || setup.audience).filter(s=>setup.serviceIds.includes(s.id)&&!setup.disabledServiceIds.includes(s.id)&&venue.courts.some(c=>c.active!==false && beautyResource(c.id)?.serviceId===s.id));
+  const availableServiceOptions=beautyServiceOptions(setup.audiences || setup.audience).filter(s=>!s.legacy&&setup.serviceIds.includes(s.id)&&!setup.disabledServiceIds.includes(s.id)&&venue.courts.some(c=>c.active!==false && beautyResource(c.id)?.serviceId===s.id));
   const activeCategory=categoryId||availableServiceOptions.find(s=>s.id===serviceId)?.category||availableServiceOptions[0]?.category;
   const activeService=availableServiceOptions.find(s=>s.id===serviceId&&s.category===activeCategory) || availableServiceOptions.find(s=>s.category===activeCategory);
   const [user,setUser]=useState<Visitor|null>(null),[loginOpen,setLoginOpen]=useState(false),[accountOpen,setAccountOpen]=useState(false);
@@ -199,7 +200,7 @@ function ClubContent({data,venue,error,onRetry,revision,entryTheme}:{entryTheme:
     </div></header>
     {!venue.published && <p className="mx-client-draft">پیش نمایش سایت؛ هنوز منتشر نشده است.</p>}
     <main id="club-top" className="mx-client-main">
-      <section className="mx-client-intro">{venue.torobOffer && <DiscountRibbon percent={venue.torobOffer.percent}/>}<h1>{venue.name}</h1><RatingSummary rating={venue.rating} count={venue.reviews}/><p><Icon name="pin" size={18}/>{venue.district}</p><div className="mx-client-intro-bottom"><div className="mx-client-sports">{beauty ? categories.filter(category=>availableServiceOptions.some(s=>s.category===category.id)).map(category=><span className="mx-badge" key={category.id}><CategoryIcon category={category.id} size={19}/>{category.label}</span>) : venue.sports.map(sport=><span className="mx-badge" key={sport}><Icon name={sport} size={17}/>{sportLabel(sport)}</span>)}</div><div className="beauty-salon-links mx-client-salon-links">{installmentAvailable(venue) && <InstallmentBadge/>}{instagramProfileUrl(venue.instagram || null) && <a className="beauty-instagram-link" href={instagramProfileUrl(venue.instagram || null)!} target="_blank" rel="noopener noreferrer"><Icon name="instagram" size={18}/><span>پیج اینستاگرام</span><Icon name="external" size={15}/></a>}</div></div></section>
+      <section className="mx-client-intro">{venue.torobOffer && <DiscountRibbon percent={venue.torobOffer.percent}/>}<h1>{venue.name}</h1><RatingSummary rating={venue.rating} count={venue.reviews}/><p><Icon name="pin" size={18}/>{beauty ? (venue.addressSummary || compactSalonAddress(venue.district)) : venue.district}</p><div className="mx-client-intro-bottom"><div className="mx-client-sports">{beauty ? categories.filter(category=>availableServiceOptions.some(s=>s.category===category.id)).map(category=><span className="mx-badge" key={category.id}><CategoryIcon category={category.id} size={19}/>{category.label}</span>) : venue.sports.map(sport=><span className="mx-badge" key={sport}><Icon name={sport} size={17}/>{sportLabel(sport)}</span>)}</div><div className="beauty-salon-links mx-client-salon-links">{installmentAvailable(venue) && <InstallmentBadge/>}{instagramProfileUrl(venue.instagram || null) && <a className="beauty-instagram-link" href={instagramProfileUrl(venue.instagram || null)!} target="_blank" rel="noopener noreferrer"><Icon name="instagram" size={18}/><span>پیج اینستاگرام</span><Icon name="external" size={15}/></a>}</div></div></section>
       {error && <div className="mx-client-update-error" role="alert"><Icon name="alert" size={20}/><span>به روزرسانی نوبت ها انجام نشد.</span><button type="button" className="mx-outline" onClick={onRetry}>تلاش دوباره</button></div>}
       <div className="mx-client-layout">
         <section className="mx-client-booking" id="grounds">

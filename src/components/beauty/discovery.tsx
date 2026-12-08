@@ -10,7 +10,7 @@ import { number, shiftDate } from "../../lib/sport/catalog";
 import {
   audiences,
   categories,
-  servicesFor,
+  publicServicesFor,
   type BeautySelection,
 } from "../../lib/beauty/catalog";
 import BeautyResults from "./results";
@@ -127,11 +127,11 @@ export default function BeautyDiscovery({ today }: { today: string }) {
             <button
               type="button"
               className="account-button"
-              aria-label="ورود یا ثبت نام"
+              aria-label={user ? "حساب کاربری" : "ورود و ثبت‌نام"}
               onClick={() => setLogin(true)}
             >
               <Icon name="user" size={19} />
-              <span>{user ? user.name : "ورود / ثبت نام"}</span>
+              <span>{user ? user.name : "ورود و ثبت‌نام"}</span>
             </button>
           </div>
           {review && (
@@ -274,7 +274,7 @@ export default function BeautyDiscovery({ today }: { today: string }) {
                     .filter(
                       (c) =>
                         !c.active ||
-                        servicesFor(selection.audience, c.id).length,
+                        publicServicesFor(selection.audience, c.id).length,
                     )
                     .map((c) => (
                       <button
@@ -388,6 +388,7 @@ export default function BeautyDiscovery({ today }: { today: string }) {
         </div>
       )}
       <VisitorLogin
+        torob
         open={login}
         user={user}
         onUser={setUser}

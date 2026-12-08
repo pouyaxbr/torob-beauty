@@ -1,6 +1,7 @@
 import {serviceUrl} from "../../../lib/service-url";
 import { scopedInventory } from "../../../lib/sport/mixin-model";
-import { tehranNeighborhoodLabel } from "../../../lib/sport/neighborhoods";
+import { compactSalonAddress } from "../../../lib/beauty/address";
+import { neighborhoodAt } from "../../../lib/sport/neighborhoods";
 import { json, allowed } from "../../../lib/integration";
 export const runtime = "nodejs";
 function canEdit(request: Request) {
@@ -49,7 +50,7 @@ async function relay(request: Request, write: boolean) {
       snapshot.data.venues = snapshot.data.venues
         .filter(venue => process.env.VERCEL_ENV !== "production" ||
           (venue.siteSlug !== "beauty-preview-1206" && venue.siteSlug !== "nastaranbeauty"))
-        .map(venue => ({ ...venue, district: tehranNeighborhoodLabel(venue.coordinate) }));
+        .map(venue => ({ ...venue, addressSummary: compactSalonAddress(venue.district, neighborhoodAt(venue.coordinate)) }));
     }
     return json({ ...snapshot, canEdit: editable }, response.status);
   } catch {

@@ -27,7 +27,7 @@ import { clockLabel } from "../../lib/sport/filters";
 import {
   categories,
   audiences,
-  servicesFor,
+  publicServicesFor,
   instagramProfileUrl,
   type BeautySelection,
 } from "../../lib/beauty/catalog";
@@ -74,7 +74,7 @@ export default function BeautyResults({
   today: string;
   onNotify: (v: string) => void;
 }) {
-  const serviceOptions = servicesFor(selection.audience, selection.category),
+  const serviceOptions = publicServicesFor(selection.audience, selection.category),
     allServiceIds = serviceOptions.map((s) => s.id);
   const [serviceIds, setServiceIds] = useState<string[]>(() =>
     selection.serviceId ? [selection.serviceId] : allServiceIds,
@@ -125,7 +125,10 @@ export default function BeautyResults({
       serviceIds.includes(s.serviceId),
     ),
   }));
-  const allPrices = rows.flatMap((r) => r.slots.map((s) => s.price));
+  const advertisedPrices = (venue: BeautyVenue) => venue.connection === "external"
+    ? venueServices(venue, selection).filter(service => serviceIds.includes(service.id) && service.price > 0).map(service => service.price)
+    : [];
+  const allPrices = rows.flatMap(row => [...row.slots.map(slot => slot.price), ...advertisedPrices(row.venue)]);
   const bounds: [number, number] = allPrices.length
     ? [Math.min(...allPrices), Math.max(...allPrices)]
     : [0, 0];
@@ -143,7 +146,7 @@ export default function BeautyResults({
   const filtered = rows
     .map((r) => ({
       ...r,
-      minimum: Math.min(...r.slots.filter(matching).map((s) => s.price),...(!time&&r.venue.source?venueServices(r.venue,selection).filter(s=>serviceIds.includes(s.id)&&s.price>0&&(!range||s.price>=range[0]&&s.price<=range[1])).map(s=>s.price):[])),
+      minimum: Math.min(...r.slots.filter(matching).map((s) => s.price),...(!time ? advertisedPrices(r.venue).filter(value => !range || (value >= range[0] && value <= range[1])) : [])),
     }))
     .filter(
       (r) =>
@@ -534,7 +537,7 @@ export default function BeautyResults({
                 }))}
                 more={(n) => `و ${number(n)} خدمت دیگر`}
               />}
-              <div className="card-slots">
+              {(v.connection !== "external" || slots.length > 0 || !Number.isFinite(minimum)) && <div className="card-slots">
                 <span className="slot-caption">
                   نوبت های {dateLabel(selection.date)}
                 </span>
@@ -566,7 +569,7 @@ export default function BeautyResults({
                     more={(n) => `+ ${number(n)} نوبت دیگر`}
                   />
                 )}
-              </div>
+              </div>}
               <div className="card-booking-footer">
                 <span className="card-start-price">
                   {Number.isFinite(minimum) ? (
@@ -577,6 +580,7 @@ export default function BeautyResults({
                         </del>
                       )}
                       از <strong>{number(minimum)}</strong> تومان
+                      {v.connection === "external" && !slots.length && <small className="filtered-price-note">نوبت در سایت سالن</small>}
                       {(range || time) && (
                         <small className="filtered-price-note">
                           مطابق فیلتر
@@ -584,7 +588,7 @@ export default function BeautyResults({
                       )}
                     </>
                   ) : (
-                    <strong>{v.connection === "external" ? "قیمت در سایت سالن" : "تماس بگیرید"}</strong>
+                    <strong>{v.connection === "external" ? "قیمت اعلام نشده" : "تماس بگیرید"}</strong>
                   )}
                 </span>
                 <div className="card-booking-actions">
@@ -797,8 +801,8 @@ export default function BeautyResults({
                 </div>
                 <div className="detail-meta beauty-detail-meta">
                   {detail.coordinate ? (
-                    <button type="button" className="beauty-location-link" onClick={()=>setMapOpen(true)} aria-label={"نمایش موقعیت "+detail.name}><Icon name="pin" size={16}/><span>{detail.district}</span></button>
-                  ) : <span className="beauty-location-link beauty-location-static"><Icon name="pin" size={16}/>{detail.district}</span>}
+                    <button type="button" className="beauty-location-link" onClick={()=>setMapOpen(true)} aria-label={"نمایش موقعیت "+detail.name}><Icon name="pin" size={16}/><span>{detail.fullAddress || detail.district}</span></button>
+                  ) : <span className="beauty-location-link beauty-location-static"><Icon name="pin" size={16}/>{detail.fullAddress || detail.district}</span>}
                   <button type="button" className="beauty-rating-link" aria-label="مشاهده نظرات کاربران" onClick={()=>setTab("reviews")}><RatingSummary rating={detail.rating} count={detail.reviews}/></button>
                 </div>
                 {(detail.installments || instagramUrl) && (

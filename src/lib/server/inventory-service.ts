@@ -1,6 +1,8 @@
 import {createHash,timingSafeEqual} from "node:crypto";
 import {createInventoryStore,InventoryError} from "./inventory-store.ts";
 import type {Database} from "./database.ts";
+import { compactSalonAddress } from "../beauty/address.ts";
+import { neighborhoodAt } from "../sport/neighborhoods.ts";
 async function limitedBody(request:Request,limit:number){
  const reader=request.body?.getReader();if(!reader)return "";
  let bytes=0;const chunks:Uint8Array[]=[];
@@ -103,7 +105,14 @@ const beautyCatalog=await createBeautyCatalog(db);
         );
         if (!venue)
           return reply(404, { error: "سایت هنوز منتشر نشده یا پیدا نشد." });
-        return reply(200, scopedInventory(await reviews.enrich(snapshot), venue.id));
+        const site = scopedInventory(await reviews.enrich(snapshot), venue.id);
+        if (venue.beauty) {
+          site.data.venues = site.data.venues.map(salon => ({
+            ...salon,
+            addressSummary: compactSalonAddress(salon.district, neighborhoodAt(salon.coordinate)),
+          }));
+        }
+        return reply(200, site);
       }
       if (request.method === "GET" && url.pathname === "/image") {
         const image = await images.read(
