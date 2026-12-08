@@ -12,10 +12,25 @@ const schema={ '@type':'BeautySalon',name:'سالن بانوان نمونه',url
 const html=data=>`<script type="application/ld+json">${JSON.stringify(data)}</script><a href="/s/TEST01/book/">رزرو</a>`;
 const observation=()=>parseProfile('zibato',url,html(schema),now);
 test('observed prices preserve currency and service variants; public calendars are never fabricated',()=>{
- const row=observation();assert.equal(row.services[0].price,500000);assert.equal(row.services[1].serviceId,'gel-polish-hands');assert.equal(row.services[2].serviceId,'gel-polish-feet');assert.equal(row.appointments,null);
- const venues=beautySourceVenues(mergeSalons([row]),Date.parse(now));assert.equal(venues.length,1);assert.equal(venues[0].connection,'external');const selection={audience:'women',category:'hair',serviceId:'haircut',date:'2026-12-08'};
+ const row=observation();assert.equal(row.services[0].price,500000);assert.equal(row.services[1].serviceId,'gel-manicure');assert.equal(row.services[2].serviceId,'gel-pedicure');assert.equal(row.appointments,null);
+ const venues=beautySourceVenues(mergeSalons([row]),Date.parse(now));assert.equal(venues.length,1);
+ assert.equal(venues[0].source.services[1].price,null);
+ assert.equal(venues[0].source.services[1].serviceId,'gel-manicure');assert.equal(venues[0].connection,'external');const selection={audience:'women',category:'hair',serviceId:'haircut',date:'2026-12-08'};
  assert.equal(venueServices(venues[0],selection).length,1);assert.equal(venueServices(venues[0],selection)[0].price,500000);assert.deepEqual(allDemoSlots(venues[0],selection),[]);
  assert.equal(money('۵۰۰','تومان'),null);assert.equal(money(5000000,'USD'),null);assert.equal(telephone('0211234••••'),null);assert.equal(telephone('+982112345678'),'02112345678');assert.equal(mapService('پکیج اصلاح مو و ریش').serviceId,null);
+});
+test('distinct salon services keep separate IDs and bundles do not inherit a core service price', () => {
+  assert.equal(mapService('رنگ ریشه').serviceId, 'root-color');
+  assert.equal(mapService('ژلیش دست و مانیکور').serviceId, 'gel-manicure');
+  assert.equal(mapService('لایت دکلره').serviceId, 'hair-lightening');
+  assert.equal(mapService('ریموو اکستنشن مژه').serviceId, 'lash-removal');
+  assert.equal(mapService('ترمیم ناخن شکسته').serviceId, 'nail-repair');
+  assert.deepEqual(mapService('مانیکور و پدیکور ژلیش'), {serviceId:null, category:'nails'});
+  assert.equal(mapService('ژلیش دست و فرنچ ناخن').serviceId, null);
+  const row = observation();
+  row.services[0] = {...row.services[0], name:'بالیاژ مو', serviceId:'color'};
+  const [venue] = beautySourceVenues(mergeSalons([row]), Date.parse(now));
+  assert.equal(venue.source.services[0].serviceId, 'hair-lightening');
 });
 test('a directory point, hidden phone or a duplicate name cannot manufacture a bookable salon',()=>{
  const a=observation(),b={...a,id:'other',coordinate:[35.83,51.48],address:'نشانی دیگر'};assert.equal(mergeSalons([a,b]).length,2);
@@ -37,4 +52,20 @@ test('crawler blocks unapproved URLs and source-specific robots, and keeps previ
 });
 test('catalog jobs are leased and cooled down; reading the catalog never starts a crawl',async()=>{
  const db=new PGlite();let calls=0;try{const catalog=await createBeautyCatalog(db,async()=>{calls++;return {version:1,startedAt:now,completedAt:now,discovered:1,observations:[observation()],salons:mergeSalons([observation()]),results:[]};});await catalog.publicList();assert.equal(calls,0);await catalog.run();await catalog.run();assert.equal(calls,1);assert.equal((await catalog.read()).observations.length,1);}finally{await db.close();}
+});
+
+test('old and new listings use the business name and coordinate-derived public address', () => {
+  const name = 'سالن زیبایی لیان ۳۰٪ تخفیف رنگ و لایت';
+  const address = 'تهران، خیابان خصوصی، کوچه نمونه، پلاک 64';
+  const row = parseProfile('zibato', url, html({...schema, name, description:'خدمات بانوان', address:{...schema.address, streetAddress:address}}), now);
+  assert.equal(row.name, 'سالن زیبایی لیان');
+  assert.equal(row.address, address);
+  const old = {...row, name, shortAddress:address};
+  const [publicVenue] = beautySourceVenues(mergeSalons([old]), Date.parse(now));
+  assert.equal(publicVenue.name, 'سالن زیبایی لیان');
+  assert.equal(publicVenue.district, 'تهران، محدوده گاندی');
+  const [approximate] = beautySourceVenues(mergeSalons([{...old, coordinatePrecision:'area'}]), Date.parse(now));
+  assert.equal(approximate.district, 'تهران');
+  assert.equal(approximate.coordinate, null);
+  assert.deepEqual(beautySourceVenues(mergeSalons([{...old, name:'۳۰٪ تخفیف رنگ و هایلایت!!'}]), Date.parse(now)), []);
 });

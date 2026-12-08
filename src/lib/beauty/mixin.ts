@@ -1,3 +1,4 @@
+import { validateNailExtras, type NailExtraConfig } from "./nail-extras.ts";
 import { servicesFor, type Audience } from "./catalog.ts";
 import {
   validateWeeklyProgram,
@@ -19,6 +20,7 @@ export type BeautyOffering = {serviceId:string;staffId:string;price:number;durat
 export type BeautySetup = {
   scheduleMode?: "working-hours";
   offerings?:BeautyOffering[];
+  nailExtras?: NailExtraConfig[];
   audience: Audience;
   audiences?: Audience[];
   staff: BeautyStaff[];
@@ -143,6 +145,7 @@ export function validateBeautySetup(input: BeautySetup): BeautySetup {
   return {
     ...(input.scheduleMode ? {scheduleMode:input.scheduleMode} : {}),
     ...(input.offerings ? {offerings:offerings.map(o=>({...o}))} : {}),
+    ...(input.nailExtras !== undefined ? {nailExtras:validateNailExtras(input.nailExtras,input.serviceIds)} : {}),
     ...(input.audiences ? {audiences:[...accepted]} : {}),
     audience: input.audience,
     staff: input.staff.map((s) => ({

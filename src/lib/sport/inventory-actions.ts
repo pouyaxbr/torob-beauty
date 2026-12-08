@@ -1,7 +1,8 @@
+import { reservationExtraOptions, type NailExtraRequest } from "../beauty/nail-extras.ts";
 import {minutesOf} from './filters.ts';
 import {connectedGateways,gatewayLabels,type GatewayType} from './payment-gateways.ts';
 import {instagramProfileUrl} from "../beauty/catalog.ts";
-import {beautyResource,beautyVenue,beautyServiceUsed} from "../beauty/appointments.ts";
+import {beautyResource,beautyVenue,beautyServiceUsed,nailAppointmentSlots} from "../beauty/appointments.ts";
 import { beautySetup } from "../beauty/mixin.ts";
 import {
   managedSlots,
@@ -28,7 +29,8 @@ import {
 } from "./club-calendar.ts";
 import {validateBeautySetup,type BeautySetup} from "../beauty/mixin.ts";
 export type InventoryAction =
-  | {type:"beauty-cart-checkout";venueId:string;items:{courtId:string;date:string;time:string}[];total:number;visitorId:string;customer:NonNullable<ManagedSlot["customer"]>;paymentId:string;gatewayType:GatewayType;voucher?:string}
+  | {type:"beauty-cart-checkout";venueId:string;items:{courtId:string;date:string;time:string;nailExtras?:NailExtraRequest[]}[];total:number;visitorId:string;customer:NonNullable<ManagedSlot["customer"]>;paymentId:string;gatewayType:GatewayType;voucher?:string}
+  | {type:"append-booking-item";venueId:string;groupId:string;target:{date:string;courtId:string;time:string};extras:NailExtraRequest[];received:number|null}
   | {type:"note-booking-order";venueId:string;groupId:string;note:string}
   | {type:"cancel-booking-order";venueId:string;groupId:string}
   | {type:"delete-beauty-service";venueId:string;serviceId:string}
@@ -61,6 +63,7 @@ export type InventoryAction =
       date: string;
       courtId: string;
       time: string;
+      orderNumber?: string;
       target: { date: string; courtId: string; time: string };
       customer: NonNullable<ManagedSlot["customer"]>;
       extras: { id: string; quantity: number }[];
@@ -158,6 +161,31 @@ export function applyInventoryAction(
 ): DemoInventory {
   if (!action || typeof action !== "object")
     throw new Error("درخواست معتبر نیست.");
+  if (action.type === "append-booking-item") {
+    const venue = data.venues.find(v=>v.id===action.venueId && v.beauty && v.connection==="mixin");
+    if (!venue || !action.groupId || typeof action.target?.courtId !== "string" ||
+        !beautyResource(action.target.courtId) || !bookingDateAllowed(action.target.date,venue.bookingWindowDays || 14))
+      throw Error("نوبت مقصد معتبر نیست.");
+    const {date,courtId,time} = action.target;
+    const entries = Object.entries(data.schedules).filter(([key])=>key.startsWith(venue.id+"/"))
+      .flatMap(([key,rows])=>rows.filter(row=>row.bookingGroup===action.groupId && row.state==="reserved").map(row=>({key,row})))
+      .sort((a,b)=>(a.row.orderNumber || "").localeCompare(b.row.orderNumber || ""));
+    const parent = entries[0]?.row;
+    if (!parent?.customer || entries.length>=6) throw Error("این سفارش برای افزودن نوبت در دسترس نیست.");
+    const {slots} = nailAppointmentSlots(data,venue,date,courtId,action.extras);
+    const target = slots.find(row=>row.time===time && row.available);
+    if (!target || entries.some(({key,row})=>key.split("/")[1]===date &&
+        minutesOf(time)<minutesOf(row.time)+row.duration && minutesOf(row.time)<minutesOf(time)+target.duration))
+      throw Error("نوبت مقصد آزاد نیست یا با نوبت دیگری در همین سفارش هم‌پوشانی دارد.");
+    const reserved = applyInventoryAction(data,{type:"set-slot-state",venueId:venue.id,date,courtId,time,
+      state:"reserved",source:"onsite",customer:parent.customer});
+    const priced = applyInventoryAction(reserved,{type:"edit-reservation",venueId:venue.id,date,courtId,time,
+      target:action.target,customer:parent.customer,extras:action.extras,received:action.received});
+    const key = scheduleKey(venue.id,date,courtId);
+    return {...priced,schedules:{...priced.schedules,[key]:priced.schedules[key].map(row=>row.time===time?
+      {...row,bookingGroup:action.groupId,bookingOrderNumber:parent.bookingOrderNumber||parent.orderNumber,
+        visitorId:parent.visitorId,internalNote:parent.internalNote}:row)}};
+  }
   if(action.type==='note-booking-order'){
     if(typeof action.note!=='string'||action.note.length>3000||!action.groupId)throw Error('یادداشت معتبر نیست.');
     if(!Object.entries(data.schedules).some(([k,rows])=>k.startsWith(action.venueId+'/')&&rows.some(s=>s.bookingGroup===action.groupId))&&!data.archivedOrders?.some(o=>o.venueId===action.venueId&&o.bookingGroup===action.groupId))throw Error('سفارش پیدا نشد.');
@@ -178,7 +206,7 @@ export function applyInventoryAction(
     if(!setup.serviceIds.includes(action.serviceId))throw Error("خدمت پیدا نشد.");
     if(setup.calendars.some(c=>c.serviceIds.includes(action.serviceId)))throw Error("اول این خدمت را از تقویم جدا کن. برای توقف نوبت دهی می توانی آن را غیرفعال کنی.");
     if(beautyServiceUsed(data,venue.id,action.serviceId))throw Error("این خدمت سابقه سفارش دارد؛ به جای حذف آن را غیرفعال کن.");
-    return applyInventoryAction(data,{type:"beauty-setup",venueId:venue.id,setup:{...setup,serviceIds:setup.serviceIds.filter(id=>id!==action.serviceId),disabledServiceIds:setup.disabledServiceIds.filter(id=>id!==action.serviceId),offerings:setup.offerings?.filter(o=>o.serviceId!==action.serviceId)}});
+    return applyInventoryAction(data,{type:"beauty-setup",venueId:venue.id,setup:{...setup,serviceIds:setup.serviceIds.filter(id=>id!==action.serviceId),disabledServiceIds:setup.disabledServiceIds.filter(id=>id!==action.serviceId),offerings:setup.offerings?.filter(o=>o.serviceId!==action.serviceId),nailExtras:setup.nailExtras?.filter(o=>o.serviceId!==action.serviceId)}});
   }
   if(action.type==="beauty-setup") {
     const venue=data.venues.find(v=>v.id===action.venueId&&v.connection==="mixin");
@@ -218,17 +246,30 @@ export function applyInventoryAction(
   if(action.type==="beauty-cart-checkout"){
     const venue=data.venues.find(v=>v.id===action.venueId&&v.beauty&&v.published);
     if(!venue||!connectedGateways(venue).includes(action.gatewayType)||!Array.isArray(action.items)||action.items.some(i=>!i||typeof i.courtId!=="string"||typeof i.date!=="string"||typeof i.time!=="string")||!action.items.length||action.items.length>6||!/^[a-f0-9-]{36}$/.test(action.paymentId))throw Error("اطلاعات رزرو معتبر نیست.");
-    let next=data;const lines:{key:string;time:string;price:number}[]=[];
-    for(const item of action.items){
-      if(!beautyResource(item.courtId)||!bookingDateAllowed(item.date,venue.bookingWindowDays||14))throw Error("نوبت معتبر نیست.");
-      next=applyInventoryAction(next,{type:'set-slot-state',venueId:venue.id,courtId:item.courtId,date:item.date,time:item.time,state:'reserved',source:'phone',customer:action.customer});
-      const key=scheduleKey(venue.id,item.date,item.courtId),booked=next.schedules[key].find(s=>s.time===item.time)!;
-      if(lines.some(line=>line.key.split('/')[1]===item.date&&minutesOf(item.time)<minutesOf(line.time)+next.schedules[line.key].find(s=>s.time===line.time)!.duration&&minutesOf(line.time)<minutesOf(item.time)+booked.duration))throw Error('نوبت‌های انتخاب‌شده هم‌زمان هستند؛ زمان بعدی را پس از پایان خدمت قبلی انتخاب کن.');
-      lines.push({key,time:item.time,price:booked.price});
+    let next = data;
+    const lines: { key: string; time: string; price: number; discountedPrice: number }[] = [];
+    for (const item of action.items) {
+      if (!beautyResource(item.courtId) || !bookingDateAllowed(item.date, venue.bookingWindowDays || 14)) throw Error("نوبت معتبر نیست.");
+      const { extras, slots } = nailAppointmentSlots(next, venue, item.date, item.courtId, item.nailExtras);
+      const slot = slots.find(row => row.time === item.time);
+      if (!slot) throw Error("نوبت انتخاب‌شده دیگر آزاد نیست؛ نوبت دیگری انتخاب کن.");
+      if (lines.some(line => {
+        if (line.key.split("/")[1] !== item.date) return false;
+        const previous = next.schedules[line.key].find(row => row.time === line.time)!;
+        return minutesOf(slot.time) < minutesOf(previous.time) + previous.duration &&
+          minutesOf(previous.time) < minutesOf(slot.time) + slot.duration;
+      })) throw Error("نوبت‌های انتخاب‌شده هم‌زمان هستند؛ زمان بعدی را پس از پایان خدمت قبلی انتخاب کن.");
+      if (!slot.available) throw Error("نوبت انتخاب‌شده دیگر آزاد نیست.");
+      next = applyInventoryAction(next, { type:"set-slot-state", venueId:venue.id, date:item.date, courtId:item.courtId, time:item.time, state:"reserved", source:"phone", customer:action.customer });
+      const key = scheduleKey(venue.id, item.date, item.courtId);
+      const booked = next.schedules[key].find(row => row.time === item.time)!;
+      const snapshot = { ...booked, duration: slot.duration, extras: extras.length ? extras : undefined };
+      next = { ...next, schedules: { ...next.schedules, [key]: next.schedules[key].map(row => row === booked ? snapshot : row) } };
+      lines.push({ key, time:item.time, price:orderTotal(snapshot), discountedPrice:offerSubtotal(venue, booked.price, extras) });
     }
-    const subtotal=lines.reduce((s,l)=>s+l.price,0);
-    const discount=discountQuote(venue.discounts,action.voucher||(hasTorobOffer(venue)?torobOfferCode:''),subtotal,todayTehran());
-    if(discount?.code===torobOfferCode)discount.amount=subtotal-lines.reduce((s,l)=>s+offerSubtotal(venue,l.price,[]),0);
+    const subtotal = lines.reduce((sum, line) => sum + line.price, 0);
+    const discount = discountQuote(venue.discounts, action.voucher || (hasTorobOffer(venue) ? torobOfferCode : ""), subtotal, todayTehran());
+    if (discount?.code === torobOfferCode) discount.amount = subtotal - lines.reduce((sum, line) => sum + line.discountedPrice, 0);
     if(subtotal-(discount?.amount||0)!==action.total)throw Error("مبلغ رزرو تغییر کرده؛ انتخاب‌ها را دوباره بررسی کن.");
     const bookingOrderNumber=next.schedules[lines[0].key].find(s=>s.time===lines[0].time)!.orderNumber;
     let remaining=discount?.amount||0;const now=new Date().toISOString();
@@ -832,7 +873,8 @@ export function applyInventoryAction(
   }
   if (action.type === "edit-reservation") {
     const original = slots.find((s) => s.time === action.time);
-    if (!original || original.state !== "reserved" || original.fixture)
+    if (!original || original.state !== "reserved" || original.fixture ||
+        (action.orderNumber && action.orderNumber !== original.orderNumber))
       throw Error("رزرو قابل ویرایش نیست؛ فهرست را تازه کن.");
     const p = action.customer;
     if (
@@ -852,7 +894,9 @@ export function applyInventoryAction(
       throw Error("تاریخ مقصد معتبر نیست.");
     const targetCourt = venue.courts.find((c) => c.id === t.courtId);
     if (!targetCourt) throw Error("زمین مقصد پیدا نشد.");
-    if(beautyResource(court.id) && !beautyResource(targetCourt.id))throw Error("نوبت مقصد معتبر نیست.");
+    const originalResource = beautyResource(court.id);
+    const targetResource = beautyResource(targetCourt.id);
+    if (originalResource && !targetResource) throw Error("نوبت مقصد معتبر نیست.");
     const targetKey = scheduleKey(venue.id, t.date, t.courtId),
       originalKey = scheduleKey(venue.id, action.date, court.id);
     const same = targetKey === originalKey && t.time === action.time;
@@ -866,16 +910,36 @@ export function applyInventoryAction(
       targetCourt.id,
     );
     const target = targetSlots.find((s) => s.time === t.time);
-    if (!target || (!same && (target.state !== "open" || target.fixture)))
+    if (!target || (!same && (target.state !== "open" || target.fixture || (originalResource && !target.available))))
       throw Error("سانس انتخاب شده دیگر آزاد نیست.");
+    if (originalResource && !same && original.bookingGroup &&
+        Object.entries(data.schedules).some(([key, rows]) =>
+          key.startsWith(`${venue.id}/${t.date}/`) && rows.some(row =>
+            !(key === originalKey && row.time === original.time) &&
+            row.state === "reserved" && row.bookingGroup === original.bookingGroup &&
+            minutesOf(t.time) < minutesOf(row.time) + row.duration &&
+            minutesOf(row.time) < minutesOf(t.time) + target.duration,
+          ),
+        )) throw Error("این نوبت با نوبت دیگری در همین سفارش هم‌پوشانی دارد.");
+    const beautyOptions = targetResource ? reservationExtraOptions(
+      venue.beauty?.nailExtras,
+      targetResource.serviceId,
+      originalResource?.serviceId === targetResource.serviceId ? original.extras ?? [] : [],
+    ) : null;
     const requested = action.extras;
     if (
       !Array.isArray(requested) ||
-      requested.length > 3 ||
+      requested.length > (beautyOptions?.length ?? 3) ||
       new Set(requested.map((x) => x?.id)).size !== requested.length
     )
       throw Error("خدمات انتخاب شده معتبر نیست.");
     const extras = requested.map((item) => {
+      if (beautyOptions) {
+        const option = beautyOptions.find(candidate => candidate.id === item?.id);
+        if (!option || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > option.capacity)
+          throw Error("افزودنی یا تعداد آن برای این خدمت معتبر نیست.");
+        return {id: option.id, name: option.name, price: option.price, unit: option.unit, quantity: item.quantity};
+      }
       const service = venue.services?.find(
         (s) =>
           s.id === item?.id &&
@@ -925,7 +989,16 @@ export function applyInventoryAction(
         phone: latinDigits(p.phone),
       },
     };
-    if (original.source === "online") {
+    if (originalResource && original.source === "online" && original.payment) {
+      const gatewayReceived = original.payment.gatewayReceived ?? original.payment.received;
+      const received = action.received;
+      if (orderTotal(updated) < gatewayReceived)
+        throw Error("مبلغ جدید کمتر از پرداخت درگاه است؛ ابتدا بازگشت وجه را هماهنگ کن.");
+      if (received === null || !Number.isSafeInteger(received) || received < gatewayReceived || received > orderTotal(updated))
+        throw Error("دریافتی باید بین مبلغ پرداخت درگاه و مبلغ نهایی نوبت باشد.");
+      if (received !== original.payment.received)
+        updated.payment = { ...original.payment, gatewayReceived, received, updatedAt: new Date().toISOString() };
+    } else if (original.source === "online") {
       if (
         action.received !== (original.payment?.received ?? null) ||
         orderTotal(updated) !== orderTotal(original)

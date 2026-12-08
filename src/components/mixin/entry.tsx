@@ -7,6 +7,7 @@ import Icon from "../sport/icon";
 import {PanelLoading} from "./loading";
 import LocationPicker, { type ClubLocation } from "./location-picker";
 import {audiences, categories, type Audience} from "../../lib/beauty/catalog";
+import {availableForNewSetup} from "../../lib/beauty/catalog";
 import {beautyServiceOptions} from "../../lib/beauty/mixin";
 import {beautyAmenities} from "../../lib/beauty/demo";
 import {Choice} from "./controls";
@@ -243,7 +244,7 @@ export default function MixinEntry({
                 ) : step === 1 ? (
                   <>
                     <fieldset><legend>پذیرش سالن</legend><div className="mx-choice-grid">{audiences.map(a=><Choice key={a.id} selected={accepted.includes(a.id)} onClick={()=>{const next=accepted.includes(a.id)?accepted.filter(id=>id!==a.id):[...accepted,a.id];setAccepted(next);const allowed=beautyServiceOptions(next);setServiceIds(serviceIds.filter(id=>allowed.some(s=>s.id===id)));}}>{a.label}</Choice>)}</div></fieldset>
-                    {categories.filter(c=>c.active && beautyServiceOptions(accepted).some(s=>s.category===c.id)).map(category=><fieldset key={category.id}><legend><CategoryIcon category={category.id} size={22}/>{category.label}</legend><div className="mx-choice-grid">{beautyServiceOptions(accepted).filter(service=>service.category===category.id).map(service=><Choice key={service.id} selected={serviceIds.includes(service.id)} onClick={()=>setServiceIds(toggle(serviceIds,service.id))}>{service.label}</Choice>)}</div></fieldset>)}
+                    {categories.filter(c=>c.active && beautyServiceOptions(accepted).some(s=>s.category===c.id)).map(category=><fieldset key={category.id}><legend><CategoryIcon category={category.id} size={22}/>{category.label}</legend><div className="mx-choice-grid">{beautyServiceOptions(accepted).filter(service=>service.category===category.id && availableForNewSetup(service,accepted)).map(service=><Choice key={service.id} selected={serviceIds.includes(service.id)} onClick={()=>setServiceIds(toggle(serviceIds,service.id))}>{service.label}</Choice>)}</div></fieldset>)}
                   </>
                 ) : step === 2 ? (
                   <>

@@ -8,9 +8,13 @@ export function bookingOrders(rows:Order[]):BookingOrder[]{
   items=[...items].sort((a,b)=>(a.orderNumber||'').localeCompare(b.orderNumber||''));
   const first=items[0],active=items.filter(i=>i.orderStatus!=='cancelled'),billable=active.length?active:items;
   const number=first.bookingOrderNumber||first.orderNumber;
-  const gross=billable.reduce((s,i)=>s+i.price+(i.extras||[]).reduce((n,e)=>n+e.price*e.quantity,0),0),discount=billable.reduce((s,i)=>s+(i.discount?.amount||0),0);
+  const base=billable.reduce((s,i)=>s+i.price,0),extras=billable.flatMap(i=>i.extras||[]),discount=billable.reduce((s,i)=>s+(i.discount?.amount||0),0);
   const received=billable.reduce((s,i)=>s+(i.payment?.received||0),0);
-  return {...first,orderNumber:number,items,orderStatus:active.length?'reserved':'cancelled',courtName:items.length===1?first.courtName:`${items.length.toLocaleString('fa-IR')} خدمت`,price:gross,extras:[],discount:discount?{...billable.find(i=>i.discount)!.discount!,amount:discount}:undefined,payment:billable.some(i=>i.payment)?{...first.payment!,received}:undefined};
+  const gatewayReceived=billable.some(i=>i.payment?.gatewayReceived!==undefined) ||
+    (billable.some(i=>i.source==="online") && billable.some(i=>i.source!=="online"&&i.payment))
+    ?billable.reduce((total,item)=>total+(item.payment?.gatewayReceived??(item.source==='online'?item.payment?.received??0:0)),0)
+    :undefined;
+  return {...first,createdAt:items.flatMap(item=>item.createdAt?[item.createdAt]:[]).sort()[0],orderNumber:number,items,orderStatus:active.length?'reserved':'cancelled',courtName:items.length===1?first.courtName:`${items.length.toLocaleString('fa-IR')} خدمت`,price:base,extras,discount:discount?{...billable.find(i=>i.discount)!.discount!,amount:discount}:undefined,payment:billable.some(i=>i.payment)?{...billable.find(item=>item.payment)!.payment!,received,gatewayReceived}:undefined};
  });
 }
 export function filterBookingOrders(rows:BookingOrder[],filters:OrderFilters,query=''){

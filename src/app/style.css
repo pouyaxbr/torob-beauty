@@ -5460,4 +5460,5 @@ fieldset:disabled .date-trigger {
 .beauty-location-link,.beauty-rating-link {display:inline-flex;align-items:center;gap:6px;border:0;padding:0;background:transparent;color:var(--muted);cursor:pointer;min-height:32px;font-size:12px;}
 .beauty-location-link {min-width:0;text-align:right;}.beauty-location-link>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.beauty-location-link>svg {flex-shrink:0;}
 .beauty-rating-link {flex:0 0 auto;margin-inline-start:auto;}.beauty-rating-link .rating {display:inline-flex;align-items:center;gap:6px;font-size:13px;}.beauty-rating-link .rating small {font-size:12px;}
-@media(hover:hover) and (pointer:fine){.beauty-location-link:hover,.beauty-rating-link:hover {color:var(--accent);}}
+.beauty-location-static {cursor:default;}
+@media(hover:hover) and (pointer:fine){button.beauty-location-link:hover,.beauty-rating-link:hover {color:var(--accent);}}

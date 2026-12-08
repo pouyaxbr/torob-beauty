@@ -1,4 +1,5 @@
 import type { Sport, Venue, Slot } from "./catalog";
+import { matchesRegions } from "./location.ts";
 export type Point = [number, number];
 export type VenueFilters = {
   regions: string[];
@@ -12,10 +13,7 @@ export const courtSurface = (venue: Venue, sport: Sport) =>
 export function matchesVenue(v: Venue, sport: Sport, f: VenueFilters) {
   return (
     v.sports.includes(sport) &&
-    (!f.regions.length ||
-      (v.regions?.length ? v.regions : [v.region]).some((region) =>
-        f.regions.includes(region),
-      )) &&
+    matchesRegions(v.coordinate, f.regions) &&
     matchingCourts(v, sport, f.surfaces, f.covers).length > 0 &&
     f.amenities.every((item) => v.amenities.includes(item)) &&
     f.extras.every((item) => v.extras.includes(item))

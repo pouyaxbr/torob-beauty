@@ -207,6 +207,12 @@ export default function OrderDetails({
                   <Icon name="copy" size={17} />
                 </button>
               </div>
+              <div className="mx-order-created">
+                <span>زمان ثبت سفارش</span>
+                {slot.createdAt && Number.isFinite(Date.parse(slot.createdAt))
+                  ? <time dateTime={slot.createdAt}>{timeStamp(slot.createdAt)}</time>
+                  : <span>ثبت نشده</span>}
+              </div>
               <section className="mx-order-identity">
                 <div className="mx-order-customer">
                   <span>
@@ -227,17 +233,17 @@ export default function OrderDetails({
                   )}
                 </div>
               </section>
-              <OrderAppointments venue={venue} items={(items||[slot]).map(i=>({id:i.courtId,name:i.courtName||venue.courts.find(c=>c.id===i.courtId)?.name,date:i.date,time:i.time,duration:i.duration,amount:items&&items.length>1?orderTotal(i):undefined,cancelled:i.orderStatus==='cancelled'}))}/>
-              {!!slot.extras?.length && (
+              <OrderAppointments venue={venue} items={(items||[slot]).map(i=>({id:i.courtId,name:i.courtName||venue.courts.find(c=>c.id===i.courtId)?.name,date:i.date,time:i.time,duration:i.duration,amount:items&&items.length>1?orderTotal(i):undefined,extras:items&&items.length>1?i.extras:undefined,cancelled:i.orderStatus==='cancelled'}))}/>
+              {!!slot.extras?.length && !(items && items.length > 1) && (
                 <section className="mx-order-section">
-                  <h3>تجهیزات و خدمات</h3>
+                  <h3>{venue.beauty ? "افزودنی‌های نوبت" : "تجهیزات و خدمات"}</h3>
                   <dl className="mx-order-totals mx-order-extras-list">
                     {slot.extras.map((s) => (
                       <div key={s.id}>
                         <dt>
                           {s.name}
                           {s.unit === "each"
-                            ? ` (${number(s.quantity)} عدد)`
+                            ? ` (${number(s.quantity)} ${venue.beauty ? "ناخن" : "عدد"})`
                             : ""}
                         </dt>
                         <dd>{price(s.price * s.quantity)}</dd>
@@ -333,6 +339,10 @@ export default function OrderDetails({
                 <>
                   <h3>اطلاعات درگاه</h3>
                   <dl className="mx-order-totals mx-order-extras-list">
+                    {slot.payment?.gatewayReceived !== undefined && <>
+                      <div><dt>دریافتی از درگاه</dt><dd>{price(slot.payment.gatewayReceived)}</dd></div>
+                      <div><dt>دریافتی دستی</dt><dd>{price(slot.payment.received - slot.payment.gatewayReceived)}</dd></div>
+                    </>}
                     <div>
                       <dt>درگاه پرداخت</dt>
                       <dd>{slot.payment?.gateway?.provider ?? "متصل نشده"}</dd>

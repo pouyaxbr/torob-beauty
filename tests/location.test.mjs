@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   suggestRegions,
+  matchesRegions,
   validCoordinate,
   shortAddress,
 } from "../src/lib/sport/location.ts";
@@ -9,9 +10,10 @@ import { matchesVenue } from "../src/lib/sport/filters.ts";
 import { venues } from "../src/lib/sport/catalog.ts";
 import { neighborhoodAt, containsPolygon } from "../src/lib/sport/neighborhoods.ts";
 test("location tags can overlap and either region finds the same venue", () => {
-  const regions = suggestRegions([35.809, 51.492]);
-  assert.deepEqual(regions, ["north", "east"]);
-  const venue = { ...venues[0], regions, region: "north" };
+  const coordinate = [35.774, 51.467];
+  const regions = suggestRegions(coordinate);
+  assert.deepEqual(regions, ["center", "north", "east"]);
+  const venue = { ...venues[0], coordinate, regions: ["north", "east"], region: "north" };
   const filters = {
     regions: ["east"],
     surfaces: [],
@@ -20,6 +22,7 @@ test("location tags can overlap and either region finds the same venue", () => {
     extras: [],
   };
   assert.equal(matchesVenue(venue, "tennis", filters), true);
+  assert.equal(matchesVenue(venue, "tennis", { ...filters, regions: ["center"] }), true);
   assert.equal(
     matchesVenue(venue, "tennis", { ...filters, regions: ["south"] }),
     false,
@@ -65,4 +68,15 @@ test("polygon membership respects holes and borders, without swapping lat/lng", 
   assert.equal(containsPolygon([51.3, 35.3], polygon), false);
   assert.equal(containsPolygon([51, 35.5], polygon), true);
   assert.equal(containsPolygon([35.1, 51.1], polygon), false);
+});
+
+test("Tehran's inclusive center bounds overlap all four directions", () => {
+  assert.deepEqual(suggestRegions([35.785, 51.480]), ["center", "north", "east"]);
+  assert.deepEqual(suggestRegions([35.660, 51.360]), ["center", "south", "west"]);
+  assert.deepEqual(suggestRegions([35.785001, 51.480]), ["north", "east"]);
+  assert.deepEqual(suggestRegions([35.660, 51.359999]), ["south", "west"]);
+  assert.deepEqual(suggestRegions([35.713, 51.38]), ["center", "west"]);
+  assert.deepEqual(suggestRegions([35.719, 51.42]), ["center"]);
+  assert.equal(matchesRegions(null, []), true);
+  assert.equal(matchesRegions(null, ["center"]), false);
 });

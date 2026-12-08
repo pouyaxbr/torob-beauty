@@ -1,3 +1,4 @@
+import { quoteNailExtras } from "./nail-extras.ts";
 import type { Venue, Court } from "../sport/catalog.ts";
 import type { DemoInventory, ManagedSlot } from "../sport/demo-inventory.ts";
 import { bookingDateAllowed, slotHasStarted, todayTehran } from "../sport/club-calendar.ts";
@@ -31,6 +32,19 @@ export function beautyPanelData(data: DemoInventory): DemoInventory {
   };
 }
 const minute = (time: string) => Number(time.slice(0,2))*60+Number(time.slice(3));
+export function beautyServiceDuration(venue: Venue, serviceId: string, fallback?: number) {
+  const setup = beautySetup(venue.beauty);
+  const staff = new Set(setup.staff.filter(person => person.active).map(person => person.id));
+  const options = setup.scheduleMode
+    ? (setup.offerings ?? []).filter(offer => offer.serviceId === serviceId && staff.has(offer.staffId)).map(offer => offer.duration)
+    : setup.calendars.filter(calendar => calendar.serviceIds.includes(serviceId) && calendar.staffIds.some(id=>staff.has(id)))
+        .flatMap(calendar => calendar.rows.map(row => minute(row.end) - minute(row.start)));
+  const durations = options.filter(duration => duration > 0);
+  if (!durations.length) return { duration: fallback };
+  const duration = Math.min(...durations);
+  const maxDuration = Math.max(...durations);
+  return { duration, maxDuration: maxDuration > duration ? maxDuration : undefined };
+}
 export function beautySlots(data: DemoInventory,venue: Venue,date: string,resourceId: string,asOf=todayTehran(data.serverNow ?? Date.now())): ManagedSlot[] {
   const resource=beautyResource(resourceId);
   if(!resource)return [];
@@ -69,6 +83,12 @@ export function beautySlots(data: DemoInventory,venue: Venue,date: string,resour
     ? {...s,state:"closed" as const,available:false,busy:true}
     : {...s,available:s.state==="open"&&!s.expired}).sort((a,b)=>a.time.localeCompare(b.time));
 }
+export function nailAppointmentSlots(data: DemoInventory, venue: Venue, date: string, resourceId: string, requested: unknown) {
+  const resource = beautyResource(resourceId);
+  const extras = quoteNailExtras(venue.beauty?.nailExtras, resource?.serviceId ?? "", requested);
+  return { extras, slots: beautySlots(data, venue, date, resourceId) };
+}
+
 export function beautyServiceUsed(data:DemoInventory,venueId:string,serviceId:string) {
   return Object.entries(data.schedules).some(([key,slots])=>key.split("/")[0]===venueId&&beautyResource(key.split("/")[2] || "")?.serviceId===serviceId&&slots.some(s=>s.state==="reserved")) ||
     data.archivedOrders?.some(o=>o.venueId===venueId&&beautyResource(o.courtId)?.serviceId===serviceId) || false;

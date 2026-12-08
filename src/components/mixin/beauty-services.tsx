@@ -4,9 +4,11 @@ import type { Venue } from "../../lib/sport/catalog";
 import { number, price } from "../../lib/sport/catalog";
 import { beautySetup, beautyServiceOptions, type BeautyOffering } from "../../lib/beauty/mixin";
 import {weekdays} from "../../lib/sport/club-calendar";
-import { categories, type Audience } from "../../lib/beauty/catalog";
+import { categories, availableForNewSetup, type Audience } from "../../lib/beauty/catalog";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
 import { Choice, NumberInput, TimeInput } from "./controls";
+import { nailOptionsFor } from "../../lib/beauty/nail-extras";
+import ServiceAddOns from "./service-add-ons";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
 import Icon from "../sport/icon";
 import CategoryIcon from "../beauty/category-icon";
@@ -28,7 +30,11 @@ export default function BeautyServices({
     defined = options.filter((s) => setup.serviceIds.includes(s.id));
   const [editing,setEditing]=useState<string|null>(null);
   const [offers,setOffers]=useState<BeautyOffering[]>([]);
-  function editService(id:string){setOffers((setup.offerings||[]).filter(o=>o.serviceId===id).map(o=>({...o})));setEditing(id);}
+  const [addOnService,setAddOnService]=useState<(typeof options)[number] | null>(null);
+  function editService(id: string) {
+    setOffers((setup.offerings || []).filter(o => o.serviceId === id).map(o => ({...o})));
+    setEditing(id);
+  }
   const [deleting,setDeleting]=useState<string|null>(null);
   const [viewAudience,setViewAudience]=useState<Audience>(setup.audience);
   const visible = defined.filter(s=>accepted.length===1 || s.audiences.includes(viewAudience));
@@ -78,6 +84,7 @@ export default function BeautyServices({
         {visible.map((s) => {
           const category = categories.find((c) => c.id === s.category)!,
             enabled = !setup.disabledServiceIds.includes(s.id),
+            extraCount = nailOptionsFor(setup.nailExtras,s.id).length,
             calendars = setup.calendars.filter((c) =>
               c.serviceIds.includes(s.id),
             ),
@@ -147,9 +154,12 @@ export default function BeautyServices({
                 {!setup.staff.some(person=>definedOffers.some(o=>o.staffId===person.id)||(!setup.scheduleMode&&calendars.some(c=>c.staffIds.includes(person.id)))) && <span className="mx-muted">متصل نیست</span>}</div>
               </div>
               <footer className="mx-beauty-service-actions">
-                <button type="button" className="mx-outline" onClick={()=>editService(s.id)}>
-                  <Icon name="edit" size={18} />
-                  قیمت و مدت
+                <button type="button" className="mx-outline mx-addon-entry" onClick={()=>setAddOnService(s)}>
+                  <Icon name="plus" size={18}/><span>افزودنی‌ها</span>{extraCount>0&&<span className="mx-badge">{number(extraCount)}</span>}
+                </button>
+                <button type="button" className="mx-outline" aria-label={"ویرایش خدمت " + s.label} title="ویرایش خدمت"
+                  onClick={()=>editService(s.id)}>
+                  <Icon name="edit" size={18}/>
                 </button>
                 <button type="button" className="mx-outline mx-ground-delete" aria-label={"حذف " + s.label} title="حذف خدمت" disabled={pending} onClick={()=>setDeleting(s.id)}><Icon name="trash" size={18}/></button>
               </footer>
@@ -157,6 +167,8 @@ export default function BeautyServices({
           );
         })}
       </div>
+      {addOnService && <ServiceAddOns service={addOnService} config={setup.nailExtras || []} pending={pending}
+        onSave={items=>save({nailExtras:items},"افزودنی‌ها ذخیره شدند.")} onClose={()=>setAddOnService(null)} />}
       <Modal open={!!editing} title={"قیمت و مدت "+(options.find(s=>s.id===editing)?.label||"")} busy={pending} onClose={()=>setEditing(null)}>
         <form className="mx-editor-form" onSubmit={async e=>{e.preventDefault();if(await save({offerings:[...(setup.offerings||[]).filter(o=>o.serviceId!==editing),...offers]},"قیمت و مدت خدمت ذخیره شد."))setEditing(null);}}>
           <p className="mx-muted">متخصصان این خدمت را انتخاب کن و برای هر نفر قیمت و مدت را مشخص کن. ساعت حضور در تقویم ثبت می‌شود.</p>
@@ -184,6 +196,7 @@ export default function BeautyServices({
               await save(
                 {
                   serviceIds: selected,
+                  nailExtras: setup.nailExtras?.filter(option => selected.includes(option.serviceId)),
                   offerings:(setup.offerings||[]).filter(o=>selected.includes(o.serviceId)),
                   disabledServiceIds: setup.disabledServiceIds.filter((id) =>
                     selected.includes(id),
@@ -202,7 +215,7 @@ export default function BeautyServices({
                 <legend>{category.label}</legend>
                 <div className="mx-choice-row">
                   {options
-                    .filter((s) => s.category === category.id && (s.id!=="gel-polish"||setup.serviceIds.includes(s.id)) && (accepted.length===1 || s.audiences.includes(viewAudience)))
+                    .filter((s) => s.category === category.id && (availableForNewSetup(s,accepted.length===1 ? accepted : [viewAudience]) || setup.serviceIds.includes(s.id)) && (accepted.length===1 || s.audiences.includes(viewAudience)))
                     .map((s) => (
                       <Choice
                         key={s.id}

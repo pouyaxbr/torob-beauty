@@ -84,7 +84,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
     [profileOpen, setProfileOpen] = useState(false);
   const [guideExpanded, setGuideExpanded] = useState(true);
   const [settingsTarget, setSettingsTarget] = useState<"" | "booking-rules" | "facilities" | "torob-connection">("");
-  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("section")==="discounts")setSection("discounts");if(params.get("section")==="connection"){setSection("settings");setSettingsTarget("torob-connection");}},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("section")==="discounts")setSection("discounts");if(params.get("section")==="services")setSection("services");if(params.get("section")==="connection"){setSection("settings");setSettingsTarget("torob-connection");}},[]);
   const [disconnectOpen,setDisconnectOpen]=useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false), [logoutBusy, setLogoutBusy] = useState(false);
   useEffect(() => { if (client.account) setUser(client.account); }, [client.account]);

@@ -1,5 +1,6 @@
 import {serviceUrl} from "../../../lib/service-url";
 import { scopedInventory } from "../../../lib/sport/mixin-model";
+import { tehranNeighborhoodLabel } from "../../../lib/sport/neighborhoods";
 import { json, allowed } from "../../../lib/integration";
 export const runtime = "nodejs";
 function canEdit(request: Request) {
@@ -41,15 +42,16 @@ async function relay(request: Request, write: boolean) {
       signal: AbortSignal.timeout(10000),
     });
     const result = await response.json();
-    return json(
-      response.ok
-        ? {
-            ...scopedInventory(result, undefined, canEdit(request)),
-            canEdit: canEdit(request),
-          }
-        : result,
-      response.status,
-    );
+    if (!response.ok) return json(result, response.status);
+    const editable = canEdit(request);
+    const snapshot = scopedInventory(result, undefined, editable);
+    if (!write && new URL(request.url).searchParams.get("view") === "beauty") {
+      snapshot.data.venues = snapshot.data.venues
+        .filter(venue => process.env.VERCEL_ENV !== "production" ||
+          (venue.siteSlug !== "beauty-preview-1206" && venue.siteSlug !== "nastaranbeauty"))
+        .map(venue => ({ ...venue, district: tehranNeighborhoodLabel(venue.coordinate) }));
+    }
+    return json({ ...snapshot, canEdit: editable }, response.status);
   } catch {
     return json({ error: "ارتباط با تقویم برقرار نشد؛ دوباره تلاش کن." }, 503);
   }

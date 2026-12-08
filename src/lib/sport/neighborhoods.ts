@@ -1,4 +1,6 @@
 import boundaries from "./data/tehran-neighborhoods.json" with { type: "json" };
+import { shortAddress, validCoordinate } from "./location.ts";
+
 
 // Data stays on the server: map selection only sends latitude/longitude.
 type Position = number[];
@@ -59,4 +61,8 @@ export function neighborhoodAt([lat, lng]: [number, number]): string | undefined
     }
   }
   return nearest;
+}
+
+export function tehranNeighborhoodLabel(coordinate: unknown): string {
+  return shortAddress({}, validCoordinate(coordinate) ? neighborhoodAt(coordinate) : undefined);
 }

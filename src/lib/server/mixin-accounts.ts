@@ -1,3 +1,4 @@
+import {availableForNewSetup} from "../beauty/catalog.ts";
 import {beautyServiceOptions,validateBeautySetup} from "../beauty/mixin.ts";
 import {beautyAmenities} from "../beauty/demo.ts";
 import {
@@ -126,7 +127,7 @@ export async function createMixinAccounts(db: Database) {
     const beauty=input?.activity==="beauty";
     const accepted=input?.audiences;
     const validAudience=Array.isArray(accepted) && accepted.length>0 && accepted.length<=2 && new Set(accepted).size===accepted.length && accepted.every((a:unknown)=>a==="women"||a==="men");
-    const validServices=beauty && validAudience && Array.isArray(input.serviceIds) && input.serviceIds.length>0 && input.serviceIds.every((id:unknown)=>beautyServiceOptions(accepted).some(s=>s.id===id));
+    const validServices=beauty && validAudience && Array.isArray(input.serviceIds) && input.serviceIds.length>0 && input.serviceIds.every((id:unknown)=>beautyServiceOptions(accepted).some(s=>s.id===id && availableForNewSetup(s,accepted)));
     const regions = validCoordinate(input?.coordinate)
       ? suggestRegions(input.coordinate)
       : Array.isArray(input?.regions)

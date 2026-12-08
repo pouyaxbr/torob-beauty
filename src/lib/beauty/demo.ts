@@ -1,3 +1,6 @@
+import { nailAppointmentSlots } from "./appointments.ts";
+import { nailExtraPrice, type NailExtraLine, type NailExtraRequest } from "./nail-extras.ts";
+import { offerSubtotal } from "../sport/discounts.ts";
 import type {DemoInventory} from "../sport/demo-inventory.ts";
 import {publicManagedSlots} from "../sport/demo-inventory.ts";
 import {beautyVenue,beautyResource} from "./appointments.ts";
@@ -10,11 +13,10 @@ import {
 } from "./catalog.ts";
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
-  source?:{id:string;url:string;label:string;observedAt:string;phone:string|null;bookingUrl:string|null;services:import("../beauty-crawler/model.ts").ObservedService[];attribution:string|null};
+  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
   id: string;
   name: string;
   district: string;
-  region: string;
   coordinate: [number, number]|null;
   audiences: Audience[];
   categories: BeautyCategory[];
@@ -32,7 +34,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-ava",
     name: "سالن زیبایی آوا",
     district: "سعادت آباد، بلوار سرو",
-    region: "غرب",
     coordinate: [35.782, 51.371],
     audiences: ["women"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -48,7 +49,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-rosha",
     name: "خانه زیبایی روشا",
     district: "نیاوران، خیابان باهنر",
-    region: "شمال",
     coordinate: [35.812, 51.464],
     audiences: ["women"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -64,7 +64,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-mah",
     name: "استودیو زیبایی ماه",
     district: "نارمک، میدان هفت حوض",
-    region: "شرق",
     coordinate: [35.733, 51.492],
     audiences: ["women"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -80,7 +79,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-diba",
     name: "سالن زیبایی دیبا",
     district: "یوسف آباد، خیابان اسدآبادی",
-    region: "مرکز",
     coordinate: [35.738, 51.407],
     audiences: ["women"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -96,7 +94,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-rad",
     name: "پیرایش راد",
     district: "شهرک غرب، بلوار دادمان",
-    region: "غرب",
     coordinate: [35.768, 51.363],
     audiences: ["men"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -112,7 +109,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-arth",
     name: "پیرایش آرت",
     district: "پاسداران، خیابان گلستان",
-    region: "شمال",
     coordinate: [35.767, 51.462],
     audiences: ["men"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -128,7 +124,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-nik",
     name: "پیرایش نیک",
     district: "تهرانپارس، فلکه اول",
-    region: "شرق",
     coordinate: [35.731, 51.527],
     audiences: ["men"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -144,7 +139,6 @@ export const beautyVenues: BeautyVenue[] = [
     id: "b-mano",
     name: "استودیو پیرایش مانو",
     district: "ولیعصر، حوالی پارک ساعی",
-    region: "مرکز",
     coordinate: [35.735, 51.411],
     audiences: ["men"],
     categories: ["hair", "nails", "makeup", "lashes", "skin"],
@@ -182,6 +176,7 @@ const specs: Record<string, [number, number]> = {
 export function venueServices(venue: BeautyVenue, selection: BeautySelection) {
   return servicesFor(selection.audience, selection.category)
     .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))) && (!venue.source || venue.source.services.some(v=>v.serviceId===s.id)))
+    .filter((s) => venue.live || venue.source || Boolean(specs[s.id]))
     .map((s) => {
       if(venue.source){const observed=venue.source.services.filter(v=>v.serviceId===s.id),prices=observed.flatMap(v=>v.price!==null?[v.price]:[]),durations=observed.flatMap(v=>v.durationMinutes!==null?[v.durationMinutes]:[]);return {...s,price:prices.length?Math.min(...prices):0,duration:durations.length?Math.min(...durations):0};}
       if(venue.live){const setup=venue.live.venue.beauty!;if(setup.scheduleMode){const offers=(setup.offerings||[]).filter(o=>o.serviceId===s.id&&setup.staff.some(p=>p.id===o.staffId&&p.active));return {...s,duration:offers.length?Math.min(...offers.map(o=>o.duration)):0,price:offers.length?Math.min(...offers.flatMap(o=>[o.price,...(o.priceRules||[]).map(r=>r.price)])):0};}const rows=venue.live.venue.beauty!.calendars.filter(c=>c.serviceIds.includes(s.id)).flatMap(c=>c.rows),prices=rows.flatMap(r=>r.days.map(d=>r.dayPrices?.[String(d)] ?? r.price));return {...s,duration:rows.length?Math.min(...rows.map(r=>Number(r.end.slice(0,2))*60+Number(r.end.slice(3))-Number(r.start.slice(0,2))*60-Number(r.start.slice(3)))):0,price:prices.length?Math.min(...prices):0};}
@@ -202,6 +197,8 @@ export type BeautySlot = {
   serviceId: string;
   resourceId?:string;
   providerId?:string;
+  nailExtras?: NailExtraRequest[];
+  extraLines?: NailExtraLine[];
   time: string;
   end: string;
   duration: number;
@@ -230,6 +227,7 @@ export function allDemoSlots(
   selection: BeautySelection,
   date = selection.date,
   now = Date.now(),
+  nailExtras?: NailExtraRequest[],
 ): BeautySlot[] {
   if (venue.source || venue.connection === "contact") return [];
   if (!selection.serviceId)
@@ -243,11 +241,21 @@ export function allDemoSlots(
   if(venue.live){
     const adapted=beautyVenue(venue.live.venue,venue.live.inventory);
     const clock=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-    return adapted.courts.filter(c=>c.active!==false && beautyResource(c.id)?.serviceId===service.id).flatMap(c=>publicManagedSlots(venue.live!.inventory,adapted,date,c.sport,c.id).map(slot=>{
-      const staffId=beautyResource(c.id)!.staffId,provider=venue.live!.venue.beauty!.staff.find(s=>s.id===staffId)!.name;
-      const state=slot.expired?'expired':slot.busy||slot.state==='reserved'?'reserved':slot.state==='closed'?'closed':'free';
-      return {id:`${venue.id}-${c.id}-${date}-${slot.time}`,resourceId:c.id,providerId:staffId,provider,serviceId:service.id,time:slot.time,end:clock(Number(slot.time.slice(0,2))*60+Number(slot.time.slice(3))+slot.duration),duration:slot.duration,originalPrice:slot.price,price:slot.price-Math.floor(slot.price*venue.discount/100),available:slot.available,state} as BeautySlot;
-    }));
+    return adapted.courts.filter(c=>c.active!==false && beautyResource(c.id)?.serviceId===service.id).flatMap(c=>{
+      const selected = nailExtras?.length ? nailAppointmentSlots(venue.live!.inventory, adapted, date, c.id, nailExtras) : null;
+      const slots = selected?.slots ?? publicManagedSlots(venue.live!.inventory, adapted, date, c.sport, c.id);
+      const extras = selected?.extras ?? [];
+      return slots.map(slot=>{
+        const staffId=beautyResource(c.id)!.staffId,provider=venue.live!.venue.beauty!.staff.find(s=>s.id===staffId)!.name;
+        const state=slot.expired?'expired':slot.busy||slot.state==='reserved'?'reserved':slot.state==='closed'?'closed':'free';
+        return {
+          id:`${venue.id}-${c.id}-${date}-${slot.time}`,resourceId:c.id,providerId:staffId,provider,serviceId:service.id,
+          time:slot.time,end:clock(Number(slot.time.slice(0,2))*60+Number(slot.time.slice(3))+slot.duration),duration:slot.duration,
+          originalPrice:slot.price+nailExtraPrice(extras),price:offerSubtotal(adapted,slot.price,extras),
+          available:slot.available,state,nailExtras,extraLines:extras,
+        } satisfies BeautySlot;
+      });
+    });
   }
   const seed =
     Number(date.replaceAll("-", "")) +
@@ -311,9 +319,10 @@ export function daySummary(
   venue?: BeautyVenue,
   provider?: string,
   venues?:BeautyVenue[],
+  nailExtras?: NailExtraRequest[],
 ) {
   const slots = (venue ? [venue] : candidates(selection,venues))
-    .flatMap((v) => demoSlots(v, selection, date))
+    .flatMap((v) => nailExtras?.length ? allDemoSlots(v, selection, date, Date.now(), nailExtras).filter(slot => slot.available) : demoSlots(v, selection, date))
     .filter((s) => !provider || (s.providerId || s.provider) === provider);
   const minutes = (s: string) =>
     Number(s.slice(0, 2)) * 60 + Number(s.slice(3));

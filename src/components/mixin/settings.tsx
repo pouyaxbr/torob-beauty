@@ -37,7 +37,7 @@ export default function ClubSettings({
   const [location, setLocation] = useState<ClubLocation>({
     coordinate: venue.coordinate,
     district: venue.district,
-    regions: venue.regions || suggestRegions(venue.coordinate),
+    regions: suggestRegions(venue.coordinate),
   });
   const [sports, setSports] = useState(venue.sports),
     [amenities, setAmenities] = useState(venue.amenities);

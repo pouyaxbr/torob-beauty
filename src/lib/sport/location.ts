@@ -20,11 +20,19 @@ export function validCoordinate(value: unknown): value is [number, number] {
 /** Broad discovery tags, not municipal boundaries. Assigned automatically from coordinates. */
 export function suggestRegions([lat, lng]: [number, number]): Region[] {
   const values: Region[] = [];
+  if (lat >= 35.660 && lat <= 35.785 && lng >= 51.360 && lng <= 51.480) {
+    values.push("center");
+  }
   if (lat >= 35.765) values.push("north");
   if (lat <= 35.68) values.push("south");
   if (lng >= 51.46) values.push("east");
   if (lng <= 51.38) values.push("west");
   return values.length ? values : ["center"];
+}
+export function matchesRegions(coordinate: [number, number] | null, selected: string[]) {
+  return !selected.length || (
+    validCoordinate(coordinate) && suggestRegions(coordinate).some((region) => selected.includes(region))
+  );
 }
 export function neighborhoodName(p: Record<string, unknown>) {
   const area =

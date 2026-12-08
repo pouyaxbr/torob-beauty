@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Icon from "../sport/icon";
 import CategoryIcon from "./category-icon";
+import {nailExtraRequests,nailOptionsFor} from "../../lib/beauty/nail-extras";
+import BookingExtras from "../mixin/booking-extras";
 import BookingSelection from "../mixin/booking-selection";
 import FitItems from "../sport/fit-items";
 import PriceRange from "../sport/price-range";
 import DateNavigation from "../sport/date-navigation";
 import FilterChoices, { BookingBenefits } from "../sport/filter-choices";
-import TimeSlotGrid from "../sport/time-slot-grid";
+import { BeautyAppointmentGrid, BeautyServicePicker } from "./booking-options";
 import ClubReviews from "../mixin/club-reviews";
 import {BrandLoader} from "../sport/loading";
 import EquipmentCarousel from "../sport/equipment-carousel";
@@ -20,6 +22,7 @@ import mono from "../../../docs/assets/torob-beauty-mono.svg";
 import ReviewFeed, { RatingSummary } from "../mixin/review-feed";
 import { DiscountRibbon, InstallmentBadge } from "../sport/promotions";
 import { number, price, shiftDate, dateLabel } from "../../lib/sport/catalog";
+import { matchesRegions, regionOptions } from "../../lib/sport/location";
 import { clockLabel } from "../../lib/sport/filters";
 import {
   categories,
@@ -84,7 +87,7 @@ export default function BeautyResults({
     [installments, setInstallments] = useState(false),
     [sort, setSort] = useState("price"),
     [selected, setSelected] = useState<string | null>(null);
-  const [mapOpen,setMapOpen]=useState(false),[externalRedirect,setExternalRedirect]=useState(false);
+  const [mapOpen,setMapOpen]=useState(false);
   const [handoffLoading,setHandoffLoading]=useState(false),[handoffError,setHandoffError]=useState("");
   const [detailItem, setDetail] = useState<BeautyVenue | null>(null),
     [detailService, setDetailService] = useState<string | null>(null),
@@ -93,6 +96,7 @@ export default function BeautyResults({
     [provider, setProvider] = useState<string | null>(null),
     [tab, setTab] = useState("booking"),
     [review, setReview] = useState(false);
+  const [nailQuantities,setNailQuantities]=useState<Record<string,number>>({});
   const [bookingCart,setBookingCart]=useState<(BeautySlot & {date:string})[]>([]);
   const chosenSlots=[...bookingCart,...(picked&&!bookingCart.some(s=>s.resourceId===picked.resourceId&&s.date===detailDate&&s.time===picked.time)?[{...picked,date:detailDate}]:[])];
   const selectionKey=(s:BeautySlot & {date:string})=>s.resourceId+"/"+s.date+"/"+s.time;
@@ -145,8 +149,8 @@ export default function BeautyResults({
       (r) =>
         serviceIds.length > 0 &&
         (!r.venue.source||serviceIds.length===allServiceIds.length||venueServices(r.venue,selection).some(s=>serviceIds.includes(s.id))) &&
-        (!region.length || region.includes(r.venue.region)) &&
-        amenities.every((a) => r.venue.amenities.includes(a)) &&
+        matchesRegions(r.venue.coordinate, region) &&
+        (!amenities.length || (r.venue.connection === "mixin" && amenities.every((a) => r.venue.amenities.includes(a)))) &&
         (!discount || r.venue.discount > 0) &&
         (!installments || r.venue.installments) &&
         ((!range && !time && (r.venue.connection === "contact"||!!r.venue.source)) ||
@@ -185,7 +189,7 @@ export default function BeautyResults({
     ...region.map((v) => ({
       key: "region" + v,
       type: "محدوده",
-      label: v,
+      label: regionOptions.find((option) => option.id === v)?.label.replace(" تهران", "") ?? v,
       remove: () => setRegion(region.filter((r) => r !== v)),
     })),
     ...amenities.map((v) => ({
@@ -248,7 +252,6 @@ export default function BeautyResults({
   function open(v: BeautyVenue) {
     setHandoffError("");
     setDetail(v);
-    setExternalRedirect(false);
     setDetailService(
       serviceIds.length === 1
         ? serviceIds[0]
@@ -257,6 +260,7 @@ export default function BeautyResults({
     );
     setDetailDate(selection.date);
     setBookingCart([]);
+    setNailQuantities({});
     setPicked(null);
     setProvider(venueProviders(v)[0]);
     setTab("booking");
@@ -269,12 +273,14 @@ export default function BeautyResults({
   };
   const providers = detail ? venueProviders(detail,detailService) : [];
   const activeProvider = providers.includes(provider || "") ? provider! : providers[0];
-  const detailSlots =
-    detail && detailService
-      ? allDemoSlots(detail, detailSelection).filter(
-          (s) => (s.providerId || s.provider) === activeProvider,
-        )
+  const nailOptions = nailOptionsFor(detail?.live?.venue.beauty?.nailExtras, detailService);
+  function slotsForExtras(value: Record<string, number>) {
+    return detail && detailService
+      ? allDemoSlots(detail, detailSelection, detailDate, Date.now(), nailExtraRequests(nailOptions, value))
+        .filter(slot => (slot.providerId || slot.provider) === activeProvider)
       : [];
+  }
+  const detailSlots = slotsForExtras(nailQuantities);
   const freeDetailSlots=detailSlots.filter(s=>s.available&&!bookingCart.some(i=>i.date===detailDate&&Number(s.time.slice(0,2))*60+Number(s.time.slice(3))<Number(i.time.slice(0,2))*60+Number(i.time.slice(3))+i.duration&&Number(i.time.slice(0,2))*60+Number(i.time.slice(3))<Number(s.time.slice(0,2))*60+Number(s.time.slice(3))+s.duration));
   const shownDetailSlots=freeDetailSlots;
   const detailSpec = detail
@@ -294,36 +300,33 @@ export default function BeautyResults({
       const fresh=await onRefresh();
       const venue=fresh&&liveBeautyVenues(fresh).find(v=>v.id===detail.id);
       for(const item of chosenSlots){
-        const slot=venue&&allDemoSlots(venue,{...detailSelection,date:item.date,serviceId:item.serviceId||null}).find(s=>s.resourceId===item.resourceId&&s.time===item.time);
+        const slot=venue&&allDemoSlots(venue,{...detailSelection,date:item.date,serviceId:item.serviceId||null},item.date,Date.now(),item.nailExtras).find(s=>s.resourceId===item.resourceId&&s.time===item.time);
         if(!slot?.available || slot.price!==item.price || slot.duration!==item.duration){setReview(false);throw Error("وضعیت یا قیمت نوبت تغییر کرده؛ دوباره انتخاب کن.");}
       }
       if(!venue)throw Error('سالن در دسترس نیست.');
-      const items=chosenSlots.map(s=>({specialist:s.providerId,service:s.serviceId,date:s.date,time:s.time})),first=items[0];
+      const items=chosenSlots.map(s=>({specialist:s.providerId,service:s.serviceId,date:s.date,time:s.time,...(s.nailExtras?.length ? {nailExtras:s.nailExtras} : {})})),first=items[0];
       const response=await fetch('/api/club-handoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({venueId:venue.id,selection:{...first,items,theme:dark?'dark':'light',review:'1',source:'torob'}}),signal:AbortSignal.timeout(12000)});
       const result=await response.json();if(!response.ok)throw Error(result.error || 'انتقال انجام نشد.');
       window.location.assign(result.url);
     }catch(e){setHandoffError((e as Error).message);}finally{setHandoffLoading(false);}
   }
-  const footer =
-    detail && tab === "booking" && !review && !externalRedirect ? (
-      <div className="dialog-actions booking-footer">
-        <div className="booking-footer-summary">
-          {detail.connection==="mixin"&&chosenSlots.length>0?<BookingSelection lines={chosenSlots.map(s=>({id:selectionKey(s),label:(venueServices(detail,{...detailSelection,serviceId:s.serviceId||null}).find(v=>v.id===s.serviceId)?.label||"خدمت")+" - "+s.provider,date:s.date,time:s.time,amount:s.price}))} onRemove={id=>{setBookingCart(bookingCart.filter(s=>selectionKey(s)!==id));if(picked&&selectionKey({...picked,date:detailDate})===id)setPicked(null);}}/>:"مبلغ کل"}
-          <strong>
-            {chosenSlots.length
-              ? price(chosenSlots.reduce((sum,s)=>sum+s.price,0))
-              : detail.connection === "mixin"
-                ? "ابتدا نوبت را انتخاب کن"
-                : detail.connection === "contact"
-                  ? "تماس بگیرید"
-                  : "قیمت نهایی در سایت سالن"}
-          </strong>
-        </div>
-        {detail.connection==="mixin"&&picked&&<button type="button" className="secondary-button booking-add-service" disabled={chosenSlots.length>=6||handoffLoading} onClick={()=>{setBookingCart(chosenSlots);setPicked(null);}}><Icon name="plus" size={16}/><span>خدمت دیگر</span></button>}
+  const total = chosenSlots.reduce((sum, slot) => sum + slot.price, 0);
+  function bookingActions(collapse?: () => void) {
+    if (!detail) return null;
+    return <>
+        {detail.connection==="mixin"&&(picked||collapse)&&<button type="button" className="secondary-button booking-add-service" disabled={chosenSlots.length>=6||handoffLoading} onClick={()=>{
+          collapse?.();
+          if (picked) setBookingCart(chosenSlots);
+          setPicked(null);
+          setNailQuantities({});
+          if (collapse) requestAnimationFrame(() => details.current?.querySelector(".beauty-service-selection")?.scrollIntoView({block:"start"}));
+        }}><Icon name="plus" size={16}/><span>خدمت دیگر</span></button>}
         <button
+          type="button"
           className="primary-button"
           disabled={detail.connection === "mixin" && (!chosenSlots.length||handoffLoading)}
           onClick={() => {
+            collapse?.();
             if (review) {
               setReview(false);
               return;
@@ -340,16 +343,13 @@ export default function BeautyResults({
               }
               if(!user){onLogin();return;}
               void continueCheckout();
-            } else if(detail.source){
-              if(detail.connection==='external')setExternalRedirect(true);
-              else if(detail.source.phone)window.location.assign('tel:'+detail.source.phone);
-              else window.location.assign(detail.source.url);
-            } else
-              onNotify(
-                detail.connection === "external"
-                  ? "سایت سالن هنوز متصل نشده است."
-                  : "شماره تماس ثبت نشده است.",
-              );
+            } else if (detail.connection === "external" && detail.source?.bookingUrl) {
+              window.location.assign(detail.source.bookingUrl);
+            } else if (detail.connection === "contact" && detail.source?.phone) {
+              window.location.assign("tel:" + detail.source.phone);
+            } else {
+              onNotify(detail.connection === "external" ? "لینک رزرو سالن در دسترس نیست." : "شماره تماس ثبت نشده است.");
+            }
           }}
         >
           {review
@@ -357,18 +357,28 @@ export default function BeautyResults({
             : detail.connection === "mixin"
               ? "نهایی کردن رزرو"
               : detail.connection === "external"
-                ? "ادامه در سایت سالن"
-                : "نمایش شماره تماس"}
+                ? "رزرو در سایت سالن"
+                : "تماس با سالن"}
           <Icon
-            name={detail.connection === "contact" ? "phone" : "chevron"}
+            name={detail.connection === "contact" ? "phone" : detail.connection === "external" ? "external" : "chevron"}
             size={15}
             style={
-              detail.connection !== "contact"
+              detail.connection === "mixin"
                 ? { transform: "rotate(180deg)" }
                 : undefined
             }
           />
         </button>
+    </>;
+  }
+  const footer =
+    detail && tab === "booking" && !review ? (
+      <div className={detail.connection === "mixin" ? "dialog-actions booking-footer" : "dialog-actions external-booking-footer"}>
+        {detail.connection === "mixin" && <div className="booking-footer-summary">
+          {chosenSlots.length>0?<BookingSelection lines={chosenSlots.map(s=>({id:selectionKey(s),label:(venueServices(detail,{...detailSelection,serviceId:s.serviceId||null}).find(v=>v.id===s.serviceId)?.label||"خدمت")+" - "+s.provider,date:s.date,time:s.time,amount:s.price,extras:s.extraLines}))} renderFooter={collapse=><div className="dialog-actions booking-footer"><div className="booking-footer-summary"><span>مبلغ کل</span><strong>{price(total)}</strong></div>{bookingActions(collapse)}</div>} onRemove={id=>{setBookingCart(bookingCart.filter(s=>selectionKey(s)!==id));if(picked&&selectionKey({...picked,date:detailDate})===id)setPicked(null);}}/>:"مبلغ کل"}
+          <strong>{chosenSlots.length ? price(total) : "ابتدا نوبت را انتخاب کن"}</strong>
+        </div>}
+        {bookingActions()}
       </div>
     ) : null;
   return (
@@ -463,7 +473,9 @@ export default function BeautyResults({
         </div>
       ) : (
         <div className="venue-list">
-          {filtered.map(({ venue: v, slots, minimum }) => (
+          {filtered.map(({ venue: v, slots, minimum }) => {
+            const services = venueServices(v, selection);
+            return (
             <article
               id={"beauty-" + v.id}
               className={
@@ -498,7 +510,7 @@ export default function BeautyResults({
                   </div>
                 </div>
               </div>
-              {v.amenities.length>0&&<FitItems
+              {v.connection === "mixin" && v.amenities.length>0&&<FitItems
                 className="card-amenities amenity-tags"
                 label="امکانات سالن"
                 items={v.amenities.map((a) => ({
@@ -512,22 +524,24 @@ export default function BeautyResults({
                 }))}
                 more={(n) => `و ${number(n)} امکان دیگر`}
               />}
-              <FitItems
+              {services.length>0&&<FitItems
                 className="venue-attributes"
                 itemClassName="court-attribute-tag"
                 label="خدمات"
-                items={(v.source?v.source.services.filter(s=>s.category===selection.category).map((s,i)=>({id:"source-"+i,label:s.name})):venueServices(v, selection)).map((s) => ({
+                items={services.map((s) => ({
                   id: s.id,
                   content: s.label,
                 }))}
                 more={(n) => `و ${number(n)} خدمت دیگر`}
-              />
+              />}
               <div className="card-slots">
                 <span className="slot-caption">
                   نوبت های {dateLabel(selection.date)}
                 </span>
-                {v.connection === "contact" || (v.source&&!slots.length) ? (
-                  <span className="contact-copy">{v.connection==="contact"?"نیازمند تماس با سالن":"نوبت را در سایت رزرو بررسی کن"}</span>
+                {v.connection === "contact" || (v.connection === "external" && !slots.length) ? (
+                  <span className="contact-copy">
+                    {v.connection === "contact" ? "نیازمند تماس با سالن" : "نیازمند بررسی در سایت سالن"}
+                  </span>
                 ) : (
                   <FitItems
                     className="slot-chips"
@@ -570,7 +584,7 @@ export default function BeautyResults({
                       )}
                     </>
                   ) : (
-                    <strong>تماس بگیرید</strong>
+                    <strong>{v.connection === "external" ? "قیمت در سایت سالن" : "تماس بگیرید"}</strong>
                   )}
                 </span>
                 <div className="card-booking-actions">
@@ -602,7 +616,8 @@ export default function BeautyResults({
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
       <EquipmentCarousel beauty={selection.category!} audience={selection.audience!}/>
@@ -664,10 +679,7 @@ export default function BeautyResults({
           )}
           <h3>محدوده جغرافیایی</h3>
           <FilterChoices
-            options={["شمال", "غرب", "مرکز", "شرق", "جنوب"].map((r) => ({
-              id: r,
-              label: r,
-            }))}
+            options={regionOptions.map(({ id, label }) => ({ id, label: label.replace(" تهران", "") }))}
             values={region}
             onChange={setRegion}
           />
@@ -746,7 +758,7 @@ export default function BeautyResults({
           {handoffError && <p className="catalog-status" role="alert">{handoffError}</p>}
           {detail &&
             (tab === "reviews" ? (
-              detail.live ? <ClubReviews venueId={detail.id}/> : detail.source ? <section className="route-explanation"><RatingSummary rating={detail.rating} count={detail.reviews}/><p>امتیاز ثبت شده در {detail.source.label}</p><a className="beauty-instagram-link" href={detail.source.url} target="_blank" rel="noopener noreferrer">مشاهده در {detail.source.label}<Icon name="external" size={16}/></a></section> : <ReviewFeed
+              detail.live ? <ClubReviews venueId={detail.id}/> : detail.source ? <section className="route-explanation"><RatingSummary rating={detail.rating} count={detail.reviews}/></section> : <ReviewFeed
                 title="نظرات کاربران"
                 emptyMessage="بعد از انجام خدمت، از بخش سفارشات تجربه ات را بنویس."
                 rows={
@@ -769,7 +781,7 @@ export default function BeautyResults({
                     : []
                 }
               />
-            ) : externalRedirect&&detail.source ? <div className="booking-handoff"><div className="handoff-route" aria-hidden="true"><img src={dark?mono.src:brand.src} width="48" height="48" alt=""/><Icon name="chevron" size={22} style={{transform:'rotate(180deg)'}}/><Icon name="external" size={32}/></div><h3>ادامه رزرو در {detail.source.label}</h3><p>خدمت، نوبت و مبلغ نهایی را در سایت مقصد انتخاب و تایید کن.</p><a className="primary-button" href={detail.source.bookingUrl||detail.source.url}>رفتن به سایت رزرو<Icon name="external" size={16}/></a><button type="button" className="text-button" onClick={()=>setExternalRedirect(false)}>بازگشت به اطلاعات سالن</button></div> : review && picked ? (
+            ) : review && picked ? (
               <div className="booking-handoff">
                 <div className="handoff-route" aria-hidden="true"><img src={dark?mono.src:brand.src} width="48" height="48" alt=""/><Icon name="chevron" size={22} style={{transform:"rotate(180deg)"}}/><span><Icon name="external" size={26}/></span></div>
                 <h3>ادامه رزرو در سایت {detail.name}</h3><p>پرداخت و پیگیری رزرو در سایت سالن انجام می شود.</p>
@@ -784,7 +796,9 @@ export default function BeautyResults({
                   <span>{detail.name}</span>
                 </div>
                 <div className="detail-meta beauty-detail-meta">
-                  <button type="button" className="beauty-location-link" onClick={()=>detail.coordinate?setMapOpen(true):onNotify("موقعیت دقیق سالن ثبت نشده؛ نشانی را با سالن بررسی کن.")} aria-label={"نمایش موقعیت "+detail.name}><Icon name="pin" size={16}/><span>{detail.district}</span></button>
+                  {detail.coordinate ? (
+                    <button type="button" className="beauty-location-link" onClick={()=>setMapOpen(true)} aria-label={"نمایش موقعیت "+detail.name}><Icon name="pin" size={16}/><span>{detail.district}</span></button>
+                  ) : <span className="beauty-location-link beauty-location-static"><Icon name="pin" size={16}/>{detail.district}</span>}
                   <button type="button" className="beauty-rating-link" aria-label="مشاهده نظرات کاربران" onClick={()=>setTab("reviews")}><RatingSummary rating={detail.rating} count={detail.reviews}/></button>
                 </div>
                 {(detail.installments || instagramUrl) && (
@@ -804,7 +818,7 @@ export default function BeautyResults({
                     )}
                   </div>
                 )}
-                {detail.amenities.length>0&&<section className="detail-amenities">
+                {detail.connection === "mixin" && detail.amenities.length>0&&<section className="detail-amenities">
                   <h3>امکانات سالن:</h3>
                   <div className="amenity-tags">
                     {detail.amenities.map((a) => (
@@ -817,38 +831,22 @@ export default function BeautyResults({
                 </section>}
                 {detail.connection !== "mixin" ? (
                   <div className="route-explanation">
-                    <h3>{detail.connection==="contact"?"هماهنگی مستقیم با سالن":"رزرو در سایت سالن"}</h3>
-                    <p>{detail.connection==="contact"?"برای قیمت و نوبت خالی با سالن تماس بگیر.":"خدمت و نوبت را در سایت سالن انتخاب کن و رزرو را همان جا انجام بده."}</p>
-                    {detail.source&&<p className="mx-muted"><a href={detail.source.url} target="_blank" rel="noopener noreferrer">منبع: {detail.source.label}</a>{detail.source.attribution&&" - OpenStreetMap"}</p>}
-                    {detail.source?.phone&&<a className="beauty-instagram-link" href={"tel:"+detail.source.phone}><Icon name="phone" size={17}/><bdi>{detail.source.phone.replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])}</bdi></a>}
-                    {detail.source?<dl className="source-service-prices">{detail.source.services.filter(s=>s.category===selection.category).map((s,i)=><div key={i}><dt>{s.name}</dt><dd>{s.price!==null?price(s.price):"قیمت در سایت سالن"}</dd></div>)}</dl>:<div className="amenity-tags">{venueServices(detail,selection).map(s=><span key={s.id}>{s.label}</span>)}</div>}
+                    <h3>خدمات سالن</h3>
+                    <p>{detail.connection === "contact" ? "برای هماهنگی نوبت با سالن تماس بگیر." : "خدمت و نوبت را در سایت سالن انتخاب کن."}</p>
+                    <div className="amenity-tags">
+                      {venueServices(detail,selection).map(service=><span key={service.id}>{service.label}</span>)}
+                    </div>
                   </div>
                 ) : (
                   <>
-                    <section className="beauty-service-selection">
-                      <h3>انتخاب خدمت</h3>
-                      <div className="service-options">
-                        {venueServices(detail, selection).map((s) => (
-                          <button
-                            key={s.id}
-                            className={
-                              "service-option " +
-                              (detailService === s.id ? "selected" : "")
-                            }
-                            aria-pressed={detailService === s.id}
-                            onClick={() => {
-                              setDetailService(s.id);
-                              setPicked(null);
-                            }}
-                          >
-                            <span className="service-radio" />
-                            <span>
-                              <strong>{s.label}</strong><small>{number(detail.live?.venue.beauty?.offerings?.find(o=>o.serviceId===s.id&&o.staffId===activeProvider)?.duration||s.duration)} دقیقه</small>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </section>
+                    <BeautyServicePicker
+                      services={venueServices(detail, selection).map(service=>({
+                        ...service,
+                        duration:detail.live?.venue.beauty?.offerings?.find(offer=>offer.serviceId===service.id&&offer.staffId===activeProvider)?.duration ?? service.duration,
+                      }))}
+                      selected={detailService}
+                      onSelect={id=>{setDetailService(id);setPicked(null);setNailQuantities({});}}
+                    />
                     {detailService && (
                       <section className="court-selection">
                         <h3>انتخاب متخصص</h3>
@@ -872,7 +870,8 @@ export default function BeautyResults({
                         </div>
                       </section>
                     )}
-                    <div className="detail-date">
+                    <div className="detail-date mx-client-day">
+                      <h3>برای چه روزی نوبت می‌خواهی؟</h3>
                       <DateNavigation
                         today={today}
                         maxDate={shiftDate(today, detail.live?.venue.bookingWindowDays || 30)}
@@ -888,6 +887,8 @@ export default function BeautyResults({
                             date,
                             detail,
                             activeProvider,
+                            undefined,
+                            nailExtraRequests(nailOptions, nailQuantities),
                           )
                         }
                       />
@@ -897,26 +898,14 @@ export default function BeautyResults({
                         برای دیدن نوبت ها، یک خدمت را انتخاب کن.
                       </p>
                     ) : (
-                      <>{!shownDetailSlots.length?<div className="mx-empty mx-client-empty"><Icon name="calendar" size={38}/><h3>نوبت آزادی برای این روز نداریم</h3><p>روز دیگری یا متخصص دیگری را انتخاب کن.</p></div>:<TimeSlotGrid
-                        slots={shownDetailSlots.map((s) => ({
-                          ...s,
-                          stateLabel:
-                            s.state === "reserved"
-                              ? "رزرو شده"
-                              : s.state === "closed"
-                                ? "بسته"
-                                : s.state === "expired"
-                                  ? "زمان گذشته"
-                                  : undefined,
-                        }))}
-                        selected={picked?.id || null}
-                        onSelect={(id) =>
-                          setPicked(
-                            detailSlots.find((s) => s.id === id) || null,
-                          )
-                        }
-                      />}</>
+                      <BeautyAppointmentGrid slots={shownDetailSlots} selected={picked?.id || null}
+                        onSelect={id=>setPicked(detailSlots.find(slot=>slot.id===id) || null)} />
                     )}
+                    <BookingExtras kind="beauty" services={nailOptions} offer={detail.live?.venue} value={nailQuantities}
+                      onChange={value=>{
+                        setNailQuantities(value);
+                        if (picked) setPicked(slotsForExtras(value).find(slot=>slot.id===picked.id&&slot.available) ?? null);
+                      }} />
                   </>
                 )}
               </>

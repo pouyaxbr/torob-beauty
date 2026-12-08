@@ -1,5 +1,4 @@
-import {beautyVenue,beautyResource,beautyResourceId} from "../beauty/appointments.ts";
-import {publicManagedSlots} from "../sport/demo-inventory.ts";
+import {beautyVenue,beautyResource,beautyResourceId,nailAppointmentSlots} from "../beauty/appointments.ts";
 import {bookingDateAllowed,slotHasStarted} from "../sport/club-calendar.ts";
 import {salonPath} from "../beauty/site.ts";
 import {randomBytes,createHash} from 'node:crypto';
@@ -20,7 +19,7 @@ export async function createClubHandoff(db:Database){
      for(const item of items){
        const court=adapted.courts.find(c=>c.id===(item?.specialist&&item?.service?beautyResourceId(item.specialist,item.service):item?.court));
        if(!court||!bookingDateAllowed(item?.date,venue.bookingWindowDays||14)||slotHasStarted(item.date,item?.time))throw Error('نوبت انتخاب شده دیگر آزاد نیست.');
-       const slot=publicManagedSlots(data,adapted,item.date,court.sport,court.id).find(s=>s.time===item.time&&s.available);
+       const slot=nailAppointmentSlots(data,adapted,item.date,court.id,item.nailExtras).slots.find(s=>s.time===item.time&&s.available);
        if(!slot)throw Error('نوبت انتخاب شده دیگر آزاد نیست.');
        const start=Number(slot.time.slice(0,2))*60+Number(slot.time.slice(3)),end=start+slot.duration;
        if(occupied.some(o=>o.date===item.date&&start<o.end&&o.start<end))throw Error('نوبت‌های انتخاب شده با هم تداخل دارند.');
@@ -30,7 +29,7 @@ export async function createClubHandoff(db:Database){
    const query=new URLSearchParams();
    for(const name of ['court','date','time','extras','theme'])if(typeof input.selection?.[name]==='string' && input.selection[name].length<=1500)query.set(name,input.selection[name]);
    if(venue.beauty){const resource=input.selection?.specialist&&input.selection?.service?{staffId:input.selection.specialist,serviceId:input.selection.service}:beautyResource(input.selection?.court||'');query.delete('court');if(resource){query.set('service',resource.serviceId);query.set('specialist',resource.staffId);}}
-   if(venue.beauty&&input.selection?.items)query.set('items',JSON.stringify(input.selection.items.map((i:any)=>({specialist:i.specialist,service:i.service,date:i.date,time:i.time}))));
+   if(venue.beauty&&input.selection?.items)query.set('items',JSON.stringify(input.selection.items.map((i:any)=>({specialist:i.specialist,service:i.service,date:i.date,time:i.time,...(i.nailExtras?.length ? {nailExtras:i.nailExtras} : {})}))));
    query.set('source','torob');query.set('review','1');
    const token=randomBytes(32).toString('hex'),path=salonPath(venue)+'?'+query;
    await db.query("insert into mixin_booking_handoffs values($1,$2::jsonb,now()+interval '60 seconds')",[hash(token),JSON.stringify({visitorId:input.visitorId,path})]);

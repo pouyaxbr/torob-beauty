@@ -5,7 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {initialInventory} from '../src/lib/sport/demo-inventory.ts';
 import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
 import {rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';
-import {beautyResourceId,beautySlots,beautyPanelData} from '../src/lib/beauty/appointments.ts';
+import {beautyResourceId,beautySlots,beautyPanelData,beautyServiceDuration} from '../src/lib/beauty/appointments.ts';
 import {validateBeautySetup,workingCalendars} from '../src/lib/beauty/mixin.ts';
 import {venueOrders} from '../src/lib/sport/orders.ts';
 import {createInventoryStore} from '../src/lib/server/inventory-store.ts';
@@ -134,4 +134,110 @@ test('handoff carries multiple validated appointments once and rejects customer 
  assert.deepEqual(JSON.parse(query.get('items')),items);assert.equal(query.has('court'),false);assert.equal(await handoff.consume(token),null);
  await assert.rejects(handoff.issue(f.data,{visitorId:'demo-athlete',venueId:f.venue.id,selection:{...items[0],items:[items[0],{...items[1],time:'09:15'}]}}),/تداخل/);
  }finally{await db.close();}
+});
+
+test('nail add-ons validate scope and quantity, change price without extending the appointment or blocking adjacent capacity', async () => {
+  const {nailAppointmentSlots}=await import('../src/lib/beauty/appointments.ts');
+  const f=fixture();
+  const hand='gel-manicure',foot='gel-pedicure';
+  f.setup.serviceIds=[hand,foot];
+  f.setup.offerings=[{staffId:f.staffId,serviceId:hand,price:500000,duration:45},{staffId:f.staffId,serviceId:foot,price:600000,duration:60}];
+  f.setup.nailExtras=[
+    {serviceId:hand,id:'french',price:25000,minutes:10},
+    {serviceId:foot,id:'foot-scrub',price:80000},
+    {serviceId:foot,id:'overlay',price:100000},
+    {serviceId:foot,id:'reshape',price:50000},
+  ];
+  const venue={...f.venue,beauty:validateBeautySetup(f.setup)};
+  const data={...f.data,venues:[venue]};
+  const courtId=beautyResourceId(f.staffId,hand);
+  const items=[{courtId,date:f.date,time:'10:00',nailExtras:[{id:'french',quantity:2}]}];
+  const {slots}=nailAppointmentSlots(data,venue,f.date,courtId,items[0].nailExtras);
+  assert.deepEqual(slots,nailAppointmentSlots(data,venue,f.date,courtId,[]).slots);
+  assert.equal(slots.find(s=>s.time==='10:00').duration,45);
+  assert.equal(venue.beauty.nailExtras[0].minutes,undefined);
+  assert.equal(nailAppointmentSlots(data,venue,f.date,beautyResourceId(f.staffId,foot),[{id:'overlay',quantity:1},{id:'reshape',quantity:1}]).extras.length,2);
+  assert.throws(()=>nailAppointmentSlots(data,venue,f.date,courtId,[{id:'foot-scrub',quantity:1}]),/افزودنی/);
+  assert.throws(()=>nailAppointmentSlots(data,venue,f.date,courtId,[{id:'french',quantity:11}]),/تعداد/);
+  assert.throws(()=>applyInventoryAction(data,{...f.cart,items,total:500000}),/مبلغ/);
+  const booked=applyInventoryAction(data,{...f.cart,items,total:550000});
+  const order=venueOrders(booked,venue.id)[0];
+  assert.equal(order.duration,45);
+  assert.equal(order.extras[0].price,25000);
+  assert.equal(order.payment.received,550000);
+  const adjacent=beautySlots(booked,venue,f.date,beautyResourceId(f.staffId,foot)).find(s=>s.time==='10:45');
+  assert.equal(adjacent.available,true);
+});
+
+test('custom add-ons belong to their service and the old foot options collapse into one configured price', async () => {
+  const {nailOptionsFor,validateNailExtras,quoteNailExtras}=await import('../src/lib/beauty/nail-extras.ts');
+  const id='custom-'+randomUUID();
+  const config=validateNailExtras([
+    {id,serviceId:'haircut',name:'شست‌وشو',price:50000,unit:'session'},
+    {id:'foot-scrub',serviceId:'gel-pedicure',price:100000},
+    {id:'wet-pedicure',serviceId:'gel-pedicure',price:120000},
+  ],['haircut','gel-pedicure']);
+  assert.deepEqual(nailOptionsFor(config,'gel-pedicure').map(option=>[option.name,option.price]),[['کف‌سابی و پدیکور خیس',120000]]);
+  assert.equal(quoteNailExtras(config,'haircut',[{id,quantity:1}])[0].name,'شست‌وشو');
+  assert.throws(()=>quoteNailExtras(config,'gel-pedicure',[{id,quantity:1}]),/افزودنی/);
+  assert.throws(()=>quoteNailExtras(config,'haircut',[{id,quantity:2}]),/تعداد/);
+});
+
+test('editing a paid appointment preserves its gateway amount and records supplemental collection', () => {
+  const f = fixture();
+  const extraId = 'custom-' + randomUUID();
+  f.venue.beauty.nailExtras = [{id:extraId, serviceId:'haircut', price:120000, name:'شستشو', unit:'session'}];
+  f.cart.items[1].time = '13:00';
+  const booked = applyInventoryAction(f.data, f.cart);
+  const old = venueOrders(booked,f.venue.id).find(order=>order.courtId===f.hair);
+  const edit = {
+    type:'edit-reservation', venueId:f.venue.id, date:f.date, courtId:f.hair, time:old.time, orderNumber:old.orderNumber,
+    target:{date:f.date,courtId:f.hair,time:'08:30'},
+    customer:f.cart.customer, extras:[{id:extraId,quantity:1}], received:500000,
+  };
+  assert.throws(()=>applyInventoryAction(booked,{...edit,received:490000}),/درگاه/);
+  const moved = applyInventoryAction(booked,edit);
+  const newOrder = venueOrders(moved,f.venue.id).find(order=>order.courtId===f.hair);
+  assert.equal(newOrder.time,'08:30');
+  assert.equal(newOrder.createdAt,old.createdAt);
+  assert.equal(newOrder.bookingGroup,old.bookingGroup);
+  assert.equal(newOrder.extras[0].price,120000);
+  assert.deepEqual(newOrder.payment.gateway,old.payment.gateway);
+  const settled = applyInventoryAction(moved,{...edit,time:'08:30',received:620000});
+  const result = venueOrders(settled,f.venue.id).find(order=>order.courtId===f.hair);
+  assert.equal(result.payment.gatewayReceived,500000);
+  assert.equal(result.payment.received,620000);
+});
+
+test('adding and removing an unpaid line preserves the public order and existing gateway payments', () => {
+  const f = fixture();
+  f.cart.items[1].time = '13:00';
+  const booked = applyInventoryAction(f.data,f.cart);
+  const old = venueOrders(booked,f.venue.id);
+  const append = {
+    type:'append-booking-item',venueId:f.venue.id,groupId:f.cart.paymentId,
+    target:{date:f.date,courtId:f.hair,time:'08:30'},extras:[],received:0,
+  };
+  assert.throws(()=>applyInventoryAction(booked,{...append,target:{...append.target,time:'10:00'}}),/آزاد/);
+  const expanded = applyInventoryAction(booked,append);
+  const added = venueOrders(expanded,f.venue.id).find(item=>item.time==='08:30');
+  assert.equal(added.bookingOrderNumber,old[0].bookingOrderNumber);
+  assert.equal(added.visitorId,old[0].visitorId);
+  assert.equal(added.payment.received,0);
+  assert.equal(venueOrders(expanded,f.venue.id).length,3);
+  const cancelled=applyInventoryAction(expanded,{type:'update-order',venueId:f.venue.id,date:f.date,
+    courtId:f.hair,time:added.time,orderNumber:added.orderNumber,orderStatus:'cancelled'});
+  assert.equal(venueOrders(cancelled,f.venue.id).find(item=>item.orderNumber===added.orderNumber).orderStatus,'cancelled');
+  assert.equal(venueOrders(cancelled,f.venue.id).filter(item=>item.source==='online').reduce((n,item)=>n+item.payment.received,0),2000000);
+});
+
+test('service card duration is stable across selections and includes older weekly schedules', () => {
+  const f = fixture();
+  f.venue.beauty.staff.push({id:'another-staff', name:'متخصص دوم', active:true});
+  f.venue.beauty.offerings.push({staffId:'another-staff',serviceId:'haircut',price:500000,duration:60});
+  assert.deepEqual(beautyServiceDuration(f.venue,'haircut'), {duration:45,maxDuration:60});
+  assert.deepEqual(beautyServiceDuration(f.venue,'color'), {duration:90,maxDuration:undefined});
+  const legacy = {...f.venue,beauty:{...f.venue.beauty,scheduleMode:undefined,
+    calendars:f.venue.beauty.calendars.map(c=>({...c,serviceIds:['haircut']}))}};
+  assert.deepEqual(beautyServiceDuration(legacy,'haircut'), {duration:210,maxDuration:420});
 });

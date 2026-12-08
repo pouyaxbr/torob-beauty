@@ -50,6 +50,7 @@ export type ManagedSlot = Slot & {
   internalNote?: string;
   payment?: {
     received: number;
+    gatewayReceived?: number;
     updatedAt: string;
     gateway?: {
       provider: string;

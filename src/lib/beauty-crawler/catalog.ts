@@ -1,9 +1,55 @@
-import type {BeautyVenue} from '../beauty/demo.ts';
-import type {MergedSalon} from './model.ts';
-import {sourceLabels} from './model.ts';
-import {mergeSalons} from './normalize.ts';
-import {suggestRegions} from '../sport/location.ts';
-export function beautySourceVenues(salons:MergedSalon[],now=Date.now()):BeautyVenue[]{return salons.filter(s=>s.publishable&&mergeSalons([s])[0].publishable&&!s.warnings.some(w=>['demo_listing','medical_provider_out_of_scope','source_unavailable'].includes(w))&&now-Date.parse(s.evidence.observedAt)<7*24*3600000).map(s=>{
- const region=s.coordinate&&s.coordinatePrecision==='point'?suggestRegions(s.coordinate)[0]:null,regions={north:'شمال',south:'جنوب',east:'شرق',west:'غرب',center:'مرکز'};
- return {id:'source-'+s.id,name:s.name,district:s.shortAddress||s.address||'تهران',region:region?regions[region]:'',coordinate:s.coordinatePrecision==='point'?s.coordinate:null,audiences:s.audiences,categories:s.categories,connection:s.bookingUrl?'external':'contact',rating:s.rating?.value||0,reviews:s.rating?.count||0,amenities:s.amenities,discount:0,installments:false,instagram:s.instagram,source:{id:s.id,url:s.evidence.url,label:sourceLabels[s.evidence.source],observedAt:s.evidence.observedAt,phone:s.phone,bookingUrl:s.bookingUrl,services:s.services.map(v=>({...v,price:now-Date.parse(v.evidence.observedAt)<24*3600000?v.price:null})),attribution:s.attribution}};
- });}
+import type { BeautyVenue } from "../beauty/demo.ts";
+import { tehranNeighborhoodLabel } from "../sport/neighborhoods.ts";
+import type { MergedSalon } from "./model.ts";
+import { sourceLabels } from "./model.ts";
+import { canonicalSalonName, mapService, masterAmenities, mergeSalons, telephone } from "./normalize.ts";
+
+const day = 24 * 3600000;
+
+export function beautySourceVenues(salons: MergedSalon[], now = Date.now()): BeautyVenue[] {
+  return salons.flatMap(salon => {
+    const name = canonicalSalonName(salon.name);
+    const phone = telephone(salon.phone);
+    const bookingUrl = salon.bookingUrl?.startsWith("https://") ? salon.bookingUrl : null;
+    if (!name || (!phone && !bookingUrl) || !salon.publishable ||
+        !mergeSalons([salon])[0].publishable || !(now - Date.parse(salon.evidence.observedAt) < 7 * day)) return [];
+
+    const coordinate = salon.coordinatePrecision === "point" ? salon.coordinate : null;
+    return [{
+      id: "source-" + salon.id,
+      name,
+      district: tehranNeighborhoodLabel(coordinate),
+      coordinate,
+      audiences: salon.audiences,
+      categories: salon.categories,
+      connection: bookingUrl ? "external" : "contact",
+      rating: salon.rating?.count ? salon.rating.value : 0,
+      reviews: salon.rating?.count || 0,
+      amenities: masterAmenities(salon.amenities).amenities,
+      discount: 0,
+      installments: false,
+      instagram: salon.instagram,
+      source: {
+        id: salon.id,
+        url: salon.evidence.url,
+        label: sourceLabels[salon.evidence.source],
+        observedAt: salon.evidence.observedAt,
+        phone,
+        bookingUrl,
+        services: salon.services.map(service => {
+          const mapped = mapService(service.name);
+          const nailPackage = mapped.serviceId === "gel-manicure" || mapped.serviceId === "gel-pedicure";
+          const packageConfirmed = !nailPackage || (mapped.serviceId === "gel-manicure"
+            ? /مانیکور/.test(service.name) : /پدیکور/.test(service.name));
+          return {
+            ...service,
+            serviceId: mapped.serviceId,
+            category: mapped.category ?? service.category,
+            price: packageConfirmed && now - Date.parse(service.evidence.observedAt) < day ? service.price : null,
+          };
+        }),
+        attribution: salon.attribution,
+      },
+    }];
+  });
+}

@@ -1,6 +1,6 @@
 import {load,type CheerioAPI} from 'cheerio';
 import {createHash} from 'node:crypto';
-import {normalized,shortSalonAddress,telephone,mapService,categoryHints,masterAmenities,money} from './normalize.ts';
+import {normalized,canonicalSalonName,shortSalonAddress,telephone,mapService,categoryHints,masterAmenities,money} from './normalize.ts';
 import type {BeautySource,Evidence,SalonObservation,ObservedService} from './model.ts';
 const array=(value:any):any[]=>Array.isArray(value)?value:value?[value]:[];
 function schemas($:CheerioAPI){const result:any[]=[];function walk(value:any){if(!value||typeof value!=='object')return;if(Array.isArray(value)){value.forEach(walk);return;}result.push(value);if(value['@graph'])walk(value['@graph']);}for(const el of $('script[type="application/ld+json"]').toArray())try{walk(JSON.parse($(el).text()));}catch{}return result;}
@@ -8,7 +8,7 @@ const business=(d:any)=>array(d['@type']).some(t=>['BeautySalon','HairSalon','Lo
 function links($:CheerioAPI,selector:string){return $(selector).map((i,e)=>$(e).attr('href')||'').get();}
 export function sourceId(source:BeautySource,url:string){const u=new URL(url);let path=decodeURIComponent(u.pathname);if(source==='behtarino')path=path.split('~')[0];return source+'-'+createHash('sha256').update(path.replace(/\/$/,'')).digest('hex').slice(0,16);}
 function convert(source:BeautySource,url:string,d:any,$:CheerioAPI,observedAt:string,context:{audience?:'women'|'men';category?:string}={}):SalonObservation|null{
- const name=normalized(d.name);if(!name)return null;const evidence:Evidence={source,url,observedAt};
+ const name=canonicalSalonName(d.name);if(!name)return null;const evidence:Evidence={source,url,observedAt};
  const primaryGender=source==='zibato'?$('.hx-tag').text():'';
  const nameEvidence=[name,primaryGender,d.description,...array(d.knowsAbout),context.category||'',source==='freshu'?decodeURIComponent(new URL(url).pathname):''].join(' ');
  const audiences:('women'|'men')[]=[];if(context.audience)audiences.push(context.audience);if(/بانوان|زنانه|woman|women|\/barber\//i.test(nameEvidence))audiences.push(/\/barber\//.test(nameEvidence)?'men':'women');if(/آقایان|مردانه|مردونه|mens|men's|barber/i.test(nameEvidence))audiences.push('men');

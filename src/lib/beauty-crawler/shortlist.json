@@ -1,0 +1,317 @@
+{
+  "farimah": {
+    "name": "سالن زیبایی فریماه",
+    "audience": "women",
+    "categories": [
+      "مو و پیرایش",
+      "ناخن",
+      "آرایش و میکاپ",
+      "مژه و ابرو",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.7386888,
+      51.3049368
+    ],
+    "phone": "02140440570",
+    "bookingUrl": "https://farimaahsalon.ir/",
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "کوتاهی مو",
+      "رنگ مو",
+      "اکستنشن مژه",
+      "فیشیال و پاکسازی",
+      "ژلیش دست و مانیکور"
+    ],
+    "sourceUrl": "https://farimaahsalon.ir/"
+  },
+  "azita-amiri": {
+    "name": "سالن زیبایی آزیتا امیری",
+    "audience": "women",
+    "categories": [
+      "مو و پیرایش",
+      "ناخن",
+      "آرایش و میکاپ",
+      "مژه و ابرو",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.64154,
+      51.40249
+    ],
+    "phone": "02155040846",
+    "bookingUrl": null,
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "رنگ مو",
+      "شینیون",
+      "میکاپ عروس",
+      "اصلاح و مرتب کردن ابرو",
+      "لیفت و لمینت مژه",
+      "اکستنشن مژه",
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://maahsho.com/place/azita-amiri/"
+  },
+  "toktam": {
+    "name": "سالن زیبایی تکتم",
+    "audience": "women",
+    "categories": [
+      "مو و پیرایش",
+      "مژه و ابرو",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.6945449,
+      51.3730089
+    ],
+    "phone": "02166876732",
+    "bookingUrl": null,
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "دکلره و لایت مو",
+      "اکستنشن مو",
+      "بافت مو",
+      "براشینگ و حالت دادن مو",
+      "احیا و مراقبت مو",
+      "اصلاح و مرتب کردن ابرو",
+      "اکستنشن مژه",
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://maahsho.com/place/toktam/"
+  },
+  "moogeh": {
+    "name": "سالن موگه",
+    "audience": "women",
+    "categories": [
+      "مو و پیرایش",
+      "ناخن",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.6617584,
+      51.3440457
+    ],
+    "phone": "02165812694",
+    "bookingUrl": null,
+    "instagram": "https://www.instagram.com/mugehbeauty/",
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "دکلره و لایت مو",
+      "اکستنشن مو",
+      "بافت مو",
+      "براشینگ و حالت دادن مو",
+      "احیا و مراقبت مو",
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://maahsho.com/place/mugeh/"
+  },
+  "fereshteha": {
+    "name": "سالن زیبایی فرشته ها",
+    "audience": "women",
+    "categories": [
+      "مو و پیرایش",
+      "ناخن",
+      "آرایش و میکاپ",
+      "مژه و ابرو"
+    ],
+    "coordinate": [
+      35.7236161,
+      51.2444867
+    ],
+    "phone": "09191304399",
+    "bookingUrl": null,
+    "instagram": "https://www.instagram.com/salon.zibayi.fereshteha/",
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "شینیون",
+      "میکاپ مهمانی",
+      "اصلاح و مرتب کردن ابرو",
+      "لیفت و لمینت ابرو",
+      "اکستنشن مژه",
+      "لیفت و لمینت مژه"
+    ],
+    "sourceUrl": "https://fereshtehasalon.com/"
+  },
+  "nourzha": {
+    "name": "سالن زیبایی نورژا",
+    "audience": "women",
+    "categories": [
+      "ناخن",
+      "آرایش و میکاپ",
+      "مژه و ابرو",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.7076425,
+      51.4195735
+    ],
+    "phone": "09128242127",
+    "bookingUrl": "https://nourzha.com/",
+    "instagram": "https://www.instagram.com/nourzha.salon/",
+    "rating": 4.6,
+    "reviews": 19,
+    "services": [
+      "اکستنشن مژه",
+      "فیشیال و پاکسازی",
+      "میکاپ عروس"
+    ],
+    "sourceUrl": "https://nourzha.com/"
+  },
+  "doctorcut": {
+    "name": "دکترکات",
+    "audience": "men",
+    "categories": [
+      "مو و پیرایش",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.62533,
+      51.37198
+    ],
+    "phone": "09219241701",
+    "bookingUrl": "https://nobatgir.com/doctorcut",
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "اصلاح کامل (مو و ریش)",
+      "اصلاح ریش",
+      "رنگ مو",
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://nobatgir.com/doctorcut"
+  },
+  "omid-spa": {
+    "name": "امید اسپا",
+    "audience": "men",
+    "categories": [
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.705829,
+      51.3644342
+    ],
+    "phone": "09039868413",
+    "bookingUrl": null,
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://mahdoode.com/r/men-facial-treatment/tehran/central"
+  },
+  "pasdaran": {
+    "name": "آرایشگاه مردانه پاسداران",
+    "audience": "men",
+    "categories": [
+      "مو و پیرایش",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.7667752,
+      51.4566675
+    ],
+    "phone": "09123019243",
+    "bookingUrl": null,
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "اصلاح کامل (مو و ریش)",
+      "صافی و کراتین مو",
+      "فیشیال و پاکسازی"
+    ],
+    "sourceUrl": "https://www.openstreetmap.org/node/10012637633"
+  },
+  "loooi": {
+    "name": "لویی",
+    "audience": "men",
+    "categories": [
+      "مو و پیرایش",
+      "مراقبت از پوست"
+    ],
+    "coordinate": [
+      35.72729,
+      51.51844
+    ],
+    "phone": null,
+    "bookingUrl": "https://loooi.ir/",
+    "instagram": "https://www.instagram.com/ilooooi/",
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "اصلاح کامل (مو و ریش)",
+      "حالت‌دهی مو"
+    ],
+    "sourceUrl": "https://loooi.ir/"
+  },
+  "goodiflow": {
+    "name": "گودی فلو (مسعود گودرزی)",
+    "audience": "men",
+    "categories": [
+      "مو و پیرایش",
+      "مراقبت از پوست"
+    ],
+    "coordinate": null,
+    "phone": "09206971511",
+    "bookingUrl": "https://masoudgoodi.com/fa/booking",
+    "instagram": "https://www.instagram.com/goodiflow/",
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "اصلاح کامل (مو و ریش)"
+    ],
+    "sourceUrl": "https://masoudgoodi.com/fa/booking"
+  },
+  "update": {
+    "name": "آرایشگاه مردانه آپدیت",
+    "audience": "men",
+    "categories": [
+      "مو و پیرایش"
+    ],
+    "coordinate": [
+      35.767378,
+      51.4575097
+    ],
+    "phone": "09022453062",
+    "bookingUrl": null,
+    "instagram": null,
+    "rating": 0,
+    "reviews": 0,
+    "services": [
+      "رنگ مو",
+      "صافی و کراتین مو"
+    ],
+    "sourceUrl": "https://www.openstreetmap.org/node/10013610180"
+  },
+  "kati-jafari": {
+    "name": "سالن زیبایی کتی جعفری",
+    "audience": "women",
+    "categories": [
+      "آرایش و میکاپ"
+    ],
+    "coordinate": [
+      35.748884,
+      51.3313447
+    ],
+    "phone": "02144445049",
+    "bookingUrl": "https://katibeauty.com/",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews": 337,
+    "services": [
+      "میکاپ عروس"
+    ],
+    "sourceUrl": "https://katibeauty.com/"
+  }
+}
