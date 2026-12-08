@@ -283,9 +283,8 @@ export default function BeautyResults({
         .filter(slot => (slot.providerId || slot.provider) === activeProvider)
       : [];
   }
-  const detailSlots = slotsForExtras(nailQuantities);
+  const detailSlots = slotsForExtras({});
   const freeDetailSlots=detailSlots.filter(s=>s.available&&!bookingCart.some(i=>i.date===detailDate&&Number(s.time.slice(0,2))*60+Number(s.time.slice(3))<Number(i.time.slice(0,2))*60+Number(i.time.slice(3))+i.duration&&Number(i.time.slice(0,2))*60+Number(i.time.slice(3))<Number(s.time.slice(0,2))*60+Number(s.time.slice(3))+s.duration));
-  const shownDetailSlots=freeDetailSlots;
   const detailSpec = detail
     ? venueServices(detail, detailSelection).find((s) => s.id === detailService)
     : null;
@@ -891,8 +890,6 @@ export default function BeautyResults({
                             date,
                             detail,
                             activeProvider,
-                            undefined,
-                            nailExtraRequests(nailOptions, nailQuantities),
                           )
                         }
                       />
@@ -902,8 +899,8 @@ export default function BeautyResults({
                         برای دیدن نوبت ها، یک خدمت را انتخاب کن.
                       </p>
                     ) : (
-                      <BeautyAppointmentGrid slots={shownDetailSlots} selected={picked?.id || null}
-                        onSelect={id=>setPicked(detailSlots.find(slot=>slot.id===id) || null)} />
+                      <BeautyAppointmentGrid slots={freeDetailSlots} selected={picked?.id || null}
+                        onSelect={id=>setPicked(slotsForExtras(nailQuantities).find(slot=>slot.id===id && slot.available) ?? null)} />
                     )}
                     <BookingExtras kind="beauty" services={nailOptions} offer={detail.live?.venue} value={nailQuantities}
                       onChange={value=>{
