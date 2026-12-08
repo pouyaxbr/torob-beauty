@@ -8,8 +8,8 @@ import type {InventoryAction} from '../../lib/sport/inventory-actions';
 import {Choice,TimeInput} from './controls';
 import Modal,{ConfirmDialog,FormActions} from './modal';
 import Icon from '../sport/icon';
-import {persianDigits} from '../../lib/sport/numbers';
-import {requestId} from '../../lib/sport/request-id';
+import {persianDigits} from '../../lib/shared/numbers';
+import {requestId} from '../../lib/shared/request-id';
 export default function BeautyCalendar({venue,pending,onSave,onSettings,onStaff,onServices}:{venue:Venue;pending:boolean;onSave:(a:InventoryAction,m:string)=>Promise<boolean>;onSettings:()=>void;onStaff:()=>void;onServices:()=>void}){
  const setup=beautySetup(venue.beauty),programs=workingCalendars(setup);
  const [editing,setEditing]=useState<Program|null>(null),[open,setOpen]=useState(false),[staff,setStaff]=useState(''),[rows,setRows]=useState<WeeklySlot[]>([]),[deleting,setDeleting]=useState<Program|null>(null);

@@ -3,7 +3,7 @@ import type {Order} from "../sport/orders.ts";
 import type {Database} from "./database.ts";
 import type {DemoInventory} from "../sport/demo-inventory.ts";
 import {venueOrders,orderTotal,paymentStatus} from "../sport/orders.ts";
-import {latinDigits} from "../sport/numbers.ts";
+import {latinDigits} from "../shared/numbers.ts";
 import {demoVisitor} from "./visitor-session.ts";
 function receipt(o:Order){return {courtId:o.courtId,orderNumber:o.orderNumber,date:o.date,time:o.time,duration:o.duration,basePrice:o.price,customerName:o.customer?[o.customer.firstName,o.customer.lastName].join(' '):undefined,phone:o.customer?.phone,paidAt:o.payment?.gateway?.paidAt,gateway:o.payment?.gateway?.provider,courtName:o.courtName,orderStatus:o.orderStatus||'reserved',total:orderTotal(o),paymentStatus:paymentStatus(o),createdAt:o.createdAt,extras:o.extras||[],discount:o.discount,reference:o.bookingOrderNumber||o.payment?.gateway?.reference};}
 export function shopperOrders(data:DemoInventory,venueId:string,visitorId:string){

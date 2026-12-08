@@ -1,5 +1,5 @@
-import brand from "../../../docs/assets/torob-beauty.svg";
-import mono from "../../../docs/assets/torob-beauty-mono.svg";
+import brand from "../../assets/brand/torob-beauty.svg";
+import mono from "../../assets/brand/torob-beauty-mono.svg";
 export function BrandLoader({
   label = "در حال دریافت اطلاعات",
 }: {

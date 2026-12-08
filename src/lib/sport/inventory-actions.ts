@@ -15,7 +15,7 @@ import {
 import { orderTotal, lastOrderSequence, formatOrderNumber } from "./orders.ts";
 import { serviceAvailable, serviceCatalog } from "./mixin-model.ts";
 import { hasTorobOffer, offerSubtotal, discountQuote, normalizeDiscountCode, torobOfferCode, torobBonusDays, type DiscountCode } from "./discounts.ts";
-import { latinDigits, persianDigits } from "./numbers.ts";
+import { latinDigits, persianDigits } from "../shared/numbers.ts";
 import type { Venue } from "./catalog.ts";
 import { validCoordinate, suggestRegions } from "./location.ts";
 import {

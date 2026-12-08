@@ -41,6 +41,7 @@ export function beautySetup(value?: BeautySetup): BeautySetup {
 }
 export function beautyServiceOptions(audience: Audience | Audience[]): ReturnType<typeof servicesFor> {
   if (Array.isArray(audience)) {
+    if (audience.length === 1) return beautyServiceOptions(audience[0]);
     const allowed = new Set(audience.flatMap(value => beautyServiceOptions(value).map(service => service.id)));
     return services.filter(service => allowed.has(service.id));
   }

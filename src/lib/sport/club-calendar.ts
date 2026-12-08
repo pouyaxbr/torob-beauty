@@ -1,5 +1,5 @@
 import { shiftDate } from "./catalog.ts";
-import { persianDigits } from "./numbers.ts";
+import { persianDigits } from "../shared/numbers.ts";
 export const weekdays = [
   { id: 6, label: "شنبه" },
   { id: 0, label: "یکشنبه" },

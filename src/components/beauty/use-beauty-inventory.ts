@@ -13,5 +13,5 @@ export function useBeautyInventory(){
  },[]);
  useEffect(()=>{void refresh();const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh();},5000);return()=>clearInterval(timer);},[refresh]);
  const venues=useMemo(()=>[...(data?liveBeautyVenues(data):[]),...external],[data,external]);
- return {venues,refresh,error,ready};
+ return {venues,refresh,error,ready,serverNow:data?.serverNow};
 }

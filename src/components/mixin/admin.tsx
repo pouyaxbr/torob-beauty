@@ -17,7 +17,7 @@ import {
   type Venue,
 } from "../../lib/sport/catalog";
 import { Choice, NumberInput, TimeInput } from "./controls";
-import { persianDigits } from "../../lib/sport/numbers";
+import { persianDigits } from "../../lib/shared/numbers";
 import Icon from "../sport/icon";
 import BookingExtras from "./booking-extras";
 import ReservationEditor from "./reservation-editor";

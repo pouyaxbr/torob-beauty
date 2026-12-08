@@ -18,7 +18,7 @@ import type { MixinAccount } from "../sport/mixin-model.ts";
 import type { DemoInventory } from "../sport/demo-inventory.ts";
 import { reservationPlan, facilityOptions } from "../sport/mixin-model.ts";
 import { InventoryError } from "./inventory-store.ts";
-import { latinDigits } from "../sport/numbers.ts";
+import { latinDigits } from "../shared/numbers.ts";
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export async function createMixinAccounts(db: Database) {

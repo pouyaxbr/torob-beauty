@@ -11,9 +11,11 @@ import {
   type BeautyCategory,
   type BeautySelection,
 } from "./catalog.ts";
+export type ExternalAppointment = { date: string; time: string; duration: number; price: number | null; serviceId: string };
+
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
-  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
+  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;appointments?:ExternalAppointment[];addons?:string[];coverage?:{serviceId:string;dates:string[]};services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
   id: string;
   name: string;
   district: string;
@@ -207,6 +209,7 @@ export type BeautySlot = {
   duration: number;
   originalPrice: number;
   price: number;
+  priceUnavailable?: true;
   provider: string;
   available: boolean;
   state: "free" | "reserved" | "closed" | "expired";
@@ -225,6 +228,21 @@ export function venueProviders(venue: BeautyVenue,serviceId?:string|null) {
     ? ["نگار احمدی", "سارا کریمی"]
     : ["علی احمدی", "رضا کریمی"];
 }
+const referralFreshnessMs = 60 * 60 * 1000;
+
+function freshReferral(source: BeautyVenue["source"], now: number) {
+  const age = now - Date.parse(source?.observedAt ?? "");
+  return age >= 0 && age < referralFreshnessMs;
+}
+
+export function referralDayKnown(venue: BeautyVenue, date: string, serviceIds: string[], now = Date.now()) {
+  const coverage = venue.source?.coverage;
+  const offered = (venue.source?.services ?? []).filter(service => service.serviceId && serviceIds.includes(service.serviceId));
+  return venue.connection === "external" && freshReferral(venue.source, now) && !!coverage &&
+    coverage.dates.includes(date) && offered.length > 0 &&
+    offered.every(service => service.serviceId === coverage.serviceId);
+}
+
 export function allDemoSlots(
   venue: BeautyVenue,
   selection: BeautySelection,
@@ -232,7 +250,23 @@ export function allDemoSlots(
   now = Date.now(),
   nailExtras?: NailExtraRequest[],
 ): BeautySlot[] {
-  if (venue.source || venue.connection === "contact") return [];
+  if (venue.connection === "contact") return [];
+  if (venue.source) {
+    if (!freshReferral(venue.source, now)) return [];
+    const services = new Set(venueServices(venue, selection).map(service => service.id));
+    return (venue.source.appointments ?? []).flatMap(slot => {
+      if (slot.date !== date || !services.has(slot.serviceId) ||
+          selection.serviceId && selection.serviceId !== slot.serviceId ||
+          new Date(`${date}T${slot.time}:00+03:30`).getTime() <= now) return [];
+      const [hour, minute] = slot.time.split(":").map(Number);
+      const endMinute = hour * 60 + minute + slot.duration;
+      const end = [Math.floor(endMinute / 60), endMinute % 60].map(value => String(value).padStart(2, "0")).join(":");
+      return [{ id: `${venue.id}-${date}-${slot.serviceId}-${slot.time}`, serviceId: slot.serviceId,
+        time: slot.time, end, duration: slot.duration, price: slot.price ?? 0, originalPrice: slot.price ?? 0,
+        ...(slot.price == null ? { priceUnavailable: true as const } : {}),
+        provider: "", available: true, state: "free" }];
+    });
+  }
   if (!selection.serviceId)
     return venueServices(venue, selection).flatMap((s) =>
       allDemoSlots(venue, { ...selection, serviceId: s.id }, date, now),
@@ -316,6 +350,9 @@ export function candidates(selection: BeautySelection, venues:BeautyVenue[]=beau
       v.categories.includes(selection.category),
   );
 }
+export function pricedBeautySlots(slots: BeautySlot[]) {
+  return slots.flatMap(slot => slot.priceUnavailable ? [] : [slot.price]);
+}
 export function daySummary(
   selection: BeautySelection,
   date: string,
@@ -329,10 +366,11 @@ export function daySummary(
     .filter((s) => !provider || (s.providerId || s.provider) === provider);
   const minutes = (s: string) =>
     Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  const prices = pricedBeautySlots(slots);
   return {
     ready: true,
     count: slots.length,
-    minimum: slots.length ? Math.min(...slots.map((s) => s.price)) : null,
+    minimum: prices.length ? Math.min(...prices) : null,
     from: slots.length ? Math.min(...slots.map((s) => minutes(s.time))) : null,
     to: slots.length ? Math.max(...slots.map((s) => minutes(s.end))) : null,
   };

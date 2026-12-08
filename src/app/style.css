@@ -1507,6 +1507,15 @@ fieldset:disabled .date-trigger {
   font-size: 12px;
   color: var(--muted);
 }
+.route-extras {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.route-extras h4 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
 .preview-boundary {
   margin-top: 14px;
 }
@@ -4369,6 +4378,10 @@ fieldset:disabled .date-trigger {
   border-top: 0;
   padding-top: 0;
 }
+.venue-card:not(:has(.card-slots)) .card-booking-footer {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
 .sticky-discovery.has-selected-filters {
   z-index: 800;
 }
@@ -5409,7 +5422,26 @@ fieldset:disabled .date-trigger {
 .external-preview{display:grid;gap:24px}.external-preview section{display:grid;gap:12px}.external-preview h3{margin:0;font-size:16px;font-weight:700}.external-preview p{margin:0}.external-slot-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.external-slot{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:var(--soft)}.external-slot strong{font-size:17px}.external-slot span{font-size:14px}.external-slot small{font-size:12px;color:var(--muted)}.external-service-list{border-radius:12px;background:var(--soft);padding:16px;display:grid;gap:16px}.external-service-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}.external-preview-gallery{position:relative}.external-preview-gallery img{width:100%;height:220px;object-fit:cover;border-radius:12px}.external-preview-gallery>div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:12px}.external-preview blockquote{margin:0;border-radius:12px;padding:16px;background:var(--soft);font-size:14px}.external-preview blockquote small{display:block;margin-top:8px;color:var(--muted)}
 .crawler-lab{max-width:1000px;margin:32px auto;padding:24px;color:#1e293b}.crawler-lab h1{font-size:24px}.crawler-lab form{display:grid;gap:12px;margin:24px 0}.crawler-lab input{height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:16px}.crawler-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:20px;border:1px solid #cbd5e1;border-radius:12px;font-size:13px;line-height:1.8;text-align:left}.crawler-lab .primary-button{background:#d73948;color:white;min-height:44px;border:0;border-radius:10px}
 
-.external-preview .court-selection{margin:0}.external-preview .court-facts:empty{display:none}.external-booking-footer{display:flex}.external-booking-footer .primary-button{width:100%}
+.external-preview .court-selection{margin:0}.external-preview .court-facts:empty{display:none}
+.external-booking-footer .primary-button {
+  width: 100%;
+}
+.booking-footer.external-booking-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-start: var(--space-4);
+}
+.external-booking-footer .booking-footer-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.external-booking-footer .booking-footer-summary > span {
+  color: var(--muted);
+  font-size: 13px;
+}
 
 /* Category illustrations only: Phosphor duotone, neutral ink + Torob red. */
 .beauty-category-icon {
@@ -5462,3 +5494,25 @@ fieldset:disabled .date-trigger {
 .beauty-rating-link {flex:0 0 auto;margin-inline-start:auto;}.beauty-rating-link .rating {display:inline-flex;align-items:center;gap:6px;font-size:13px;}.beauty-rating-link .rating small {font-size:12px;}
 .beauty-location-static {cursor:default;}
 @media(hover:hover) and (pointer:fine){button.beauty-location-link:hover,.beauty-rating-link:hover {color:var(--accent);}}
+
+.crawler-lab {
+  color: var(--text);
+  padding-inline: var(--space-4);
+}
+.crawler-lab input,
+.crawler-lab select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding-inline: 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+.crawler-lab p { line-height: 1.9; }
+.crawler-table { overflow-x: auto; margin-block: 12px; }
+.crawler-table table { width: 100%; border-collapse: collapse; }
+.crawler-table th,
+.crawler-table td { text-align: start; padding: 8px; border-bottom: 1px solid var(--line); }
+.crawler-lab details { margin-block: 16px; }
+.crawler-lab summary { cursor: pointer; }

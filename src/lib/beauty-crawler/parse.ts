@@ -5,6 +5,31 @@ import type {BeautySource,Evidence,SalonObservation,ObservedService} from './mod
 const array=(value:any):any[]=>Array.isArray(value)?value:value?[value]:[];
 function schemas($:CheerioAPI){const result:any[]=[];function walk(value:any){if(!value||typeof value!=='object')return;if(Array.isArray(value)){value.forEach(walk);return;}result.push(value);if(value['@graph'])walk(value['@graph']);}for(const el of $('script[type="application/ld+json"]').toArray())try{walk(JSON.parse($(el).text()));}catch{}return result;}
 const business=(d:any)=>array(d['@type']).some(t=>['BeautySalon','HairSalon','LocalBusiness','HealthAndBeautyBusiness'].includes(t));
+function offers(businessSchema: any): Omit<ObservedService, "serviceId" | "category" | "evidence">[] {
+ const catalog = [
+  ...array(businessSchema.makesOffer?.itemListElement),
+  ...array(businessSchema.hasOfferCatalog?.itemListElement),
+  ...array(businessSchema.makesOffer).filter(offer => offer?.itemOffered),
+ ];
+ return catalog.flatMap(offer => {
+  const item = offer?.itemOffered || offer;
+  const name = normalized(item?.name);
+  if (!name) return [];
+  const price = money(offer.price ?? offer.priceSpecification?.minPrice ?? offer.lowPrice ?? item.offers?.price,
+   offer.priceCurrency ?? offer.priceSpecification?.priceCurrency ?? item.offers?.priceCurrency);
+  const duration = /^PT(\d+)M$/.exec(item.duration || "");
+  return [{
+   name,
+   price,
+   priceKind: price === null ? "unknown" : offer.priceSpecification?.minPrice !== undefined || offer.lowPrice !== undefined ? "from" : "fixed",
+   currency: price === null ? null : "IRT",
+   durationMinutes: duration ? Number(duration[1]) : null,
+  }];
+ });
+}
+export function structuredSalonOffers($: CheerioAPI) {
+ return schemas($).filter(business).flatMap(offers);
+}
 function links($:CheerioAPI,selector:string){return $(selector).map((i,e)=>$(e).attr('href')||'').get();}
 export function sourceId(source:BeautySource,url:string){const u=new URL(url);let path=decodeURIComponent(u.pathname);if(source==='behtarino')path=path.split('~')[0];return source+'-'+createHash('sha256').update(path.replace(/\/$/,'')).digest('hex').slice(0,16);}
 function convert(source:BeautySource,url:string,d:any,$:CheerioAPI,observedAt:string,context:{audience?:'women'|'men';category?:string}={}):SalonObservation|null{
@@ -12,8 +37,7 @@ function convert(source:BeautySource,url:string,d:any,$:CheerioAPI,observedAt:st
  const primaryGender=source==='zibato'?$('.hx-tag').text():'';
  const nameEvidence=[name,primaryGender,d.description,...array(d.knowsAbout),context.category||'',source==='freshu'?decodeURIComponent(new URL(url).pathname):''].join(' ');
  const audiences:('women'|'men')[]=[];if(context.audience)audiences.push(context.audience);if(/بانوان|زنانه|woman|women|\/barber\//i.test(nameEvidence))audiences.push(/\/barber\//.test(nameEvidence)?'men':'women');if(/آقایان|مردانه|مردونه|mens|men's|barber/i.test(nameEvidence))audiences.push('men');
- const catalog=[...array(d.makesOffer?.itemListElement),...array(d.hasOfferCatalog?.itemListElement),...array(d.makesOffer).filter(o=>o?.itemOffered)];
- const observed:ObservedService[]=catalog.map(o=>{const item=o.itemOffered||o;const label=normalized(item?.name);if(!label)return null;const mapped=mapService(label),rawPrice=money(o.price??o.priceSpecification?.minPrice??o.lowPrice??item.offers?.price,o.priceCurrency??o.priceSpecification?.priceCurrency??item.offers?.priceCurrency);const duration=/^PT(\d+)M$/.exec(item.duration||'');return {name:label,...mapped,price:rawPrice,priceKind:rawPrice===null?'unknown':(o.priceSpecification?.minPrice!==undefined||o.lowPrice!==undefined)?'from':'fixed',currency:rawPrice===null?null:'IRT',durationMinutes:duration?Number(duration[1]):null,evidence} as ObservedService;}).filter((o):o is ObservedService=>!!o);
+ const observed:ObservedService[]=offers(d).map(offer=>({...offer,...mapService(offer.name),evidence}));
  const categoryText=[nameEvidence,...observed.map(s=>s.name)].join(' ');let categories=categoryHints(categoryText);if(context.category&&['hair','nails','makeup','lashes','skin'].includes(context.category))categories=[...new Set([...categories,context.category as typeof categories[number]])];
  const address=normalized(typeof d.address==='string'?d.address:d.address?.streetAddress)||null,locality=normalized(d.address?.addressLocality),region=normalized(d.address?.addressRegion);const city=locality==='تهران'||/،\s*تهران$/.test(normalized(d.areaServed?.name))?'تهران':locality||null;
  const lat=Number(d.geo?.latitude),lon=Number(d.geo?.longitude),coordinate: [number,number]|null=d.geo&&Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=24&&lat<=40&&lon>=44&&lon<=64?[lat,lon]:null;

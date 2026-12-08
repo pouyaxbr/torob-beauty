@@ -1,5 +1,5 @@
 import {load} from 'cheerio';
-import {latinDigits} from '../sport/numbers.ts';
+import {latinDigits} from '../shared/numbers.ts';
 import {masterAmenities,businessPhone,sourceAddress,normalizeText} from './normalize.ts';
 import {validCoordinate} from '../sport/location.ts';
 import type {Seed,SourceOffer} from './types.ts';

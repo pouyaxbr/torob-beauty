@@ -2,8 +2,8 @@
 import {useEffect,useState} from 'react';
 import VisitorLogin,{type Visitor} from '../mixin/visitor-login';
 import Icon from '../sport/icon';
-import brand from '../../../docs/assets/torob-beauty.svg';
-import mono from '../../../docs/assets/torob-beauty-mono.svg';
+import brand from '../../assets/brand/torob-beauty.svg';
+import mono from '../../assets/brand/torob-beauty-mono.svg';
 import {mixinPath} from '../../lib/mixin-path';
 const messages:Record<number,[string,string]>={401:['برای ادامه وارد حساب شو','ممکن است مدت ورودت تمام شده باشد. دوباره وارد شو.'],403:['به این صفحه دسترسی نداری','با حسابی وارد شو که اجازه دسترسی به این بخش را دارد.'],404:['این صفحه پیدا نشد','ممکن است نشانی عوض شده باشد یا صفحه دیگر در دسترس نباشد.'],409:['این نوبت دیگر آزاد نیست','یک زمان دیگر انتخاب کن. اطلاعات نوبت را تازه کن.'],410:['این سالن فعلا در دسترس نیست','می‌توانی سالن‌های دیگر را بررسی کنی.'],429:['کمی صبر کن و دوباره تلاش کن','درخواست‌های زیادی در زمان کوتاه فرستاده شده است.'],500:['مشکلی پیش آمده','دوباره تلاش کن. اگر مشکل ادامه داشت، کمی بعد برگرد.'],503:['ارتباط با سرویس برقرار نشد','اتصال اینترنت را بررسی کن و دوباره تلاش کن.']};
 export default function ErrorScreen({status=500,mixin=false,onRetry,mode}:{status?:number;mixin?:boolean;onRetry?:()=>void;mode?:"light"|"dark"}){

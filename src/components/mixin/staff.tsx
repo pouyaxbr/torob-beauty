@@ -4,7 +4,7 @@ import type { Venue } from "../../lib/sport/catalog";
 import { number } from "../../lib/sport/catalog";
 import { beautySetup, type BeautyStaff } from "../../lib/beauty/mixin";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import { requestId } from "../../lib/sport/request-id";
+import { requestId } from "../../lib/shared/request-id";
 import Icon from "../sport/icon";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
 // Same cards, actions and editor shell as Courts; staff has no photo or ground attributes.

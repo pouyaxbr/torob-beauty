@@ -1,5 +1,5 @@
 import shortlist from "./shortlist.json" with { type: "json" };
-import { categories, services, type Audience } from "../beauty/catalog.ts";
+import { categories, services, publicServicesFor, type Audience } from "../beauty/catalog.ts";
 import type { BeautyVenue } from "../beauty/demo.ts";
 import { compactSalonAddress } from "../beauty/address.ts";
 import { validCoordinate } from "../sport/location.ts";
@@ -34,7 +34,9 @@ export function shortlistedBeautyVenues(): BeautyVenue[] {
         label: "فهرست منتخب ترب بیوتی",
         phone: row.phone,
         bookingUrl: row.bookingUrl,
-        services: services.filter(service => !service.legacy && service.audiences.includes(audience) && categoryIds.includes(service.category) && row.services.includes(service.label))
+        services: categoryIds.flatMap(category => publicServicesFor(audience, category))
+          .filter(service => row.services.includes(service.label) ||
+            services.some(original => original.id === service.id && row.services.includes(original.label)))
           .map(service => ({ serviceId: service.id, category: service.category, name: service.label, price: priceList[service.id]?.price ?? null, durationMinutes: priceList[service.id]?.minutes ?? null })),
       },
     };

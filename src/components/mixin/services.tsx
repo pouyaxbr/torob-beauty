@@ -3,7 +3,7 @@ import { useState } from "react";
 import { number, price, type Venue } from "../../lib/sport/catalog";
 import { serviceCatalog, type ClubService } from "../../lib/sport/mixin-model";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import { requestId } from "../../lib/sport/request-id";
+import { requestId } from "../../lib/shared/request-id";
 import { Choice, NumberInput } from "./controls";
 import Modal, { FormActions } from "./modal";
 import Icon from "../sport/icon";

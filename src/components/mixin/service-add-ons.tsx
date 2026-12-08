@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { number, price } from "../../lib/sport/catalog";
 import { nailOptionsFor, nailTemplatesFor, type NailExtraConfig } from "../../lib/beauty/nail-extras";
-import { requestId } from "../../lib/sport/request-id";
+import { requestId } from "../../lib/shared/request-id";
 import Icon from "../sport/icon";
 import { NumberInput } from "./controls";
 import Modal, { ConfirmDialog, FormActions } from "./modal";

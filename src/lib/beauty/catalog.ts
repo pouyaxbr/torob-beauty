@@ -31,6 +31,7 @@ type Service = {
   category: BeautyCategory;
   label: string;
   audiences: Audience[];
+  labelsByAudience?: Partial<Record<Audience, string>>;
   legacy?: boolean;
 };
 export const services: Service[] = [
@@ -39,6 +40,7 @@ export const services: Service[] = [
     id: "haircut",
     category: "hair",
     label: "کوتاهی مو",
+    labelsByAudience: { men: "اصلاح مو" },
     audiences: ["women", "men"],
   },
   {
@@ -108,34 +110,14 @@ export const services: Service[] = [
     label: "میکاپ عروس",
     audiences: ["women"],
   },
-  {
-    id: "brow",
-    category: "lashes",
-    label: "اصلاح و مرتب کردن ابرو",
-    audiences: ["women"],
-  },
-  {
-    id: "lash-lift",
-    category: "lashes",
-    label: "لیفت و لمینت مژه",
-    audiences: ["women"],
-  },
-  {
-    id: "lash-extension",
-    category: "lashes",
-    label: "اکستنشن مژه",
-    audiences: ["women"],
-  },
-  {
-    id: "brow-lift",
-    category: "lashes",
-    label: "لیفت و لمینت ابرو",
-    audiences: ["women"],
-  },
-  { id: "brow-tint", category: "lashes", label: "رنگ ابرو", audiences: ["women"] },
+  { id: "lash-lift", category: "lashes", label: "لیفت و لمینت مژه", audiences: ["women"] },
   { id: "lash-tint", category: "lashes", label: "رنگ مژه", audiences: ["women"] },
+  { id: "lash-extension", category: "lashes", label: "اکستنشن مژه", audiences: ["women"] },
   { id: "lash-refill", category: "lashes", label: "ترمیم اکستنشن مژه", audiences: ["women"] },
   { id: "lash-removal", category: "lashes", label: "ریموو اکستنشن مژه", audiences: ["women"] },
+  { id: "brow", category: "lashes", label: "اصلاح و مرتب کردن ابرو", audiences: ["women"] },
+  { id: "brow-lift", category: "lashes", label: "لیفت و لمینت ابرو", audiences: ["women"] },
+  { id: "brow-tint", category: "lashes", label: "رنگ ابرو", audiences: ["women"] },
   {
     id: "skin-care",
     category: "skin",
@@ -143,24 +125,31 @@ export const services: Service[] = [
     audiences: ["women", "men"],
   },
 ];
+export function serviceLabelForAudience(service: Service, audience: Audience) {
+  return service.labelsByAudience?.[audience] ?? service.label;
+}
+
 export function servicesFor(
   audience: Audience | null,
   category: BeautyCategory | null,
 ) {
-  return services.filter(
-    (s) =>
-      s.category === category && audience && s.audiences.includes(audience),
-  );
+  if (!audience) return [];
+  return services
+    .filter(service => service.category === category && service.audiences.includes(audience))
+    .map(service => {
+      const label = serviceLabelForAudience(service, audience);
+      return label === service.label ? service : { ...service, label };
+    });
 }
 
 export function publicServicesFor(audience: Audience | null, category: BeautyCategory | null) {
-  return servicesFor(audience, category).filter(service => !service.legacy);
+  return audience ? servicesFor(audience, category).filter(service => availableForNewSetup(service, [audience])) : [];
 }
 
 export function availableForNewSetup(service: Service, audiences: readonly Audience[]) {
   if (service.legacy || service.id === "root-color") return false;
   if (service.category !== "hair" || audiences.includes("women") && service.audiences.includes("women")) return true;
-  return ["full-grooming", "beard", "hair-styling", "color", "hair-straighten", "groom"].includes(service.id);
+  return ["full-grooming", "haircut", "beard", "hair-styling", "color", "hair-straighten", "groom"].includes(service.id);
 }
 
 export function instagramProfileUrl(value: string | null): string | null {

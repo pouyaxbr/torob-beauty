@@ -121,3 +121,13 @@ test("full grooming leads the male service choices on public and combined-audien
   assert.equal(beautyServiceOptions(["women", "men"])[0].id, "full-grooming");
   assert.equal(publicServicesFor("women", "hair")[0].id, "haircut");
 });
+
+
+test("lash and brow choices follow the approved order in Torob and Mixin", async () => {
+  const { publicServicesFor } = await import("../src/lib/beauty/catalog.ts");
+  const { beautyServiceOptions } = await import("../src/lib/beauty/mixin.ts");
+  const order = ["lash-lift", "lash-tint", "lash-extension", "lash-refill", "lash-removal", "brow", "brow-lift", "brow-tint"];
+  assert.deepEqual(publicServicesFor("women", "lashes").map(s => s.id), order);
+  assert.deepEqual(beautyServiceOptions("women").filter(s => s.category === "lashes").map(s => s.id), order);
+  assert.deepEqual(publicServicesFor("men", "lashes"), []);
+});

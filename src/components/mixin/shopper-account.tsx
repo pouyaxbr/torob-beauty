@@ -6,7 +6,7 @@ import Icon from "../sport/icon";
 import {ReviewEditor} from "./club-reviews";
 import ShopperReceipt,{type ShopperReceiptData} from "./shopper-receipt";
 import {dateLabel,price,number,type Venue} from "../../lib/sport/catalog";
-import {latinDigits,persianDigits} from "../../lib/sport/numbers";
+import {latinDigits,persianDigits} from "../../lib/shared/numbers";
 import {clockLabel,minutesOf} from "../../lib/sport/filters";
 import {paymentLabels} from "../../lib/sport/orders";
 import type {Visitor} from "./visitor-login";

@@ -20,7 +20,7 @@ export async function createClubReviews(db:Database){
   if(!Number.isInteger(input.stars)||input.stars<1||input.stars>5)throw Error('از ۱ تا ۵ ستاره انتخاب کن.');
   if(typeof input.comment!=='string'||input.comment.length>1000)throw Error('نظر را حداکثر در ۱۰۰۰ کاراکتر بنویس.');
   const id=venueId+':'+order.orderNumber,stamp=new Date(now).toISOString();
-  const review:ClubReview={id,venueId,orderNumber:order.orderNumber!,visitorId,name:order.customerName?.split(' ')[0] || 'ورزشکار',stars:input.stars,comment:input.comment.trim(),createdAt:stamp,updatedAt:stamp,reply:'',reported:false};
+  const review:ClubReview={id,venueId,orderNumber:order.orderNumber!,visitorId,name:order.customerName?.split(' ')[0] || 'کاربر',stars:input.stars,comment:input.comment.trim(),createdAt:stamp,updatedAt:stamp,reply:'',reported:false};
   // One record per booking. Edits preserve its original timestamp and the club's reply/report.
   const rows=await db.query<{data:ClubReview}>(`insert into sport_club_reviews values($1,$2,$3,$4,$5::jsonb) on conflict(venue_id,order_number) do update set data=sport_club_reviews.data || jsonb_build_object('stars',excluded.data->'stars','comment',excluded.data->'comment','updatedAt',excluded.data->'updatedAt') where sport_club_reviews.visitor_id=excluded.visitor_id returning data`,[id,venueId,order.orderNumber,visitorId,JSON.stringify(review)]);
   if(!rows.rows.length)throw Error('این رزرو متعلق به حساب شما نیست.');

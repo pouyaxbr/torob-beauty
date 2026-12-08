@@ -43,17 +43,18 @@ export default function DatePicker({
   triggerLabel?: string;
   slotLabel?: string;
 }) {
+  const displayValue = value < today || (maxDate && value > maxDate) ? today : value;
   const dialog = useRef<HTMLDialogElement>(null),
-    [month, setMonth] = useState(value);
-  const [draft, setDraft] = useState(value);
+    [month, setMonth] = useState(displayValue);
+  const [draft, setDraft] = useState(displayValue);
   const [draftNoEnd,setDraftNoEnd]=useState(noEndSelected);
   const titleId = useId();
-  const summary = summaryForDate?.(draft);
+  const summary = draft >= today ? summaryForDate?.(draft) : undefined;
   const days = calendarMonth(month);
   useEffect(() => {
-    setMonth(value);
-    setDraft(value);
-  }, [value]);
+    setMonth(displayValue);
+    setDraft(displayValue);
+  }, [displayValue]);
   function choose(key: string) {
     setDraftNoEnd(false);
     setDraft(key);
@@ -63,17 +64,17 @@ export default function DatePicker({
       <button
         type="button"
         className="date-trigger"
-        aria-label={noEndSelected ? "بدون تاریخ پایان" : triggerLabel || dateLabel(value)}
+        aria-label={noEndSelected ? "بدون تاریخ پایان" : triggerLabel || dateLabel(displayValue)}
         onClick={() => {
-          setMonth(value);
-          setDraft(value);
+          setMonth(displayValue);
+          setDraft(displayValue);
           setDraftNoEnd(noEndSelected);
           dialog.current?.showModal();
         }}
       >
         <Icon name="calendar" />
         <span>{noEndSelected ? <span className="date-short-label">بدون تاریخ پایان</span> : triggerLabel ? <span className="date-short-label">{triggerLabel}</span> : <>
-          {!compact && <span className="date-weekday">{dateLabel(value).replace(dateLabel(value,false),"").trim()}</span>}{" "}<span className="date-short-label">{dateLabel(value,false)}</span><small>انتخاب از تقویم</small>
+          {!compact && <span className="date-weekday">{dateLabel(displayValue).replace(dateLabel(displayValue,false),"").trim()}</span>}{" "}<span className="date-short-label">{dateLabel(displayValue,false)}</span><small>انتخاب از تقویم</small>
         </>}</span>
         <Icon name="arrow" size={18} className="calendar-open-arrow" />
       </button>
@@ -143,11 +144,11 @@ export default function DatePicker({
               key={key}
               disabled={key < today || (!!maxDate && key > maxDate)}
               className={
-                key === draft && !draftNoEnd ? "picked" : key === today ? "today" : ""
+                key >= today && key === draft && !draftNoEnd ? "picked" : key === today ? "today" : ""
               }
               onClick={() => choose(key)}
               aria-label={dateLabel(key)}
-              aria-pressed={key === draft && !draftNoEnd}
+              aria-pressed={key >= today && key === draft && !draftNoEnd}
             >
               {number(persianDate(key).day)}
             </button>
@@ -161,7 +162,7 @@ export default function DatePicker({
               <>
                 <div>
                   <span>{number(summary.count)} {slotLabel} آزاد</span>
-                  <strong>از {price(summary.minimum!)}</strong>
+                  <strong>{summary.minimum === null ? "قیمت در سایت سالن" : <>از {price(summary.minimum)}</>}</strong>
                 </div>
                 <p>
                   بازه {slotLabel} های آزاد: از ساعت {clockLabel(summary.from!)} تا{" "}

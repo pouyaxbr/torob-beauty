@@ -14,8 +14,8 @@ import type { InventoryAction } from "../../lib/sport/inventory-actions";
 import { Choice, NumberInput, TimeInput } from "./controls";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
 import Icon from "../sport/icon";
-import { persianDigits } from "../../lib/sport/numbers";
-import { requestId } from "../../lib/sport/request-id";
+import { persianDigits } from "../../lib/shared/numbers";
+import { requestId } from "../../lib/shared/request-id";
 const minutes = (s: string) =>
   s === "24:00"
     ? 1440

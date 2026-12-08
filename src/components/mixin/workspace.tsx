@@ -1,4 +1,5 @@
 "use client";
+import BookingWordmark from "./booking-wordmark";
 import {mixinPath} from "../../lib/mixin-path";
 import {salonPath} from "../../lib/beauty/site";
 
@@ -19,7 +20,7 @@ import CommerceSetup from "./commerce-setup";
 import Discounts from "./discounts";
 import ClubReviews from "./club-reviews";
 import Profile from "./profile";
-import brand from "../../../docs/assets/torob-beauty.svg";
+import brand from "../../assets/brand/torob-beauty.svg";
 import {
   themeColors,
   type ClubAppearance,
@@ -33,7 +34,7 @@ import {bookingOrders} from "../../lib/beauty/booking-orders";
 import {suggestedStarts} from "../../lib/beauty/slot-display";
 import { managedSlots } from "../../lib/sport/demo-inventory";
 import { number, price } from "../../lib/sport/catalog";
-import { persianDigits } from "../../lib/sport/numbers";
+import { persianDigits } from "../../lib/shared/numbers";
 import { trialPeriod, type MixinAccount } from "../../lib/sport/mixin-model";
 const navigation: { id: string; label: string; icon: IconName }[] = [
   { id: "dashboard", label: "داشبورد", icon: "dashboard" },
@@ -226,7 +227,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
             <Icon name="menu" size={20} />
           </button>
           <Link className="mx-wordmark" href={mixinPath('/mixin')}>
-            میکسین<small>رزرو و نوبت دهی</small>
+            <BookingWordmark /><small aria-hidden="true">رزرو و نوبت‌دهی</small>
           </Link>
         </div>
         <div className="mx-club-switch">
@@ -653,7 +654,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                   <div className="mx-connect-heading"><h3>اتصال به ترب بیوتی</h3><span className={"mx-badge "+(venue.torobStatus === "connected" ? "success" : "")}>{venue.torobStatus === "connected" ? "متصل در نمونه" : venue.torobStatus === "requested" ? "در انتظار تایید" : "متصل نیست"}</span></div>
                   <div className="mx-connection-incentives mx-connect-incentives"><span className="mx-badge success">تمدید ۳۰ روزه رایگان</span><span className="mx-badge mx-growth-tag">رزرو بیشتر از ترب</span></div>
                   <div className="mx-connect-symbol">
-                    <span className="mx-wordmark">میکسین</span>
+                    <BookingWordmark />
                     <Icon name="link" />
                     <strong>
                       <img src={brand.src} alt="" width={44} height={44} />

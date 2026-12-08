@@ -3,7 +3,7 @@ import type {Venue,Sport} from '../../lib/sport/catalog';
 import {number,price,dateLabel} from '../../lib/sport/catalog';
 import {freshOffer,sourceNames} from '../../lib/crawler/types';
 import {todayTehran} from "../../lib/sport/club-calendar";
-import {requestId} from "../../lib/sport/request-id";
+import {requestId} from "../../lib/shared/request-id";
 import Icon from './icon';
 export default function ExternalOffers({venue,sport,now}:{venue:Venue;sport:Sport;now:number}){
  const offers=(venue.external?.offers||[]).filter(o=>o.sport===sport).sort((a,b)=>(a.priceFrom??Infinity)-(b.priceFrom??Infinity));

@@ -8,7 +8,7 @@ import type {
 } from "../../lib/sport/demo-inventory";
 import { dateLabel, number, price, type Venue } from "../../lib/sport/catalog";
 import { todayTehran } from "../../lib/sport/club-calendar";
-import { persianDigits } from "../../lib/sport/numbers";
+import { persianDigits } from "../../lib/shared/numbers";
 import {
   orderTotal,
   paymentStatus,

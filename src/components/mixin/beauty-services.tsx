@@ -4,7 +4,7 @@ import type { Venue } from "../../lib/sport/catalog";
 import { number, price } from "../../lib/sport/catalog";
 import { beautySetup, beautyServiceOptions, type BeautyOffering } from "../../lib/beauty/mixin";
 import {weekdays} from "../../lib/sport/club-calendar";
-import { categories, availableForNewSetup, type Audience } from "../../lib/beauty/catalog";
+import { categories, availableForNewSetup, serviceLabelForAudience, type Audience } from "../../lib/beauty/catalog";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
 import { Choice, NumberInput, TimeInput } from "./controls";
 import { nailOptionsFor } from "../../lib/beauty/nail-extras";
@@ -37,7 +37,8 @@ export default function BeautyServices({
   }
   const [deleting,setDeleting]=useState<string|null>(null);
   const [viewAudience,setViewAudience]=useState<Audience>(setup.audience);
-  const visible = defined.filter(s => !s.legacy && (accepted.length === 1 || s.audiences.includes(viewAudience)));
+  const visible = defined.filter(s => !s.legacy && s.audiences.includes(viewAudience))
+    .map(s => ({ ...s, label: serviceLabelForAudience(s, viewAudience) }));
   const [open, setOpen] = useState(false),
     [selected, setSelected] = useState<string[]>([]);
   const save = (patch: Partial<typeof setup>, message: string) =>
@@ -231,7 +232,7 @@ export default function BeautyServices({
                           )
                         }
                       >
-                        {s.label}
+                        {serviceLabelForAudience(s, viewAudience)}
                       </Choice>
                     ))}
                 </div>

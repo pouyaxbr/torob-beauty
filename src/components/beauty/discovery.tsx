@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import brand from "../../../docs/assets/torob-beauty.svg";
-import mono from "../../../docs/assets/torob-beauty-mono.svg";
+import brand from "../../assets/brand/torob-beauty.svg";
+import mono from "../../assets/brand/torob-beauty-mono.svg";
 import Icon from "../sport/icon";
 import CategoryIcon from "./category-icon";
 import DatePicker from "../sport/date-picker";
 import VisitorLogin, { type Visitor } from "../mixin/visitor-login";
+import { bookingDateAllowed, todayTehran } from "../../lib/sport/club-calendar";
 import { number, shiftDate } from "../../lib/sport/catalog";
 import {
   audiences,
@@ -19,8 +20,9 @@ import SportFooter from "../sport/footer";
 import DateNavigation from "../sport/date-navigation";
 import { useResponsiveRibbon } from "../sport/use-responsive-ribbon";
 import { daySummary } from "../../lib/beauty/demo";
-export default function BeautyDiscovery({ today }: { today: string }) {
+export default function BeautyDiscovery({ today: initialToday }: { today: string }) {
   const inventory=useBeautyInventory();
+  const today = inventory.serverNow ? todayTehran(inventory.serverNow) : initialToday;
   const [selection, setSelection] = useState<BeautySelection>({
     audience: null,
     category: null,
@@ -35,9 +37,31 @@ export default function BeautyDiscovery({ today }: { today: string }) {
   const [urlReady,setUrlReady]=useState(false);
   const applyingHistory=useRef(false);
   useEffect(()=>{
-    const read=()=>{const q=new URLSearchParams(location.search),audience=q.get('audience'),category=q.get('category'),date=q.get('date');const valid=(audience==='women'||audience==='men')&&categories.some(c=>c.id===category&&c.active)&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&!Number.isNaN(Date.parse(date!));applyingHistory.current=true;if(valid){setSelection({audience:audience as BeautySelection['audience'],category:category as BeautySelection['category'],date:date!,serviceId:null});setReview(true);}else{setReview(false);setStep(1);}window.scrollTo({top:0,behavior:'instant'});};
-    read();setUrlReady(true);window.addEventListener('popstate',read);return()=>window.removeEventListener('popstate',read);
-  },[]);
+    function read() {
+      const q = new URLSearchParams(location.search);
+      const audience = q.get("audience"), category = categories.find(item => item.id === q.get("category") && item.active);
+      applyingHistory.current = true;
+      if ((audience === "women" || audience === "men") && category) {
+        const requested = q.get("date") ?? "";
+        const date = bookingDateAllowed(requested, 30, today) ? requested : today;
+        if (date !== requested) {
+          q.set("date", date);
+          history.replaceState(history.state, "", location.pathname + "?" + q);
+        }
+        setSelection({ audience, category: category.id, date, serviceId: null });
+        setReview(true);
+      } else {
+        setReview(false);
+        setStep(1);
+        setSelection(current => current.date < today ? { ...current, date: today } : current);
+      }
+      window.scrollTo({top:0,behavior:"instant"});
+    }
+    read();
+    setUrlReady(true);
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [today]);
   useEffect(()=>{if(!urlReady)return;if(applyingHistory.current){applyingHistory.current=false;return;}const next=review&&selection.audience&&selection.category?'/search?'+new URLSearchParams({audience:selection.audience,category:selection.category,date:selection.date}):'/';if(location.pathname+location.search!==next)history.pushState(null,'',next);},[urlReady,review,selection.audience,selection.category,selection.date]);
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[review,step]);
   const rail = useRef<HTMLDivElement>(null),

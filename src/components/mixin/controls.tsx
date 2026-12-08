@@ -2,7 +2,7 @@
 import * as Slider from "@radix-ui/react-slider";
 import type { ReactNode, InputHTMLAttributes } from "react";
 import Icon from "../sport/icon";
-import { latinDigits, persianDigits } from "../../lib/sport/numbers";
+import { latinDigits, persianDigits } from "../../lib/shared/numbers";
 export function Choice({
   selected,
   onClick,

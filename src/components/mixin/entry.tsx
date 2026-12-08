@@ -1,4 +1,5 @@
 "use client";
+import BookingWordmark from "./booking-wordmark";
 import {mixinPath} from "../../lib/mixin-path";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -127,7 +128,7 @@ export default function MixinEntry({
     <div className="mx-site mx-entry" dir="rtl">
       <header className="mx-marketing-header">
         <Link className="mx-wordmark" href={mixinPath('/mixin')}>
-          میکسین<span>سایت اختصاصی سالن شما</span>
+          <BookingWordmark /><small aria-hidden="true">سایت اختصاصی سالن شما</small>
         </Link>
         <Link className="mx-pricing-link" href={mixinPath('/mixin#plans')}>
           تعرفه ها <Icon name="chevron" size={16} />

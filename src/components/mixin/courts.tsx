@@ -4,7 +4,7 @@ import type { Court, Venue, Sport } from "../../lib/sport/catalog";
 import { number, sportLabel } from "../../lib/sport/catalog";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
 import { sportsOptions } from "../../lib/sport/mixin-model";
-import { requestId } from "../../lib/sport/request-id";
+import { requestId } from "../../lib/shared/request-id";
 import { Choice } from "./controls";
 import CourtPhotos, { imageUrl } from "./court-photos";
 import Modal, { ConfirmDialog, FormActions } from "./modal";

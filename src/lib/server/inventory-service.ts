@@ -28,6 +28,8 @@ const {createClubHandoff}=await import("./club-handoff.ts");
 const handoff=await createClubHandoff(db);
 const {createBeautyCatalog}=await import("./beauty-catalog.ts");
 const beautyCatalog=await createBeautyCatalog(db);
+const {createReferralCatalog}=await import("./referral-catalog.ts");
+const referralCatalog=await createReferralCatalog(db);
 
  const checkout=async(input:any)=>{
   const profile=await shoppers.profile(input.visitorId),customer={firstName:profile.firstName,lastName:profile.lastName,phone:profile.phone};
@@ -58,6 +60,8 @@ const beautyCatalog=await createBeautyCatalog(db);
     return reply(401, { error: "unauthorized" });
   const url = new URL(request.url);
   const token = request.headers.get("x-mixin-session") || undefined;
+  if(url.pathname==="/referral-catalog"&&request.method==="GET")return reply(200,await referralCatalog.read());
+  if(url.pathname==="/referral-crawl"&&request.method==="POST")return reply(200,await referralCatalog.run());
   if(url.pathname==="/beauty-catalog"&&request.method==="GET")return reply(200,await beautyCatalog.publicList());
   if(url.pathname==="/beauty-crawl"&&request.method==="POST")return reply(200,await beautyCatalog.run());
   if(url.pathname==="/crawl" && request.method==="POST")return reply(200,await external.run());

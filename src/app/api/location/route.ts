@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     url.searchParams.set("radius", "0.3");
     url.searchParams.set("limit", "1");
     const response = await fetch(url, {
-      headers: { "user-agent": "TorobSportDemo/0.1", "accept-language": "fa" },
+      headers: { "user-agent": "TorobBookingDemo/0.1", "accept-language": "fa" },
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });

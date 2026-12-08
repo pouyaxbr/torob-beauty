@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { ManagedSlot } from "../../lib/sport/demo-inventory";
 import type { InventoryAction } from "../../lib/sport/inventory-actions";
 import { price, number, dateLabel, type Venue } from "../../lib/sport/catalog";
-import { persianDigits } from "../../lib/sport/numbers";
+import { persianDigits } from "../../lib/shared/numbers";
 import {
   orderTotal,
   paymentStatus,

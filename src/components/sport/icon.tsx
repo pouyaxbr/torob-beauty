@@ -1,4 +1,4 @@
-import racket from "../../../docs/assets/phosphor-racquet.svg";
+import racket from "../../assets/sport/phosphor-racquet.svg";
 import type { CSSProperties } from "react";
 import {
   IconBuildingStore, IconScissors, IconBrush, IconDroplet, IconHandFinger, IconGenderFemale, IconGenderMale, IconSparkles, IconMassage,

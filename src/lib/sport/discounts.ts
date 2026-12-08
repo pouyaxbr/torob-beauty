@@ -1,4 +1,4 @@
-import {latinDigits} from "./numbers.ts";
+import {latinDigits} from "../shared/numbers.ts";
 export type DiscountCode={managedBy?:"torob";id:string;code:string;type:"percent"|"fixed";value:number;minimum:number;limit:number|null;expiresOn:string|null;active:boolean;used:number};
 export function normalizeDiscountCode(code:string){return latinDigits(code).trim().toUpperCase();}
 export function discountQuote(codes:DiscountCode[]|undefined,code:string,subtotal:number,today:string){

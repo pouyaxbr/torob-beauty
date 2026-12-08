@@ -1,4 +1,5 @@
 "use client";
+import ReferralReviews from "./referral-reviews";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Icon from "../sport/icon";
@@ -17,8 +18,8 @@ import EquipmentCarousel from "../sport/equipment-carousel";
 import type {Visitor} from "../mixin/visitor-login";
 import type {DemoInventory} from "../../lib/sport/demo-inventory";
 import {liveBeautyVenues} from "../../lib/beauty/live";
-import brand from "../../../docs/assets/torob-beauty.svg";
-import mono from "../../../docs/assets/torob-beauty-mono.svg";
+import brand from "../../assets/brand/torob-beauty.svg";
+import mono from "../../assets/brand/torob-beauty-mono.svg";
 import ReviewFeed, { RatingSummary } from "../mixin/review-feed";
 import { DiscountRibbon, InstallmentBadge } from "../sport/promotions";
 import { number, price, shiftDate, dateLabel } from "../../lib/sport/catalog";
@@ -34,6 +35,8 @@ import {
 import {
   candidates,
   demoSlots,
+  pricedBeautySlots,
+  referralDayKnown,
   allDemoSlots,
   daySummary,
   venueServices,
@@ -104,6 +107,12 @@ export default function BeautyResults({
   const filters = useRef<HTMLDialogElement>(null),
     details = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (detailDate < today) {
+      setDetailDate(today);
+      setPicked(null);
+    }
+  }, [detailDate, today]);
+  useEffect(() => {
     setRange(null);
     setTime(null);
   }, [selection.date]);
@@ -124,11 +133,11 @@ export default function BeautyResults({
     slots: demoSlots(v, { ...selection, serviceId: null }).filter((s) =>
       serviceIds.includes(s.serviceId),
     ),
-  }));
-  const advertisedPrices = (venue: BeautyVenue) => venue.connection === "external"
-    ? venueServices(venue, selection).filter(service => serviceIds.includes(service.id) && service.price > 0).map(service => service.price)
+  })).filter(row => row.slots.length > 0 || !referralDayKnown(row.venue, selection.date, serviceIds));
+  const advertisedPrices = (row: typeof rows[number]) => row.venue.connection === "external" && !row.slots.length
+    ? venueServices(row.venue, selection).filter(service => serviceIds.includes(service.id) && service.price > 0).map(service => service.price)
     : [];
-  const allPrices = rows.flatMap(row => [...row.slots.map(slot => slot.price), ...advertisedPrices(row.venue)]);
+  const allPrices = rows.flatMap(row => [...pricedBeautySlots(row.slots), ...advertisedPrices(row)]);
   const bounds: [number, number] = allPrices.length
     ? [Math.min(...allPrices), Math.max(...allPrices)]
     : [0, 0];
@@ -141,29 +150,40 @@ export default function BeautyResults({
     ),
   ).sort((a, b) => a - b);
   const matching = (s: BeautySlot) =>
-    (!range || (s.price >= range[0] && s.price <= range[1])) &&
+    (!range || (!s.priceUnavailable && s.price >= range[0] && s.price <= range[1])) &&
     (!time || (minute(s.time) >= time[0] && minute(s.end) <= time[1]));
   const filtered = rows
-    .map((r) => ({
-      ...r,
-      minimum: Math.min(...r.slots.filter(matching).map((s) => s.price),...(!time ? advertisedPrices(r.venue).filter(value => !range || (value >= range[0] && value <= range[1])) : [])),
-    }))
+    .map((row) => {
+      const matchingSlots = row.slots.filter(matching);
+      const basePrices = time ? [] : advertisedPrices(row).filter(value => !range || (value >= range[0] && value <= range[1]));
+      return {
+        ...row,
+        hasMatchingSlot: matchingSlots.length > 0,
+        minimum: Math.min(...pricedBeautySlots(matchingSlots), ...basePrices),
+      };
+    })
     .filter(
       (r) =>
         serviceIds.length > 0 &&
         (!r.venue.source||serviceIds.length===allServiceIds.length||venueServices(r.venue,selection).some(s=>serviceIds.includes(s.id))) &&
         matchesRegions(r.venue.coordinate, region) &&
-        (!amenities.length || (r.venue.connection === "mixin" && amenities.every((a) => r.venue.amenities.includes(a)))) &&
+        (!amenities.length || amenities.every((a) => r.venue.amenities.includes(a))) &&
         (!discount || r.venue.discount > 0) &&
         (!installments || r.venue.installments) &&
         ((!range && !time && (r.venue.connection === "contact"||!!r.venue.source)) ||
-          Number.isFinite(r.minimum)),
+          r.hasMatchingSlot || Number.isFinite(r.minimum)),
     )
     .sort((a, b) =>
       sort === "rating"
         ? b.venue.rating - a.venue.rating
         : a.minimum - b.minimum,
     );
+  const hasUnverifiedExternalTimes = filtered.some(({ venue, slots }) =>
+    venue.connection === "external" && slots.length === 0,
+  );
+  const externalMinimum = detail?.connection === "external"
+    ? filtered.find(({ venue }) => venue.id === detail.id)?.minimum ?? Infinity
+    : Infinity;
   const pins = useMemo(
     () =>
       filtered.filter(r=>!!r.venue.coordinate).map((r) => ({
@@ -285,6 +305,13 @@ export default function BeautyResults({
   }
   const detailSlots = slotsForExtras({});
   const freeDetailSlots=detailSlots.filter(s=>s.available&&!bookingCart.some(i=>i.date===detailDate&&Number(s.time.slice(0,2))*60+Number(s.time.slice(3))<Number(i.time.slice(0,2))*60+Number(i.time.slice(3))+i.duration&&Number(i.time.slice(0,2))*60+Number(i.time.slice(3))<Number(s.time.slice(0,2))*60+Number(s.time.slice(3))+s.duration));
+  const listedServices = detail && detail.connection !== "mixin"
+    ? venueServices(detail, selection)
+    : [];
+  const listedAddons = detail?.connection === "external" &&
+    listedServices.some(service => service.id === detail.source?.coverage?.serviceId)
+    ? detail.source?.addons ?? []
+    : [];
   const detailSpec = detail
     ? venueServices(detail, detailSelection).find((s) => s.id === detailService)
     : null;
@@ -375,7 +402,15 @@ export default function BeautyResults({
   }
   const footer =
     detail && tab === "booking" && !review ? (
-      <div className={detail.connection === "mixin" ? "dialog-actions booking-footer" : "dialog-actions external-booking-footer"}>
+      <div className={detail.connection === "mixin" ? "dialog-actions booking-footer" :
+        detail.connection === "external" ? "dialog-actions booking-footer external-booking-footer" :
+          "dialog-actions external-booking-footer"}>
+        {detail.connection === "external" && <div className="booking-footer-summary">
+          {Number.isFinite(externalMinimum) ? <>
+            <span>شروع قیمت</span>
+            <strong>از {price(externalMinimum)}</strong>
+          </> : <strong>قیمت در سایت سالن</strong>}
+        </div>}
         {detail.connection === "mixin" && <div className="booking-footer-summary">
           {chosenSlots.length>0?<BookingSelection lines={chosenSlots.map(s=>({id:selectionKey(s),label:(venueServices(detail,{...detailSelection,serviceId:s.serviceId||null}).find(v=>v.id===s.serviceId)?.label||"خدمت")+" - "+s.provider,date:s.date,time:s.time,amount:s.price,extras:s.extraLines}))} renderFooter={collapse=><div className="dialog-actions booking-footer"><div className="booking-footer-summary"><span>مبلغ کل</span><strong>{price(total)}</strong></div>{bookingActions(collapse)}</div>} onRemove={id=>{setBookingCart(bookingCart.filter(s=>selectionKey(s)!==id));if(picked&&selectionKey({...picked,date:detailDate})===id)setPicked(null);}}/>:"مبلغ کل"}
           <strong>{chosenSlots.length ? price(total) : "ابتدا نوبت را انتخاب کن"}</strong>
@@ -512,7 +547,7 @@ export default function BeautyResults({
                   </div>
                 </div>
               </div>
-              {v.connection === "mixin" && v.amenities.length>0&&<FitItems
+              {v.amenities.length>0&&<FitItems
                 className="card-amenities amenity-tags"
                 label="امکانات سالن"
                 items={v.amenities.map((a) => ({
@@ -536,13 +571,14 @@ export default function BeautyResults({
                 }))}
                 more={(n) => `و ${number(n)} خدمت دیگر`}
               />}
-              {(v.connection !== "external" || slots.length > 0 || !Number.isFinite(minimum)) && <div className="card-slots">
+              <div className="card-slots">
                 <span className="slot-caption">
                   نوبت های {dateLabel(selection.date)}
                 </span>
                 {v.connection === "contact" || (v.connection === "external" && !slots.length) ? (
                   <span className="contact-copy">
-                    {v.connection === "contact" ? "نیازمند تماس با سالن" : "نیازمند بررسی در سایت سالن"}
+                    {v.connection === "contact" ? "نیازمند تماس با سالن"
+                      : "نیازمند بررسی در سایت سالن"}
                   </span>
                 ) : (
                   <FitItems
@@ -568,7 +604,7 @@ export default function BeautyResults({
                     more={(n) => `+ ${number(n)} نوبت دیگر`}
                   />
                 )}
-              </div>}
+              </div>
               <div className="card-booking-footer">
                 <span className="card-start-price">
                   {Number.isFinite(minimum) ? (
@@ -579,7 +615,6 @@ export default function BeautyResults({
                         </del>
                       )}
                       از <strong>{number(minimum)}</strong> تومان
-                      {v.connection === "external" && !slots.length && <small className="filtered-price-note">نوبت در سایت سالن</small>}
                       {(range || time) && (
                         <small className="filtered-price-note">
                           مطابق فیلتر
@@ -587,7 +622,7 @@ export default function BeautyResults({
                       )}
                     </>
                   ) : (
-                    <strong>{v.connection === "external" ? "قیمت اعلام نشده" : "تماس بگیرید"}</strong>
+                    <strong>{v.connection === "external" ? "قیمت در سایت سالن" : "تماس بگیرید"}</strong>
                   )}
                 </span>
                 <div className="card-booking-actions">
@@ -667,7 +702,11 @@ export default function BeautyResults({
               minimumSteps={1}
             />
           ) : (
-            <p>برای این روز نوبت آزادی نداریم.</p>
+            <p className="subtle">
+              {hasUnverifiedExternalTimes
+                ? "ترب بیوتی به نوبت‌های این سالن‌ها دسترسی ندارد. برای دیدن وقت‌های آزاد، سایت سالن را بررسی کنید."
+                : "برای این روز و فیلترهای فعلی، نوبت آزادی برای نمایش نداریم."}
+            </p>
           )}
           <h3>قیمت خدمت</h3>
           {allPrices.length ? (
@@ -761,7 +800,7 @@ export default function BeautyResults({
           {handoffError && <p className="catalog-status" role="alert">{handoffError}</p>}
           {detail &&
             (tab === "reviews" ? (
-              detail.live ? <ClubReviews venueId={detail.id}/> : detail.source ? <section className="route-explanation"><RatingSummary rating={detail.rating} count={detail.reviews}/></section> : <ReviewFeed
+              detail.live ? <ClubReviews venueId={detail.id}/> : detail.source ? <ReferralReviews key={detail.id} id={detail.id} name={detail.name} rating={detail.rating} count={detail.reviews}/> : <ReviewFeed
                 title="نظرات کاربران"
                 emptyMessage="بعد از انجام خدمت، از بخش سفارشات تجربه ات را بنویس."
                 rows={
@@ -821,7 +860,7 @@ export default function BeautyResults({
                     )}
                   </div>
                 )}
-                {detail.connection === "mixin" && detail.amenities.length>0&&<section className="detail-amenities">
+                {detail.amenities.length>0&&<section className="detail-amenities">
                   <h3>امکانات سالن:</h3>
                   <div className="amenity-tags">
                     {detail.amenities.map((a) => (
@@ -836,9 +875,15 @@ export default function BeautyResults({
                   <div className="route-explanation">
                     <h3>خدمات سالن</h3>
                     <p>{detail.connection === "contact" ? "برای هماهنگی نوبت با سالن تماس بگیر." : "خدمت و نوبت را در سایت سالن انتخاب کن."}</p>
-                    <div className="amenity-tags">
-                      {venueServices(detail,selection).map(service=><span key={service.id}>{service.label}</span>)}
-                    </div>
+                    {listedServices.length > 0 && <div className="amenity-tags">
+                      {listedServices.map(service => <span key={service.id}>{service.label}</span>)}
+                    </div>}
+                    {listedAddons.length > 0 && <div className="route-extras">
+                      <h4>افزودنی‌های نوبت</h4>
+                      <div className="amenity-tags">
+                        {listedAddons.map(addon => <span key={addon}>{addon}</span>)}
+                      </div>
+                    </div>}
                   </div>
                 ) : (
                   <>

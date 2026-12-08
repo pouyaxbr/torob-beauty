@@ -52,8 +52,8 @@
 
 | فایل | کاربرد |
 |---|---|
-| `assets/torob-beauty.svg` | مرجع رنگی نهایی، وکتور با رنگ تخت |
-| `assets/torob-beauty-mono.svg` | نسخه سفید برای زمینه تیره |
+| `../src/assets/brand/torob-beauty.svg` | مرجع رنگی نهایی، وکتور با رنگ تخت |
+| `../src/assets/brand/torob-beauty-mono.svg` | نسخه سفید برای زمینه تیره |
 
 * نشان از همان تصویر انتخاب شده به وکتور تبدیل شده است؛ فایل ها تصویر پیکسلی یا وابستگی به فونت ندارند.
 * رنگ ها: قرمز `#E91E33` و سبز `#83B93D`. نسبت مربع قاب حفظ می شود؛ کشیدن، تغییر اجزای داخلی و چرخاندن مجاز نیست.
@@ -221,9 +221,9 @@
 * [PRD](PRD.md)
 * [کیت رابط و پیش نمایش نشان](ui-kit.html)
 * [نمایش فلوها](wireframes.html)
-* [پنج اتود تازه نشان](beauty-logo-options.html)
-* [SVG رنگی نهایی](assets/torob-beauty.svg)
-* [SVG سفید نهایی](assets/torob-beauty-mono.svg)
+* [پنج اتود تازه نشان](archive/design/beauty-logo-options.html)
+* [SVG رنگی نهایی](../src/assets/brand/torob-beauty.svg)
+* [SVG سفید نهایی](../src/assets/brand/torob-beauty-mono.svg)
 * [رابط عمومی ترب](https://torob.com/)
 * [میکسین](https://mixin.ir/pricing)
 * [آیکن های Phosphor و مجوز MIT](https://github.com/phosphor-icons/core)

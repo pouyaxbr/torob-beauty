@@ -24,6 +24,11 @@ test('distinct salon services keep separate IDs and bundles do not inherit a cor
   assert.equal(mapService('ژلیش دست و مانیکور').serviceId, 'gel-manicure');
   assert.equal(mapService('لایت دکلره').serviceId, 'hair-lightening');
   assert.equal(mapService('ریموو اکستنشن مژه').serviceId, 'lash-removal');
+  assert.equal(mapService('رنگ مژه').serviceId, 'lash-tint');
+  assert.equal(mapService('تینت ابرو').serviceId, 'brow-tint');
+  assert.equal(mapService('رنگ مژه و ابرو').serviceId, null);
+  assert.equal(mapService('لیفت مژه همراه رنگ').serviceId, null);
+  assert.equal(mapService('کاشت مژه موقت').serviceId, null);
   assert.equal(mapService('ترمیم ناخن شکسته').serviceId, 'nail-repair');
   assert.deepEqual(mapService('مانیکور و پدیکور ژلیش'), {serviceId:null, category:'nails'});
   assert.equal(mapService('ژلیش دست و فرنچ ناخن').serviceId, null);

@@ -1,5 +1,5 @@
 import {facilityOptions} from '../sport/mixin-model.ts';
-import {latinDigits} from '../sport/numbers.ts';
+import {latinDigits} from '../shared/numbers.ts';
 import {neighborhoodAt} from '../sport/neighborhoods.ts';
 export const normalizeText=(v:unknown)=>String(v??'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u200e]/g,' ').replace(/\s+/g,' ').trim();
 const aliases:Record<string,string[]>={

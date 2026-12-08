@@ -31,8 +31,8 @@ const patterns: [string, RegExp][] = [
  ['lash-extension', /اکستنشن.*مژه|کاشت.*مژه/],
  ['lash-lift', /لیفت.*مژه|لمینت.*مژه/],
  ['brow-lift', /لیفت.*ابرو|لمینت.*ابرو/],
- ['brow-tint', /رنگ.*ابرو/],
- ['lash-tint', /رنگ.*مژه/],
+ ['brow-tint', /(?:رنگ|تینت).*ابرو|ابرو.*(?:رنگ|تینت)/],
+ ['lash-tint', /(?:رنگ|تینت).*مژه|مژه.*(?:رنگ|تینت)/],
  ['brow', /اصلاح.*ابرو/],
  ['bridal', /میکاپ.*عروس|آرایش.*عروس/],
  ['makeup', /میکاپ|میک[ ‌]?آپ|گریم/],
@@ -54,6 +54,11 @@ const patterns: [string, RegExp][] = [
 export function mapService(name: string) {
   const text = normalized(name);
   const category = categoryHints(text)[0] ?? null;
+  const combinesLashAndBrow = /مژه/.test(text) && /ابرو/.test(text);
+  const combinesLiftAndTint = /لیفت|لمینت/.test(text) && /رنگ|تینت/.test(text);
+  if (/مژه|ابرو/.test(text) && (combinesLashAndBrow || combinesLiftAndTint || /مژه.*موقت|موقت.*مژه/.test(text))) {
+    return { serviceId: null, category: "lashes" as const };
+  }
   const bundle = /پکیج|پک |بسته |مو و ریش|کوپ.*براش|کوتاهی.*براش|مانیکور.*و.*پدیکور|(?:ژلیش|لاک ژل).*دست.*و.*پا|(?:میکاپ|آرایش).*عروس.*و|داماد.*(?:یا|و).*عروس/;
   const extra = /فرنچ|کروم|طراحی.*ناخن/;
   if (bundle.test(text) || extra.test(text)) {

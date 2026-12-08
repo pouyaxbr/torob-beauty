@@ -19,20 +19,21 @@ export default function DateNavigation({
   maxDate?: string;
   slotLabel?: string;
 }) {
+  const date = value < today || (maxDate && value > maxDate) ? today : value;
   return (
     <div className={"booking-date-nav" + (compact ? " is-compact" : "")}>
       <button
         type="button"
         className="date-neighbor"
         aria-label="روز قبل"
-        disabled={value <= today}
-        onClick={() => onChange(shiftDate(value, -1))}
+        disabled={date <= today}
+        onClick={() => onChange(shiftDate(date, -1))}
       >
         <Icon name="chevron" size={16} />
         <span className="date-neighbor-label">روز قبل</span>
       </button>
       <DatePicker
-        value={value}
+        value={date}
         today={today}
         onChange={onChange}
         summaryForDate={summaryForDate}
@@ -44,8 +45,8 @@ export default function DateNavigation({
         type="button"
         className="date-neighbor"
         aria-label="روز بعد"
-        disabled={!!maxDate && value >= maxDate}
-        onClick={() => onChange(shiftDate(value, 1))}
+        disabled={!!maxDate && date >= maxDate}
+        onClick={() => onChange(shiftDate(date, 1))}
       >
         <span className="date-neighbor-label">روز بعد</span>
         <Icon
