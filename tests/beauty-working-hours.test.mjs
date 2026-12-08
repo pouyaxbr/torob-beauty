@@ -241,3 +241,15 @@ test('service card duration is stable across selections and includes older weekl
     calendars:f.venue.beauty.calendars.map(c=>({...c,serviceIds:['haircut']}))}};
   assert.deepEqual(beautyServiceDuration(legacy,'haircut'), {duration:210,maxDuration:420});
 });
+
+test('40-minute start intervals cannot double-book a 75-minute service',()=>{
+ const f=fixture();
+ f.setup.offerings=[{staffId:f.staffId,serviceId:'haircut',price:500000,duration:40},{staffId:f.staffId,serviceId:'color',price:1500000,duration:75}];
+ const data=applyInventoryAction(f.data,{type:'beauty-setup',venueId:f.venue.id,setup:f.setup});
+ const venue=data.venues[0];
+ assert.deepEqual(beautySlots(data,venue,f.date,f.color).slice(0,3).map(s=>[s.time,s.duration]),[['08:30',75],['09:10',75],['09:50',75]]);
+ const reserved=applyInventoryAction(data,{type:'set-slot-state',venueId:venue.id,date:f.date,courtId:f.color,time:'08:30',state:'reserved',source:'phone',customer:f.cart.customer});
+ const slots=beautySlots(reserved,reserved.venues[0],f.date,f.color);
+ assert.equal(slots.find(s=>s.time==='09:10').available,false);
+ assert.equal(slots.find(s=>s.time==='09:50').available,true);
+});

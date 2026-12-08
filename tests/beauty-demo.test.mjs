@@ -113,3 +113,11 @@ test("external published prices stay scoped to the matching service and never pr
   assert.equal(venueServices(farimah, nails)[0].price, 0);
   assert.deepEqual(demoSlots(farimah, nails), []);
 });
+
+test("full grooming leads the male service choices on public and combined-audience lists", async () => {
+  const { publicServicesFor } = await import("../src/lib/beauty/catalog.ts");
+  const { beautyServiceOptions } = await import("../src/lib/beauty/mixin.ts");
+  assert.equal(publicServicesFor("men", "hair")[0].id, "full-grooming");
+  assert.equal(beautyServiceOptions(["women", "men"])[0].id, "full-grooming");
+  assert.equal(publicServicesFor("women", "hair")[0].id, "haircut");
+});

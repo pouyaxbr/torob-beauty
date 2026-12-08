@@ -1,5 +1,5 @@
 import { validateNailExtras, type NailExtraConfig } from "./nail-extras.ts";
-import { servicesFor, type Audience } from "./catalog.ts";
+import { services, servicesFor, type Audience } from "./catalog.ts";
 import {
   validateWeeklyProgram,
   validDate,
@@ -40,7 +40,10 @@ export function beautySetup(value?: BeautySetup): BeautySetup {
   );
 }
 export function beautyServiceOptions(audience: Audience | Audience[]): ReturnType<typeof servicesFor> {
-  if(Array.isArray(audience)) return [...new Map(audience.flatMap(a=>beautyServiceOptions(a)).map(s=>[s.id,s])).values()];
+  if (Array.isArray(audience)) {
+    const allowed = new Set(audience.flatMap(value => beautyServiceOptions(value).map(service => service.id)));
+    return services.filter(service => allowed.has(service.id));
+  }
   return ["hair", "nails", "makeup", "lashes", "skin"].flatMap((category) =>
     servicesFor(audience, category as Parameters<typeof servicesFor>[1]),
   );

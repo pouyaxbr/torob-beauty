@@ -34,6 +34,7 @@ type Service = {
   legacy?: boolean;
 };
 export const services: Service[] = [
+  { id:"full-grooming", category:"hair", label:"اصلاح کامل (مو و ریش)", audiences:["men"] },
   {
     id: "haircut",
     category: "hair",
@@ -58,7 +59,6 @@ export const services: Service[] = [
     label: "براشینگ و حالت دادن مو",
     audiences: ["women", "men"],
   },
-  { id:"full-grooming", category:"hair", label:"اصلاح کامل (مو و ریش)", audiences:["men"] },
   { id:"hair-styling", category:"hair", label:"حالت‌دهی مو", audiences:["men"] },
   { id: "groom", category: "hair", label: "خدمات داماد", audiences: ["men"] },
   { id: "updo", category: "hair", label: "شینیون", audiences: ["women"] },
