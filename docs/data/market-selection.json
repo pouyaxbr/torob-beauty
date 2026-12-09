@@ -1,168 +1,41 @@
 {
-  "updated_date": "2026-11-17",
-  "score_status": "Analyst estimates for S/F/M; observed search proxy for D; not validation of market size or willingness to pay.",
-  "mapping_source": {
-    "file": "../Opportunity Mapping.pdf",
-    "sha256": "d5081613e76df1cc611e9c1f67f068cad2855fdff0c35f9780536ce63060ec6d",
-    "pages_visually_reviewed": [
-      1
-    ]
-  },
-  "k_method": {
-    "max_connections": 4,
-    "both_groups_factor": 1,
-    "single_group_factor": 0.5,
-    "meaning": "Expansion-path diversity, not demand or profit."
-  },
+  "mapping_source": "../assets/diagrams/opportunity-mapping-updated.png",
   "scoring": {
-    "higher_is_better": true,
-    "subcriteria_range": [
-      1,
-      5
-    ],
-    "subcriteria_discrete": true,
-    "S": "persona + infrastructure",
-    "F": "operations + regulatory_simplicity",
-    "M": "mean(porter) + mean(swot)",
-    "T": "100 * mean(weekly means of 3 representatives) / weekly mean of common anchor in the same comparison",
-    "D": "10 * T_domain / max(T_across_six_domains)",
-    "Priority": "k * (S + F + M + D)",
-    "maximum": 40
+    "shared_scope": "Torob compares and refers customers; providers fulfill transactions.",
+    "scale": "All criteria use the same ordinal scale. 1 = unfavorable, 3 = mixed, 5 = favorable.",
+    "S": "persona fit + infrastructure reuse",
+    "F": "operating simplicity + regulatory simplicity",
+    "M": "mean(Porter favorability) + mean(SWOT favorability)",
+    "porter_direction": "For all five forces, a higher score means lower pressure on Torob as a new entrant.",
+    "k": "(connections / max connections) * (1 for both transaction types, 0.5 for one)",
+    "priority": "k * (S + F + M + D)",
+    "limits": "S, F and M are analyst judgments and were not independently rated. F uses the proposed entry path in each domain."
   },
-  "asset_sources": [
-    {
-      "url": "https://mixin.ir/pricing",
-      "finding": "Public user, order, SMS and payment features; no verified booking core or private integration access."
-    },
-    {
-      "url": "https://torobpay.com/",
-      "finding": "Public installment-shopping product; transferable use for services or bookings not verified."
-    },
-    {
-      "url": "https://dmboard.media/news/torobjoo-intagram/",
-      "finding": "2024 launch report with Torob representative statements about image-to-shopping discovery; current functionality not verified."
-    },
-    {
-      "url": "https://chat.torob.com/",
-      "finding": "Torobchat observed in earlier project research; treated as existing asset, no new response test this turn."
-    }
-  ],
-  "demand_evidence_file": "demand-proxy-2026-11-17.json",
+  "demand": {
+    "source": "Google Trends",
+    "geocode": "IR",
+    "dates": [
+      "2025-11-01",
+      "2026-10-31"
+    ],
+    "category": "All categories",
+    "search_type": "Web Search",
+    "query_type": "Search term",
+    "anchor": "خرید خودرو",
+    "selection": "Three representative search terms per market, chosen to reflect opportunities on the map.",
+    "T": "100 * mean(query weekly sums) / anchor weekly sum in the same comparison",
+    "D": "10 * T / max(T across all nine markets)",
+    "limitations": "Relative search interest. Sensitive to query wording, breadth, group and sampling. Does not measure market size or booking volume."
+  },
   "markets": [
     {
-      "id": "services",
-      "name": "خدمات",
-      "connections": 1,
-      "transaction_groups": [
-        "I"
-      ],
-      "k": 0.125,
-      "scores": {
-        "persona": 4,
-        "infrastructure": 4,
-        "operations": 2,
-        "regulatory_simplicity": 3
+      "id": "beauty",
+      "name": "زیبایی",
+      "connections": {
+        "I": 1,
+        "II": 7
       },
-      "porter": {
-        "rivalry": 2,
-        "supplier_power": 2,
-        "buyer_power": 2,
-        "substitutes": 2,
-        "future_entrant_threat": 2
-      },
-      "swot": {
-        "usable_strengths": 3,
-        "weakness_manageability": 2,
-        "accessible_opportunities": 3,
-        "threat_manageability": 2
-      },
-      "S": 8,
-      "F": 5,
-      "porter_mean": 2.0,
-      "swot_mean": 2.5,
-      "M": 4.5,
-      "sources": [
-        "https://achareh.co/",
-        "https://sanjagh.pro/"
-      ],
-      "rationale": {
-        "fit": "Provider selection shares budget and relevance JTBD; search, chat, profiles and Mixin components transfer, while specialist quality signals differ.",
-        "feasibility": "Supplier verification, coordination and dispute handling introduce operating costs even without direct service execution.",
-        "porter": "Established platforms and direct providers; weak switching costs and supplier execution control.",
-        "swot": "Acquisition and matching assets; new supplier network; matching opportunity; quality and off-platform transactions."
-      },
-      "T": 10.656436487638533,
-      "D": 0.27809326471812024,
-      "priority_score": 2.222261658089765,
-      "representative_keywords": [
-        "تعمیر موبایل",
-        "نقاشی ساختمان",
-        "تعمیر یخچال"
-      ],
-      "rank": 5
-    },
-    {
-      "id": "housing",
-      "name": "مسکن",
-      "connections": 2,
-      "transaction_groups": [
-        "I",
-        "II"
-      ],
-      "k": 0.5,
-      "scores": {
-        "persona": 4,
-        "infrastructure": 4,
-        "operations": 3,
-        "regulatory_simplicity": 3
-      },
-      "porter": {
-        "rivalry": 1,
-        "supplier_power": 2,
-        "buyer_power": 2,
-        "substitutes": 2,
-        "future_entrant_threat": 2
-      },
-      "swot": {
-        "usable_strengths": 3,
-        "weakness_manageability": 2,
-        "accessible_opportunities": 3,
-        "threat_manageability": 2
-      },
-      "S": 8,
-      "F": 6,
-      "porter_mean": 1.8,
-      "swot_mean": 2.5,
-      "M": 4.3,
-      "sources": [
-        "https://kilid.com/",
-        "https://divar.ir/s/tehran/buy-residential"
-      ],
-      "rationale": {
-        "fit": "Local budget-led comparison shares user needs and filtering capabilities; property and neighborhood semantics differ.",
-        "feasibility": "Referral model avoids property ownership; data rights, freshness and partner agreements remain.",
-        "porter": "Large classifieds and specialist competitors, local agents and direct alternatives.",
-        "swot": "Local search assets; weak local file network; multi-source comparison; stale duplicates and incumbent networks."
-      },
-      "T": 9.008240977550441,
-      "D": 0.23508150644171769,
-      "priority_score": 9.267540753220858,
-      "representative_keywords": [
-        "خرید خانه در تهران",
-        "اجاره آپارتمان تهران",
-        "رهن کامل"
-      ],
-      "rank": 3
-    },
-    {
-      "id": "car",
-      "name": "خودرو",
-      "connections": 2,
-      "transaction_groups": [
-        "I",
-        "II"
-      ],
-      "k": 0.5,
+      "k": 1.0,
       "scores": {
         "persona": 5,
         "infrastructure": 4,
@@ -170,156 +43,55 @@
         "regulatory_simplicity": 3
       },
       "porter": {
-        "rivalry": 2,
+        "rivalry": 3,
         "supplier_power": 2,
         "buyer_power": 2,
         "substitutes": 2,
-        "future_entrant_threat": 3
+        "future_entrant_threat": 2
       },
       "swot": {
         "usable_strengths": 4,
         "weakness_manageability": 3,
-        "accessible_opportunities": 3,
+        "accessible_opportunities": 4,
         "threat_manageability": 2
       },
       "S": 9,
       "F": 6,
-      "porter_mean": 2.2,
-      "swot_mean": 3.0,
-      "M": 5.2,
-      "sources": [
-        "https://bama.ir/car",
-        "https://www.hamrah-mechanic.com/cars-for-sale/"
-      ],
+      "M": 5.45,
+      "demand": {
+        "weekly_sums_by_query": {
+          "سالن زیبایی": 2272,
+          "قیمت کاشت ناخن": 121,
+          "خرید لوازم آرایشی": 82
+        },
+        "anchor_weekly_sum": 2499,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25B3%25D8%25A7%25D9%2584%25D9%2586%2520%25D8%25B2%25DB%258C%25D8%25A8%25D8%25A7%25DB%258C%25DB%258C%2C%25D9%2582%25DB%258C%25D9%2585%25D8%25AA%2520%25DA%25A9%25D8%25A7%25D8%25B4%25D8%25AA%2520%25D9%2586%25D8%25A7%25D8%25AE%25D9%2586%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D9%2584%25D9%2588%25D8%25A7%25D8%25B2%25D9%2585%2520%25D8%25A2%25D8%25B1%25D8%25A7%25DB%258C%25D8%25B4%25DB%258C"
+      },
+      "T": 33.01320528211284,
       "rationale": {
-        "fit": "Core model/specification/price comparison JTBD is very close; matching and search transfer, vehicle condition data differs.",
-        "feasibility": "Referral avoids vehicle ownership; condition claims, data permissions and rental conditions need partners.",
-        "porter": "General and specialist platforms; suppliers control listings; direct showrooms are alternatives.",
-        "swot": "Matching assets; new specialist supply; clearer comparison opportunity; unreliable or restricted data."
+        "fit": "مقایسه خدمات و ملزومات به تجربه ترب نزدیک است. نوبت‌دهی نیازمند تقویم متخصص است.",
+        "feasibility": "قیمت و مدت متغیر، جذب سالن و همگام‌سازی نوبت هزینه عملیاتی دارند. امتیاز اجرا برای ورود از خدمات سالنی برآورد شده است.",
+        "porter": "رزرو مستقیم و معرفی شخصی جایگزین‌اند. سالن‌ها زمان و قیمت را کنترل می‌کنند.",
+        "swot": "جست‌وجو و سایت‌ساز قابل استفاده‌اند. پوشش عرضه، اعتماد به کیفیت و شفافیت قیمت باید ساخته شود."
       },
-      "T": 22.691105427678316,
-      "D": 0.592153258339784,
-      "priority_score": 10.396076629169892,
-      "representative_keywords": [
-        "قیمت دنا پلاس",
-        "قیمت خودرو کارکرده",
-        "اجاره ماشین در تهران"
-      ],
-      "rank": 2
-    },
-    {
-      "id": "insurance",
-      "name": "بیمه",
-      "connections": 1,
-      "transaction_groups": [
-        "I"
-      ],
-      "k": 0.125,
-      "scores": {
-        "persona": 5,
-        "infrastructure": 3,
-        "operations": 3,
-        "regulatory_simplicity": 2
-      },
-      "porter": {
-        "rivalry": 1,
-        "supplier_power": 2,
-        "buyer_power": 2,
-        "substitutes": 2,
-        "future_entrant_threat": 4
-      },
-      "swot": {
-        "usable_strengths": 3,
-        "weakness_manageability": 2,
-        "accessible_opportunities": 3,
-        "threat_manageability": 2
-      },
-      "S": 8,
-      "F": 5,
-      "porter_mean": 2.2,
-      "swot_mean": 2.5,
-      "M": 4.7,
       "sources": [
-        "https://www.azki.com/terms",
-        "https://www.azki.com/cooperation"
+        "https://timeam.ir/",
+        "https://zibatoonline.ir/",
+        "https://aravira.app/"
       ],
-      "rationale": {
-        "fit": "Price/coverage comparison JTBD is very close; generic comparison transfers, personalized quote and issuance capabilities are specialized.",
-        "feasibility": "Assumes authorized supply partners; quote, issuance, inspection and cancellation create specialized dependencies.",
-        "porter": "Strong comparison platforms, insurer control and direct agents; specialized barriers also impede future entrants.",
-        "swot": "Comparison and acquisition assets; no confirmed quote integration; explain coverage; incumbent and insurer dependence."
-      },
-      "T": 1.278772378516624,
-      "D": 0.03337119176617443,
-      "priority_score": 2.216671398970772,
-      "representative_keywords": [
-        "خرید بیمه بدنه",
-        "خرید بیمه شخص ثالث",
-        "خرید بیمه مسافرتی"
-      ],
-      "rank": 6
-    },
-    {
-      "id": "tourism",
-      "name": "گردشگری",
-      "connections": 2,
-      "transaction_groups": [
-        "II"
-      ],
-      "k": 0.25,
-      "scores": {
-        "persona": 5,
-        "infrastructure": 4,
-        "operations": 3,
-        "regulatory_simplicity": 2
-      },
-      "porter": {
-        "rivalry": 1,
-        "supplier_power": 2,
-        "buyer_power": 2,
-        "substitutes": 2,
-        "future_entrant_threat": 4
-      },
-      "swot": {
-        "usable_strengths": 4,
-        "weakness_manageability": 2,
-        "accessible_opportunities": 3,
-        "threat_manageability": 2
-      },
-      "S": 9,
-      "F": 5,
-      "porter_mean": 2.2,
-      "swot_mean": 2.75,
-      "M": 4.95,
-      "sources": [
-        "https://safarmarket.com/page/what",
-        "https://safarmarket.com/supplier"
-      ],
-      "rationale": {
-        "fit": "Route/date/budget offer comparison JTBD is very close; metasearch capabilities transfer, date-dependent capacity differs.",
-        "feasibility": "Supplier-based referral/booking; live price, capacity, contracts and refunds are dependencies.",
-        "porter": "Established sellers and metasearch; supplier price/capacity control; direct alternatives.",
-        "swot": "Offer matching; unconfirmed inventory integration; final-cost clarity; competing metasearch and price changes."
-      },
-      "T": 383.19649698960046,
-      "D": 10.0,
-      "priority_score": 7.2375,
-      "representative_keywords": [
-        "بلیط هواپیما",
-        "بلیط قطار",
-        "بلیط اتوبوس"
-      ],
-      "rank": 4
+      "D": 0.861521583351238,
+      "priority_score": 21.311521583351237,
+      "rank": 1
     },
     {
       "id": "sport",
       "name": "ورزش",
-      "connections": 4,
-      "transaction_groups": [
-        "I",
-        "II"
-      ],
-      "k": 1.0,
+      "connections": {
+        "I": 1,
+        "II": 3
+      },
+      "k": 0.5,
       "scores": {
         "persona": 4,
         "infrastructure": 4,
@@ -341,465 +113,418 @@
       },
       "S": 8,
       "F": 6,
-      "porter_mean": 2.4,
-      "swot_mean": 2.75,
       "M": 5.15,
-      "sources": [
-        "https://asansports.com/partnership",
-        "https://asansports.com/faq",
-        "https://aloplay.io/fa",
-        "https://mixin.ir/pricing"
-      ],
+      "demand": {
+        "weekly_sums_by_query": {
+          "خرید راکت تنیس": 7,
+          "کلاس شنا": 172,
+          "اجاره زمین تنیس": 4
+        },
+        "anchor_weekly_sum": 2346,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25DA%25A9%25D9%2584%25D8%25A7%25D8%25B3%2520%25D8%25B4%25D9%2586%25D8%25A7%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25B1%25D8%25A7%25DA%25A9%25D8%25AA%2520%25D8%25AA%25D9%2586%25DB%258C%25D8%25B3%2C%25D8%25A7%25D8%25AC%25D8%25A7%25D8%25B1%25D9%2587%2520%25D8%25B2%25D9%2585%25DB%258C%25D9%2586%2520%25D8%25AA%25D9%2586%25DB%258C%25D8%25B3"
+      },
+      "T": 2.600170502983802,
       "rationale": {
         "fit": "Equipment shopping and local budget/time discovery overlap; search/chat/Mixin components transfer; booking and coach selection add distinct needs.",
         "feasibility": "Partner venues rather than owned facilities; onboarding, offline bookings and cancellation add operations; regulatory score is relative model complexity, not a legal clearance.",
         "porter": "Existing booking platforms and direct booking; local slot control; new operators can enter local niches.",
         "swot": "Local search and some Mixin components; no confirmed booking core or supplier network; management plus acquisition opportunity; conflicts, bypass and support risk."
       },
-      "T": 2.600170502983802,
-      "D": 0.06785475659122134,
-      "priority_score": 19.21785475659122,
-      "representative_keywords": [
-        "خرید راکت تنیس",
-        "کلاس شنا",
-        "اجاره زمین تنیس"
+      "sources": [
+        "https://asansports.com/partnership",
+        "https://asansports.com/faq",
+        "https://aloplay.io/fa",
+        "https://mixin.ir/pricing"
       ],
-      "rank": 1
+      "D": 0.06785475659122135,
+      "priority_score": 9.60892737829561,
+      "rank": 2
+    },
+    {
+      "id": "health",
+      "name": "پزشکی",
+      "connections": {
+        "I": 0,
+        "II": 5
+      },
+      "k": 0.3125,
+      "scores": {
+        "persona": 4,
+        "infrastructure": 3,
+        "operations": 2,
+        "regulatory_simplicity": 1
+      },
+      "porter": {
+        "rivalry": 1,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 3
+      },
+      "swot": {
+        "usable_strengths": 3,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 1
+      },
+      "S": 7,
+      "F": 3,
+      "M": 4.25,
+      "demand": {
+        "weekly_sums_by_query": {
+          "نوبت دکتر": 4077,
+          "نوبت دندانپزشکی": 100,
+          "مرکز فیزیوتراپی": 37
+        },
+        "anchor_weekly_sum": 1033,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D9%2586%25D9%2588%25D8%25A8%25D8%25AA%2520%25D8%25AF%25DA%25A9%25D8%25AA%25D8%25B1%2C%25D9%2586%25D9%2588%25D8%25A8%25D8%25AA%2520%25D8%25AF%25D9%2586%25D8%25AF%25D8%25A7%25D9%2586%25D9%25BE%25D8%25B2%25D8%25B4%25DA%25A9%25DB%258C%2C%25D9%2585%25D8%25B1%25DA%25A9%25D8%25B2%2520%25D9%2581%25DB%258C%25D8%25B2%25DB%258C%25D9%2588%25D8%25AA%25D8%25B1%25D8%25A7%25D9%25BE%25DB%258C"
+      },
+      "T": 135.97934817683125,
+      "rationale": {
+        "fit": "کشف ارائه‌دهنده و نوبت قابل انتقال‌اند. انتخاب درمان با مقایسه خرید یکسان نیست.",
+        "feasibility": "اعتبارسنجی ارائه‌دهنده، داده حساس و قواعد تبلیغات نیازمند بررسی و فرایندهای تخصصی‌اند.",
+        "porter": "رقبا و کانال‌های مستقیم تثبیت شده‌اند. ارائه‌دهنده نوبت و ظرفیت را کنترل می‌کند.",
+        "swot": "جست‌وجو و زمان‌بندی قابل استفاده‌اند. جذب عرضه معتبر و مسئولیت محتوا و داده نیاز به سرمایه‌گذاری دارد."
+      },
+      "sources": [
+        "https://doctoreto.com/",
+        "https://www.iria.org.ir/wp-content/uploads/2024/10/6218-دستورالعمل-تبلیغات.pdf"
+      ],
+      "D": 3.5485540511222786,
+      "priority_score": 5.562048140975712,
+      "rank": 3
+    },
+    {
+      "id": "car",
+      "name": "خودرو",
+      "connections": {
+        "I": 1,
+        "II": 1
+      },
+      "k": 0.25,
+      "scores": {
+        "persona": 5,
+        "infrastructure": 4,
+        "operations": 3,
+        "regulatory_simplicity": 3
+      },
+      "porter": {
+        "rivalry": 2,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 3
+      },
+      "swot": {
+        "usable_strengths": 4,
+        "weakness_manageability": 3,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 9,
+      "F": 6,
+      "M": 5.2,
+      "demand": {
+        "weekly_sums_by_query": {
+          "قیمت دنا پلاس": 1220,
+          "قیمت خودرو کارکرده": 362,
+          "اجاره ماشین در تهران": 15
+        },
+        "anchor_weekly_sum": 2346,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25AA%25D8%25B9%25D9%2585%25DB%258C%25D8%25B1%2520%25D9%2585%25D9%2588%25D8%25A8%25D8%25A7%25DB%258C%25D9%2584%2C%25D9%2586%25D9%2582%25D8%25A7%25D8%25B4%25DB%258C%2520%25D8%25B3%25D8%25A7%25D8%25AE%25D8%25AA%25D9%2585%25D8%25A7%25D9%2586%2C%25D8%25AA%25D8%25B9%25D9%2585%25DB%258C%25D8%25B1%2520%25DB%258C%25D8%25AE%25DA%2586%25D8%25A7%25D9%2584%2C%25D9%2582%25DB%258C%25D9%2585%25D8%25AA%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2520%25DA%25A9%25D8%25A7%25D8%25B1%25DA%25A9%25D8%25B1%25D8%25AF%25D9%2587%2C%25D9%2582%25DB%258C%25D9%2585%25D8%25AA%2520%25D8%25AF%25D9%2586%25D8%25A7%2520%25D9%25BE%25D9%2584%25D8%25A7%25D8%25B3%2C%25D8%25A7%25D8%25AC%25D8%25A7%25D8%25B1%25D9%2587%2520%25D9%2585%25D8%25A7%25D8%25B4%25DB%258C%25D9%2586%2520%25D8%25AF%25D8%25B1%2520%25D8%25AA%25D9%2587%25D8%25B1%25D8%25A7%25D9%2586"
+      },
+      "T": 22.69110542767832,
+      "rationale": {
+        "fit": "Core model/specification/price comparison JTBD is very close; matching and search transfer, vehicle condition data differs.",
+        "feasibility": "Referral avoids vehicle ownership; condition claims, data permissions and rental conditions need partners.",
+        "porter": "General and specialist platforms; suppliers control listings; direct showrooms are alternatives.",
+        "swot": "Matching assets; new specialist supply; clearer comparison opportunity; unreliable or restricted data."
+      },
+      "sources": [
+        "https://bama.ir/car",
+        "https://www.hamrah-mechanic.com/cars-for-sale/"
+      ],
+      "D": 0.5921532583397843,
+      "priority_score": 5.198038314584946,
+      "rank": 4
+    },
+    {
+      "id": "housing",
+      "name": "مسکن",
+      "connections": {
+        "I": 1,
+        "II": 1
+      },
+      "k": 0.25,
+      "scores": {
+        "persona": 4,
+        "infrastructure": 4,
+        "operations": 3,
+        "regulatory_simplicity": 3
+      },
+      "porter": {
+        "rivalry": 1,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 2
+      },
+      "swot": {
+        "usable_strengths": 3,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 8,
+      "F": 6,
+      "M": 4.3,
+      "demand": {
+        "weekly_sums_by_query": {
+          "خرید خانه در تهران": 205,
+          "اجاره آپارتمان تهران": 260,
+          "رهن کامل": 169
+        },
+        "anchor_weekly_sum": 2346,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D8%25A7%25D9%2586%25D9%2587%2520%25D8%25AF%25D8%25B1%2520%25D8%25AA%25D9%2587%25D8%25B1%25D8%25A7%25D9%2586%2C%25D8%25A7%25D8%25AC%25D8%25A7%25D8%25B1%25D9%2587%2520%25D8%25A2%25D9%25BE%25D8%25A7%25D8%25B1%25D8%25AA%25D9%2585%25D8%25A7%25D9%2586%2520%25D8%25AA%25D9%2587%25D8%25B1%25D8%25A7%25D9%2586%2C%25D8%25B1%25D9%2587%25D9%2586%2520%25DA%25A9%25D8%25A7%25D9%2585%25D9%2584%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D8%25A8%25D8%25AF%25D9%2586%25D9%2587%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D8%25B4%25D8%25AE%25D8%25B5%2520%25D8%25AB%25D8%25A7%25D9%2584%25D8%25AB%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D9%2585%25D8%25B3%25D8%25A7%25D9%2581%25D8%25B1%25D8%25AA%25DB%258C"
+      },
+      "T": 9.008240977550441,
+      "rationale": {
+        "fit": "Local budget-led comparison shares user needs and filtering capabilities; property and neighborhood semantics differ.",
+        "feasibility": "Referral model avoids property ownership; data rights, freshness and partner agreements remain.",
+        "porter": "Large classifieds and specialist competitors, local agents and direct alternatives.",
+        "swot": "Local search assets; weak local file network; multi-source comparison; stale duplicates and incumbent networks."
+      },
+      "sources": [
+        "https://kilid.com/",
+        "https://divar.ir/s/tehran/buy-residential"
+      ],
+      "D": 0.23508150644171774,
+      "priority_score": 4.633770376610429,
+      "rank": 5
+    },
+    {
+      "id": "entertainment",
+      "name": "تفریح و سرگرمی",
+      "connections": {
+        "I": 0,
+        "II": 4
+      },
+      "k": 0.25,
+      "scores": {
+        "persona": 4,
+        "infrastructure": 3,
+        "operations": 2,
+        "regulatory_simplicity": 4
+      },
+      "porter": {
+        "rivalry": 2,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 3
+      },
+      "swot": {
+        "usable_strengths": 3,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 7,
+      "F": 6,
+      "M": 4.7,
+      "demand": {
+        "weekly_sums_by_query": {
+          "بلیط سینما": 1392,
+          "رزرو اتاق فرار": 22,
+          "بلیط شهربازی": 51
+        },
+        "anchor_weekly_sum": 2499,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25A8%25D9%2584%25DB%258C%25D8%25B7%2520%25D8%25B3%25DB%258C%25D9%2586%25D9%2585%25D8%25A7%2C%25D8%25B1%25D8%25B2%25D8%25B1%25D9%2588%2520%25D8%25A7%25D8%25AA%25D8%25A7%25D9%2582%2520%25D9%2581%25D8%25B1%25D8%25A7%25D8%25B1%2C%25D8%25A8%25D9%2584%25DB%258C%25D8%25B7%2520%25D8%25B4%25D9%2587%25D8%25B1%25D8%25A8%25D8%25A7%25D8%25B2%25DB%258C"
+      },
+      "T": 19.541149793250632,
+      "rationale": {
+        "fit": "کشف تجربه بر اساس زمان، مکان و بودجه مشابه است. مدل بلیت، ظرفیت گروهی و صندلی متفاوت است.",
+        "feasibility": "موجودی رویداد و سالن، ظرفیت گروه و لغو به هماهنگی نیاز دارند.",
+        "porter": "فروش مستقیم و بلیت‌فروشی تخصصی جایگزین‌اند. برگزارکننده ظرفیت را کنترل می‌کند.",
+        "swot": "جست‌وجو و تقویم پایه مفیدند. پوشش رویداد و یکپارچگی موجودی نیازمند همکاری است."
+      },
+      "sources": [
+        "https://www.tiwall.com/",
+        "https://myescape.ir/IranEscapeRooms"
+      ],
+      "D": 0.5099511594382076,
+      "priority_score": 4.552487789859551,
+      "rank": 6
+    },
+    {
+      "id": "tourism",
+      "name": "گردشگری",
+      "connections": {
+        "I": 0,
+        "II": 2
+      },
+      "k": 0.125,
+      "scores": {
+        "persona": 5,
+        "infrastructure": 4,
+        "operations": 3,
+        "regulatory_simplicity": 2
+      },
+      "porter": {
+        "rivalry": 1,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 4
+      },
+      "swot": {
+        "usable_strengths": 4,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 9,
+      "F": 5,
+      "M": 4.95,
+      "demand": {
+        "weekly_sums_by_query": {
+          "بلیط هواپیما": 1603,
+          "بلیط قطار": 2649,
+          "بلیط اتوبوس": 2749
+        },
+        "anchor_weekly_sum": 609,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25A8%25D9%2584%25DB%258C%25D8%25B7%2520%25D9%2587%25D9%2588%25D8%25A7%25D9%25BE%25DB%258C%25D9%2585%25D8%25A7%2C%25D8%25A8%25D9%2584%25DB%258C%25D8%25B7%2520%25D9%2582%25D8%25B7%25D8%25A7%25D8%25B1%2C%25D8%25A8%25D9%2584%25DB%258C%25D8%25B7%2520%25D8%25A7%25D8%25AA%25D9%2588%25D8%25A8%25D9%2588%25D8%25B3"
+      },
+      "T": 383.1964969896004,
+      "rationale": {
+        "fit": "Route/date/budget offer comparison JTBD is very close; metasearch capabilities transfer, date-dependent capacity differs.",
+        "feasibility": "Supplier-based referral/booking; live price, capacity, contracts and refunds are dependencies.",
+        "porter": "Established sellers and metasearch; supplier price/capacity control; direct alternatives.",
+        "swot": "Offer matching; unconfirmed inventory integration; final-cost clarity; competing metasearch and price changes."
+      },
+      "sources": [
+        "https://safarmarket.com/page/what",
+        "https://safarmarket.com/supplier"
+      ],
+      "D": 10.0,
+      "priority_score": 3.61875,
+      "rank": 7
+    },
+    {
+      "id": "services",
+      "name": "خدمات منزل",
+      "connections": {
+        "I": 1,
+        "II": 0
+      },
+      "k": 0.0625,
+      "scores": {
+        "persona": 4,
+        "infrastructure": 4,
+        "operations": 2,
+        "regulatory_simplicity": 3
+      },
+      "porter": {
+        "rivalry": 2,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 2
+      },
+      "swot": {
+        "usable_strengths": 3,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 8,
+      "F": 5,
+      "M": 4.5,
+      "demand": {
+        "weekly_sums_by_query": {
+          "تعمیر یخچال": 387,
+          "نقاشی ساختمان": 269,
+          "نصب کولر گازی": 132
+        },
+        "anchor_weekly_sum": 2499,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25AA%25D8%25B9%25D9%2585%25DB%258C%25D8%25B1%2520%25DB%258C%25D8%25AE%25DA%2586%25D8%25A7%25D9%2584%2C%25D9%2586%25D9%2582%25D8%25A7%25D8%25B4%25DB%258C%2520%25D8%25B3%25D8%25A7%25D8%25AE%25D8%25AA%25D9%2585%25D8%25A7%25D9%2586%2C%25D9%2586%25D8%25B5%25D8%25A8%2520%25DA%25A9%25D9%2588%25D9%2584%25D8%25B1%2520%25DA%25AF%25D8%25A7%25D8%25B2%25DB%258C"
+      },
+      "T": 10.510871015072697,
+      "rationale": {
+        "fit": "Provider selection shares budget and relevance JTBD; search, chat, profiles and Mixin components transfer, while specialist quality signals differ.",
+        "feasibility": "Supplier verification, coordination and dispute handling introduce operating costs even without direct service execution.",
+        "porter": "Established platforms and direct providers; weak switching costs and supplier execution control.",
+        "swot": "Acquisition and matching assets; new supplier network; matching opportunity; quality and off-platform transactions."
+      },
+      "sources": [
+        "https://achareh.co/",
+        "https://sanjagh.pro/"
+      ],
+      "D": 0.27429454855788915,
+      "priority_score": 1.1108934092848681,
+      "rank": 8
+    },
+    {
+      "id": "insurance",
+      "name": "بیمه",
+      "connections": {
+        "I": 1,
+        "II": 0
+      },
+      "k": 0.0625,
+      "scores": {
+        "persona": 5,
+        "infrastructure": 3,
+        "operations": 3,
+        "regulatory_simplicity": 2
+      },
+      "porter": {
+        "rivalry": 1,
+        "supplier_power": 2,
+        "buyer_power": 2,
+        "substitutes": 2,
+        "future_entrant_threat": 4
+      },
+      "swot": {
+        "usable_strengths": 3,
+        "weakness_manageability": 2,
+        "accessible_opportunities": 3,
+        "threat_manageability": 2
+      },
+      "S": 8,
+      "F": 5,
+      "M": 4.7,
+      "demand": {
+        "weekly_sums_by_query": {
+          "خرید بیمه بدنه": 29,
+          "خرید بیمه شخص ثالث": 60,
+          "خرید بیمه مسافرتی": 1
+        },
+        "anchor_weekly_sum": 2346,
+        "weekly_points": 53,
+        "source_url": "https://trends.google.com/explore?geo=IR&date=2025-11-01%202026-10-31&q=%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D9%2588%25D8%25AF%25D8%25B1%25D9%2588%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25AE%25D8%25A7%25D9%2586%25D9%2587%2520%25D8%25AF%25D8%25B1%2520%25D8%25AA%25D9%2587%25D8%25B1%25D8%25A7%25D9%2586%2C%25D8%25A7%25D8%25AC%25D8%25A7%25D8%25B1%25D9%2587%2520%25D8%25A2%25D9%25BE%25D8%25A7%25D8%25B1%25D8%25AA%25D9%2585%25D8%25A7%25D9%2586%2520%25D8%25AA%25D9%2587%25D8%25B1%25D8%25A7%25D9%2586%2C%25D8%25B1%25D9%2587%25D9%2586%2520%25DA%25A9%25D8%25A7%25D9%2585%25D9%2584%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D8%25A8%25D8%25AF%25D9%2586%25D9%2587%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D8%25B4%25D8%25AE%25D8%25B5%2520%25D8%25AB%25D8%25A7%25D9%2584%25D8%25AB%2C%25D8%25AE%25D8%25B1%25DB%258C%25D8%25AF%2520%25D8%25A8%25DB%258C%25D9%2585%25D9%2587%2520%25D9%2585%25D8%25B3%25D8%25A7%25D9%2581%25D8%25B1%25D8%25AA%25DB%258C"
+      },
+      "T": 1.278772378516624,
+      "rationale": {
+        "fit": "Price/coverage comparison JTBD is very close; generic comparison transfers, personalized quote and issuance capabilities are specialized.",
+        "feasibility": "Assumes authorized supply partners; quote, issuance, inspection and cancellation create specialized dependencies.",
+        "porter": "Strong comparison platforms, insurer control and direct agents; specialized barriers also impede future entrants.",
+        "swot": "Comparison and acquisition assets; no confirmed quote integration; explain coverage; incumbent and insurer dependence."
+      },
+      "sources": [
+        "https://www.azki.com/terms",
+        "https://www.azki.com/cooperation"
+      ],
+      "D": 0.03337119176617444,
+      "priority_score": 1.108335699485386,
+      "rank": 9
     }
-  ],
-  "sports_public_evidence": {
-    "observed_date": "2026-11-12",
-    "findings": [
-      {
-        "source": "https://mixin.ir/pricing",
-        "finding": "Publicly listed order, user, role, SMS and payment capabilities; ready-made sports booking core not verified."
-      },
-      {
-        "source": "https://sazito.com/booking",
-        "finding": "Separate appointment-booking offering with calendar, duration and capacity."
-      },
-      {
-        "source": "https://aloplay.io/fa",
-        "finding": "Sports venue, classes and coach offering with partner sign-up; actual active transaction count not verified."
-      },
-      {
-        "source": "https://asansports.com/partnership",
-        "finding": "Venue calendar including offline and recurring bookings; platform describes commission on its own generated reservations."
-      },
-      {
-        "source": "https://asansports.com/faq",
-        "finding": "Some venues require telephone coordination; not all listed slots guaranteed current."
-      },
-      {
-        "source": "https://www.bashgam.com/",
-        "finding": "Directory and rental listings; availability and current transaction activity not verified."
-      },
-      {
-        "source": "https://shahrsport.com/us/faq",
-        "finding": "Temporary reservation during payment and support path for cancellation."
-      },
-      {
-        "source": "https://www.fresha.com/for-business/features/marketplace",
-        "finding": "New-client acquisition differentiated from returning-client bookings; benchmark only, not validation for Iran."
-      },
-      {
-        "source": "https://tennispluz.com/book",
-        "observed_date": "2026-11-11",
-        "finding": "Venue-owned booking route observed on prior review; latest retrieval unsuccessful, no payment or live inventory verified."
-      },
-      {
-        "source": "https://www.tennishome.ir/index",
-        "observed_date": "2026-11-11",
-        "finding": "Venue pages link to reservation/login; latest retrieval returned 503, no completed reservation tested."
-      }
-    ]
-  },
-  "decision": {
-    "domain": "sport",
-    "entry_point": "کشف و رزرو زمین و سالن ورزشی",
-    "ranking": [
-      "sport",
-      "car",
-      "housing",
-      "tourism",
-      "services",
-      "insurance"
-    ]
-  },
-  "sports_discovery": {
-    "reviewed_date": "2026-11-17",
-    "scope": "Public pages and guest browser interaction through slot-selection summaries or login barrier; no completed booking/payment, authenticated panels, interviews or analytics.",
-    "sources": [
-      {
-        "url": "https://asansports.com/partnership",
-        "observed": "Advertises venue calendar, offline and recurring booking registration, commission on platform reservations."
-      },
-      {
-        "url": "https://asansports.com/faq",
-        "observed": "Distinguishes fully online venues from venues requiring phone coordination; availability may need confirmation in the latter."
-      },
-      {
-        "url": "https://aloplay.io/fa",
-        "observed": "City, area and sport search; venue cards with starting prices and booking entry points."
-      },
-      {
-        "url": "https://shahrsport.com/us/faq",
-        "observed": "SMS booking confirmation, ten-minute temporary hold during payment, support-mediated cancellation or changes and venue-dependent rules."
-      },
-      {
-        "url": "https://alo-varzesh.com/services",
-        "observed": "Public filters include sport, price, location and instant reservation; filter results and live availability not tested."
-      },
-      {
-        "url": "https://alo-varzesh.com/faq",
-        "observed": "Published policy: player cancellation unavailable, rescheduling subject to capacity and venue approval; reviews restricted to eligible paid completed reservations."
-      },
-      {
-        "url": "https://alo-varzesh.com/club-registration",
-        "observed": "Public venue registration route exists; no registration submitted or internal provider panel inspected."
-      }
-    ],
-    "candidate_problem": "Availability reliability and clear booking conditions; frequency, severity and incremental value remain unvalidated.",
-    "research_pending": [
-      "Recent booking interviews with players and group organizers",
-      "Venue reception workflow and anonymized booking records",
-      "Systematic public review collection",
-      "Real funnel and repeat-booking data only with authorized access"
-    ],
-    "industry_and_jobs": {
-      "reviewed_date": "2026-11-17",
-      "scope": "Service units, payment routes and inferred jobs across venue rental, public entry, gym membership, group classes, coaching and training programs. No market shares or interview validation.",
-      "additional_sources": [
-        {
-          "url": "https://gymrealplus.ir/join",
-          "observed": "Daily access, monthly and longer memberships, private training; terms obtained by contact."
-        },
-        {
-          "url": "https://baradcomplex.com/contact/",
-          "observed": "In-person or WhatsApp registration followed by membership payment at venue; private classes offered."
-        },
-        {
-          "url": "https://app.iranbadan.com/fa/",
-          "observed": "Training program sales, online and offline payments, trainer revenue shares and settlement tracking."
-        },
-        {
-          "url": "https://app.iranbadan.com/fa/terms/view/",
-          "observed": "Software plans purchased by providers; provider sets package price and payment method; platform gateway pays nominated owner account; offline refunds remain provider responsibility."
-        },
-        {
-          "url": "https://asansports.com/partnership",
-          "observed": "Venue platform-reservation commission, offline calendar entry without commission, coach listing subscription, class enrollment and equipment add-ons."
-        }
-      ],
-      "inferences": [
-        "JTBD are hypotheses derived from published offerings, not interview findings.",
-        "Group cost sharing is distinct from full-venue booking payment.",
-        "Discovery may end in direct provider payment rather than platform checkout."
-      ],
-      "unknown": [
-        "Prevalence of each payment route",
-        "Actual trainer contracts and revenue split",
-        "User overlap with Torob",
-        "Frequency and importance of each inferred job"
-      ],
-      "document_structure": {
-        "service_groups": [
-          "Facility",
-          "Coaching",
-          "Equipment"
-        ],
-        "money_flow": "Direct and digital flows organized by the same three service groups; examples retained as source evidence, removed from narrative.",
-        "persona_fields": [
-          "context",
-          "goals and motivations",
-          "hypothetical behaviors",
-          "hypothetical pains",
-          "needs and questions"
-        ],
-        "JTBD_fields": [
-          "when",
-          "want",
-          "outcome"
-        ],
-        "journey_fields": [
-          "persona",
-          "scenario",
-          "goal",
-          "stages",
-          "actions",
-          "touchpoints",
-          "hypothetical thoughts and feelings",
-          "hypothetical pain points",
-          "candidate opportunities"
-        ],
-        "reference_template": "User-supplied Pouya Bahrami - Product Design Task 2 (UJM).pdf; two pages visually reviewed; structure adapted only, no original persona or market claims transferred.",
-        "validation_status": "Inferred role-based personas and scenario map; no interviews or emotional observations."
-      }
-    },
-    "product_direction_context": {
-      "source": "User clarification in chat",
-      "status": "Proposed direction, not verified existing capabilities or final MVP specification",
-      "coach": "May reserve venues for students as a booking customer; independent coach panel and bookable coaching add-on can be deferred.",
-      "ancillary_services": "Equipment and services such as ball collection are candidate add-ons; no implementation effort estimate validated.",
-      "mixin": "User reports logged-in test panel available in in-app browser for later inspection; panel not inspected in this update."
-    },
-    "scenario_audit": {
-      "date": "2026-11-17",
-      "method": "Interactive in-app browser inspection of rendered pages, guest session; no login data entered, no cart submitted, no booking or payment.",
-      "scenario": "Tennis venue in Tehran for Friday 1405/08/29 evening; target 19:00–20:00 where observable.",
-      "observations": [
-        {
-          "competitor": "alo_varzesh",
-          "url": "https://alo-varzesh.com/products/3455/%D8%B2%D9%85%DB%8C%D9%86%201%20%D8%AA%D9%86%DB%8C%D8%B3%20%D9%BE%D9%84%D8%A7%D8%B2/%D8%AA%D9%86%DB%8C%D8%B3%20%D9%BE%D9%84%D8%A7%D8%B2",
-          "observed": [
-            "Tennis Pluz court 1 calendar visible to guest",
-            "Friday 29 Aban 19:00 selection displayed 2300000 toman",
-            "Racket rental add-on 250000 toman with quantity and total summary",
-            "Recurring booking option visible"
-          ],
-          "stop": "Selection summary only; did not add to cart."
-        },
-        {
-          "competitor": "aloplay",
-          "url": "https://aloplay.io/fa/tennis/clubs/133",
-          "observed": [
-            "Tochal facility page shows rules and separate ball-boy cost",
-            "Clicking date field opened phone login modal",
-            "Published questions ask about racket rental and car access; admin replies describe on-site equipment rental and car access after booking"
-          ],
-          "stop": "Closed login modal without entering phone; date-specific availability not inspected."
-        },
-        {
-          "competitor": "asansports",
-          "url": "https://asansports.com/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C/%D8%B2%D9%85%DB%8C%D9%86-%D8%AA%D9%86%DB%8C%D8%B3-%D8%B3%D8%B1%D9%BE%D9%88%D8%B4%DB%8C%D8%AF%D9%87-%D8%AA%D9%86%DB%8C%D8%B3-%D9%BE%D9%84%D8%A7%D8%B2-%28%D8%B4%D9%85%D8%A7%D8%B1%D9%87-%DB%8C%DA%A9%29%D8%AA%D9%87%D8%B1%D8%A7%D9%86~djgwwd",
-          "observed": [
-            "Tehran tennis listing has weekday and time-range availability filters",
-            "Tennis Pluz court 1: 60-minute sessions, Friday29Aban19:00 selectable, 2300000toman",
-            "Selection modal allows recurring sessions and racket rental for300000toman",
-            "Displayed price labeled approximate; final discounts and credit applied after login"
-          ],
-          "stop": "Selection summary only; no payment or booking submitted."
-        },
-        {
-          "competitor": "shahrsport",
-          "url": "https://shahrsport.com/list/%D8%AA%D9%87%D8%B1%D8%A7%D9%86/%D9%87%D9%85%D9%87?directt=1",
-          "observed": [
-            "City switched to Tehran via existing city link",
-            "4 listings rendered: basketball/multipurpose and artificial-turf options; no tennis listing among those4"
-          ],
-          "stop": "Same-sport scenario could not continue from inspected list; not evidence of no tennis anywhere."
-        }
-      ],
-      "limits": [
-        "No real-world availability confirmation or provider-calendar inspection",
-        "No conversion, retention, or widespread complaint estimates",
-        "No date-specific completion in Aloplay or Shahrsport; not a complete like-for-like checkout comparison",
-        "Matching Pluz19:00display across two sites neither proves nor disproves shared live inventory"
-      ],
-      "conclusion": "Basic booking, recurring sessions and equipment add-ons already exist. Candidate value is more complete cross-provider comparison; multi-channel provider workflow remains an unvalidated hypothesis."
-    }
-  },
-  "sports_product_proposal": {
-    "status": "Proposed product decisions and pilot thresholds, not research findings or confirmed integrations",
-    "source": "User direction and current competitor audit",
-    "layers": {
-      "Torob": "Need-based discovery, comparison, CPC referral; embedded booking for connected Mixin providers",
-      "Mixin": "Proposed venue site and central calendar for online/offline reservations, subscription model without booking commission"
-    },
-    "mvp_provisional_scope": {
-      "sport": [
-        "tennis",
-        "padel",
-        "futsal",
-        "basketball",
-        "volleyball"
-      ],
-      "geography": "Tehran-wide discovery with gradually verified supply across north/west,center/east,and south; no claim of live coverage in every sport and area",
-      "venues": [
-        3,
-        5
-      ],
-      "entry_selection_status": "User selected5sports; previous two-sport recommendation retained as research history, not current scope",
-      "demo": "Simulated integrations, labeled test data and sandbox payment",
-      "equipment": "Limited product comparison and referral from independent sporting-goods sellers; not full storefront construction"
-    },
-    "north_star": "Weekly bookings originated from Torob with confirmed actual usage; excludes unconfirmed outbound referrals",
-    "pilot_thresholds": {
-      "usability": "5/6 users choose compatible options and understand price/conditions",
-      "calendar_adoption": "2/3 venues register at least90% of all real bookings over2weeks",
-      "booking_quality": "No double confirmation; stop affected inventory on mismatch",
-      "business": "2 venues accept concrete continued-cooperation terms; CAC must fit each venue stated ceiling"
-    },
-    "deferred": [
-      "Gym memberships and course enrollment",
-      "Standalone coaching bookings and coach panel",
-      "Paid booking add-ons after core flow",
-      "Full venue equipment storefront",
-      "All-platform integrations and multi-city roll-out",
-      "Other cities and sports outside selected5"
-    ],
-    "validation": "No interviews, venue pilot, commercial agreement or real integration completed",
-    "supplier_paths": {
-      "mixin": "Embedded booking",
-      "other_website": "Referral to own website",
-      "no_website": "Public contact action; fee only for opted-in contracted supplier"
-    },
-    "acquisition_offer": {
-      "status": "User-proposed; not current Mixin pricing",
-      "booking_site_trial_months": 3,
-      "renewal": "Paid, terms to specify public-site and booking continuity",
-      "store_upgrade": "Paid separate plan"
-    },
-    "inventory_model": {
-      "amenities": "Venue or facility attributes with yes/no/unknown and included/paid distinction",
-      "resource": "Bookable space or finite equipment with capacity and duration",
-      "service": "Staff or ancillary service with price, time and availability",
-      "coach": "Booking customer for students initially"
-    },
-    "reviews": "Request only after scheduled usage; stars plus optional comment; confirmed booking badge requires verified booking evidence; public third-party scores separate.",
-    "sector_comparison": {
-      "reviewed_date": "2026-11-17",
-      "status": "Evidence-backed provisional MVP recommendation, not a complete demand ranking or commercial validation",
-      "criteria": [
-        "Comparable transaction-intent keyword evidence",
-        "Visible supply as an incomplete proxy for density",
-        "Data accessibility",
-        "Provider incentive and adoption evidence",
-        "Transaction complexity",
-        "Incremental demonstrable user value"
-      ],
-      "demand_source": "demand-proxy-2026-11-17.json",
-      "demand_limits": [
-        "Global volumes from prior selected candidate basket, not new research or complete industry volume",
-        "Pool missing values are unknown, not zero",
-        "Swim classes not a proxy for pool admission",
-        "Volleyball,basketball and individual fitness classes not separately measured"
-      ],
-      "supply_observations": [
-        {
-          "category": "tennis",
-          "displayed_results": 19,
-          "unit": "listing results, some multiple courts at same venue",
-          "source": "https://asansports.com/%D8%B2%D9%85%DB%8C%D9%86-%D8%AA%D9%86%DB%8C%D8%B3-%D8%AA%D9%87%D8%B1%D8%A7%D9%86",
-          "method": "Public category page"
-        },
-        {
-          "category": "padel",
-          "displayed_results": 9,
-          "unit": "listing results, some same venue courts",
-          "source": "https://asansports.com/%D8%B2%D9%85%DB%8C%D9%86-%D9%BE%D8%AF%D9%84-%D8%AA%D9%87%D8%B1%D8%A7%D9%86",
-          "method": "Public category page"
-        },
-        {
-          "category": "sports_halls",
-          "displayed_results": 184,
-          "unit": "broad sports hall category, not futsal only or unique facilities",
-          "source": "https://asansports.com/%D8%B3%D8%A7%D9%84%D9%86-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-%D8%AA%D9%87%D8%B1%D8%A7%D9%86",
-          "method": "Public category page"
-        },
-        {
-          "category": "pools",
-          "all_displayed": 423,
-          "active_sale_filter_displayed": 112,
-          "unit": "site-labeled collections; not independently deduplicated or verified capacity",
-          "source": "https://www.poolticket.org/water-sports/pool/tehran?status_sell=1",
-          "method": "Interactive guest browser, explicit active-sales switch selected"
-        },
-        {
-          "category": "gyms_classes",
-          "displayed_results": null,
-          "unit": "No comparable enumeration performed",
-          "sources": [
-            "https://gymrealplus.ir/join",
-            "https://aloplay.io/fa/crossfit/clubs/31261"
-          ]
-        }
-      ],
-      "observed_examples": [
-        {
-          "category": "racket",
-          "source": "https://asansports.com/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C/%D8%B2%D9%85%DB%8C%D9%86-%D9%BE%D8%AF%D9%84-%D8%A2%D9%82%D8%A7%DB%8C%D8%A7%D9%86-%D9%85%D9%87%D8%A7%D9%85-%D8%AA%D9%87%D8%B1%D8%A7%D9%86~n4vx9n",
-          "finding": "Mah am padel header60minutes vs actual use50minutes in rules; no racket rental, balls available; paid coach option mentioned."
-        },
-        {
-          "category": "halls",
-          "source": "https://asansports.com/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C/%D8%B3%D8%A7%D9%84%D9%86-%D9%88%D8%A7%D9%84%DB%8C%D8%A8%D8%A7%D9%84-%D9%88-%D8%A8%D8%B3%DA%A9%D8%AA%D8%A8%D8%A7%D9%84-%D8%AD%D8%B6%D8%B1%D8%AA-%D9%81%D8%A7%D8%B7%D9%85%D9%87-%D8%A7%DA%A9%D8%A8%D8%A7%D8%AA%D8%A7%D9%86-%D8%AA%D9%87%D8%B1%D8%A7%D9%86~dry3w8",
-          "finding": "One90minute hall serves volleyball and basketball; no futsal goals; phone hidden behind login."
-        },
-        {
-          "category": "halls",
-          "source": "https://asansports.com/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C/%D8%B3%D8%A7%D9%84%D9%86-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-%D8%B4%D9%87%D8%AF%D8%A7%DB%8C-%D8%AF%D8%B1%DA%A9%D9%87-%D8%AA%D9%87%D8%B1%D8%A7%D9%86~5nm3q8",
-          "finding": "Page explicitly says platform agreement expired; visible page is not active contracted supply."
-        },
-        {
-          "category": "pools",
-          "source": "https://www.poolticket.org/pool/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1-%D8%A7%D8%B1%D9%85-%D8%B3%D8%B9%D8%A7%D8%AF%D8%AA-%D8%A2%D8%A8%D8%A7%D8%AF-%D8%AA%D9%87%D8%B1%D8%A7%D9%86",
-          "finding": "Guest browser showed date-specific women admission450000toman and disabled upcoming zero-price ticket; headline up to100%off not actual selectable offer price. Public venue phone and address visible."
-        },
-        {
-          "category": "fitness",
-          "source": "https://aloplay.io/fa/crossfit/clubs/31261",
-          "finding": "CrossFit package1–16sessions; multiple disciplines and amenities. Earlier linked course63035 returned404; course links can expire."
-        }
-      ],
-      "recommendation": {
-        "entry": "Exclusive court rental: tennis and padel, Tehran",
-        "reason": "Similar slot model, accessible examples, concrete duration/price ambiguity, coherent equipment purchase path; not proof of largest demand or easiest provider acquisition",
-        "alternate": "Ball-sport halls, stronger visible supply, shared resource handling needed",
-        "later": [
-          "Pool admission",
-          "Gym memberships and class enrollment"
-        ],
-        "starting_recruitment_area": "Velenjak and Zaferanieh, illustrative candidates Tochal,TennisPluz,Kando; no contact sent or collaboration confirmed",
-        "pilot_area_condition": "At least3nearby venues willing to share/maintain inventory and provide comparable relevant slots"
-      },
-      "unknowns": [
-        "Within-area unique active venue counts",
-        "Provider willingness to use/pay for new panel",
-        "Comparable demand for every segment",
-        "Real transaction and repeat rates"
-      ]
-    },
-    "coming_soon": [
-      "bodybuilding/gym",
-      "swimming pools",
-      "coach discovery"
-    ],
-    "geographic_rollout": {
-      "approach": "Balanced gradual coverage of several local clusters, then deepen comparable supply; not obligatory north-to-south sequence",
-      "pilot": "3–5 participating venues; directory coverage and verified bookable inventory separate",
-      "selection_basis": [
-        "Data quality",
-        "Relevant alternative slots",
-        "Provider readiness"
-      ]
-    }
-  },
-  "venue_directory": {
-    "file": "tehran-sports-venues.xlsx",
-    "observed_date": "2026-11-17",
-    "sources": {
-      "الوپلی": 151,
-      "پلیر پرو": 40,
-      "الو ورزش": 58,
-      "آسان اسپرت": 124
-    },
-    "method": "Public venue/category pages across four sources; conservative name, address and coordinate grouping; Google observations and public venue directories for selected contacts and digital presence. Unknown direct sites and phones remain explicitly unknown. No outreach sent.",
-    "row_count": 251,
-    "sheets": {
-      "تنیس": 98,
-      "پدل": 42,
-      "فوتسال": 87,
-      "بسکتبال": 99,
-      "والیبال": 107
-    },
-    "columns": 8,
-    "venues_with_public_phone": 66,
-    "venues_with_google_enrichment": 25,
-    "coverage": "Expanded public directory, not an exhaustive Tehran census. Multi-sport venues appear in multiple sport sheets. Google research is partial.",
-    "ratings": "Observed source rating with positive disclosed review count, selected by largest count; source and count shown, exact facility and URL in cell note; no averaging across sources.",
-    "pricing": "Public starting prices grouped separately by source, with observed duration when available. Unknown billing units explicitly labeled; stadium event prices excluded from ordinary court price ranges.",
-    "provenance": "Per-row sources and source details embedded in Excel cell notes; location and digital-presence cells link to relevant public pages.",
-    "contacted": false
-  }
+  ]
 }
