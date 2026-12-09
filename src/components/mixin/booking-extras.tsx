@@ -1,8 +1,8 @@
 "use client";
-import Icon from "../sport/icon";
-import {hasTorobOffer,offerPrice,type OfferVenue} from "../../lib/sport/discounts";
-import { number, price } from "../../lib/sport/catalog";
-import type { ClubService } from "../../lib/sport/mixin-model";
+import Icon from "../discovery/icon";
+import {hasTorobOffer,offerPrice,type OfferVenue} from "../../lib/booking/discounts";
+import { number, price } from "../../lib/booking/catalog";
+import type { BookingService } from "../../lib/booking/mixin-model";
 export default function BookingExtras({
   services,
   value,
@@ -11,7 +11,7 @@ export default function BookingExtras({
   offer,
   kind = "sport",
 }: {
-  services: Pick<ClubService, "id" | "name" | "price" | "unit" | "capacity">[];
+  services: Pick<BookingService, "id" | "name" | "price" | "unit" | "capacity">[];
   value: Record<string, number>;
   onChange: (value: Record<string, number>) => void;
   disabled?: boolean;

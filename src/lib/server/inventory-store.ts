@@ -1,20 +1,20 @@
 import {backfillBookingOrderNumbers} from "../beauty/booking-orders.ts";
-import {migrateManagedDiscountCodes} from "../sport/discounts.ts";
-import {trialPeriod} from "../sport/mixin-model.ts";
+import {migrateManagedDiscountCodes} from "../booking/discounts.ts";
+import {trialPeriod} from "../booking/mixin-model.ts";
 import { createHash } from "node:crypto";
-import type {Database} from "./database.ts";
+import type {Database, SqlExecutor} from "./database.ts";
 import {
   initialInventory,
   type DemoInventory,
-} from "../sport/demo-inventory.ts";
+} from "../booking/demo-inventory.ts";
 import {
   applyInventoryAction,
   type InventoryAction,
   type InventorySnapshot,
-} from "../sport/inventory-actions.ts";
-import {slotHasStarted} from "../sport/club-calendar.ts";
-import { enableRollingCalendars } from "../sport/club-calendar.ts";
-import { backfillOrderNumbers } from "../sport/orders.ts";
+} from "../booking/inventory-actions.ts";
+import {slotHasStarted} from "../booking/calendar.ts";
+import { enableRollingCalendars } from "../booking/calendar.ts";
+import { backfillOrderNumbers } from "../booking/orders.ts";
 export class InventoryError extends Error {
   status: number;
   constructor(message: string, status = 400) {
@@ -22,7 +22,7 @@ export class InventoryError extends Error {
     this.status = status;
   }
 }
-export async function createInventoryStore(db: Database,clock:()=>number=Date.now) {
+export async function createInventoryStore(db: Database,clock:()=>number=Date.now, onChange?: (tx: SqlExecutor, snapshot: InventorySnapshot) => Promise<void>) {
   await db.exec(`
     create table if not exists sport_demo_inventory (
       id integer primary key check (id = 1), revision integer not null check (revision >= 0), data jsonb not null
@@ -166,6 +166,7 @@ export async function createInventoryStore(db: Database,clock:()=>number=Date.no
         "insert into sport_demo_inventory_requests values ($1::uuid, $2, $3)",
         [requestId, fingerprint, next.revision],
       );
+      await onChange?.(tx, next);
       return next;
     });
   }

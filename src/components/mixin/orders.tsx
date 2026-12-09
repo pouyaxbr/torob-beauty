@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
 import { Choice } from "./controls";
 import type {
   DemoInventory,
   ManagedSlot,
-} from "../../lib/sport/demo-inventory";
-import { dateLabel, number, price, type Venue } from "../../lib/sport/catalog";
-import { todayTehran } from "../../lib/sport/club-calendar";
+} from "../../lib/booking/demo-inventory";
+import { dateLabel, number, price, type Venue } from "../../lib/booking/catalog";
+import { todayTehran } from "../../lib/booking/calendar";
 import { persianDigits } from "../../lib/shared/numbers";
 import {
   orderTotal,
@@ -18,13 +18,13 @@ import {
   filterOrders,
   emptyOrderFilters,
   type OrderFilters,
-} from "../../lib/sport/orders";
+} from "../../lib/booking/orders";
 import Modal from "./modal";
 import {bookingOrders,filterBookingOrders} from "../../lib/beauty/booking-orders";
 import BookingOrderDetails from "./booking-order-details";
-import Icon from "../sport/icon";
-import PriceRange from "../sport/price-range";
-import DatePicker from "../sport/date-picker";
+import Icon from "../discovery/icon";
+import PriceRange from "../discovery/price-range";
+import DatePicker from "../discovery/date-picker";
 import ReservationEditor from "./reservation-editor";
 import OrderMenu from "./order-menu";
 import OrderDetails, { CancelOrder } from "./order-details";

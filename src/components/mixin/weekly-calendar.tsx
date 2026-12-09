@@ -7,13 +7,13 @@ import {
   nextWeeklySlot,
   todayTehran,
   type WeeklySlot,
-  type ClubCalendar,
-} from "../../lib/sport/club-calendar";
-import { number, price, type Venue } from "../../lib/sport/catalog";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
+  type WeeklyCalendar,
+} from "../../lib/booking/calendar";
+import { number, price, type Venue } from "../../lib/booking/catalog";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
 import { Choice, NumberInput, TimeInput } from "./controls";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import { persianDigits } from "../../lib/shared/numbers";
 import { requestId } from "../../lib/shared/request-id";
 const minutes = (s: string) =>
@@ -51,7 +51,7 @@ export default function WeeklyCalendar({
   serviceOptions,
 }: {
   resources?: { id: string; name: string }[];
-  calendars?: ClubCalendar[];
+  calendars?: WeeklyCalendar[];
   serviceOptions?: { id: string; label: string }[];
   onSettings: () => void;
   venue: Venue;
@@ -61,7 +61,7 @@ export default function WeeklyCalendar({
   const beauty = !!serviceOptions;
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [deletingRow, setDeletingRow] = useState<number | null>(null);
-  const [deleting, setDeleting] = useState<ClubCalendar | null>(null);
+  const [deleting, setDeleting] = useState<WeeklyCalendar | null>(null);
   const [expanded, setExpanded] = useState<number | null>(0);
   const [editingId, setEditingId] = useState<string | null>(null),
     [open, setOpen] = useState(false),
@@ -72,7 +72,7 @@ export default function WeeklyCalendar({
   const days = venue.bookingWindowDays || 14,
     dates = rollingCalendarDates(days),
     calendars = suppliedCalendars ?? venue.calendars ?? [];
-  function begin(c?: ClubCalendar) {
+  function begin(c?: WeeklyCalendar) {
     setExpanded(0);
     setEditingId(c?.id ?? null);
     setName(c?.name ?? "برنامه هفتگی");

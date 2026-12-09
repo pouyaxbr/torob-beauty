@@ -2,21 +2,21 @@
 import {beautyResource} from "../../lib/beauty/appointments";
 import {beautyServiceOptions,beautySetup} from "../../lib/beauty/mixin";
 import { useState } from "react";
-import type { Venue } from "../../lib/sport/catalog";
-import { number, price, shiftDate } from "../../lib/sport/catalog";
-import type { ManagedSlot } from "../../lib/sport/demo-inventory";
-import { minutesOf, clockLabel } from "../../lib/sport/filters";
+import type { Venue } from "../../lib/booking/catalog";
+import { number, price, shiftDate } from "../../lib/booking/catalog";
+import type { ManagedSlot } from "../../lib/booking/demo-inventory";
+import { minutesOf, clockLabel } from "../../lib/booking/filters";
 import {
   emptySessionFilters,
   filterSessions,
   sessionEnd,
   type SessionFilters,
-} from "../../lib/sport/session-view";
-import { sourceLabels } from "../../lib/sport/orders";
-import type { DayAvailability } from "../sport/date-picker";
-import DateNavigation from "../sport/date-navigation";
-import PriceRange from "../sport/price-range";
-import Icon from "../sport/icon";
+} from "../../lib/booking/session-view";
+import { sourceLabels } from "../../lib/booking/orders";
+import type { DayAvailability } from "../discovery/date-picker";
+import DateNavigation from "../discovery/date-navigation";
+import PriceRange from "../discovery/price-range";
+import Icon from "../discovery/icon";
 import Modal from "./modal";
 import { Choice } from "./controls";
 const stateLabels: Record<string, string> = {

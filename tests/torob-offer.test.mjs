@@ -1,10 +1,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
-import {initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
-import {trialPeriod,scopedInventory} from '../src/lib/sport/mixin-model.ts';
-import {torobBonusDays,offerPrice,filterDiscounts,emptyDiscountFilters} from '../src/lib/sport/discounts.ts';
-import {todayTehran} from '../src/lib/sport/club-calendar.ts';
+import {applyInventoryAction} from '../src/lib/booking/inventory-actions.ts';
+import {initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
+import {trialPeriod,scopedInventory} from '../src/lib/booking/mixin-model.ts';
+import {torobBonusDays,offerPrice,filterDiscounts,emptyDiscountFilters} from '../src/lib/booking/discounts.ts';
+import {todayTehran} from '../src/lib/booking/calendar.ts';
 const base=initialInventory.venues.find(v=>v.connection==='mixin'),venue={...base,published:true,torobStatus:'connected',commerceReadiness:{enamadVerified:true,gatewayVerified:true,demo:true},siteSlug:'offer-fixture',calendars:[]};
 const day=86400000,now=Date.now(),baseEnd=new Date(now+28*day).toISOString(),data={...initialInventory,venues:[venue],schedules:{}};
 test('offer tiers grant 30–90 days once, keep a locked unlimited code and extend the current period',()=>{

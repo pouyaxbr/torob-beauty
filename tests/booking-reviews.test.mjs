@@ -1,15 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
-import {createClubReviews,reviewEligible} from '../src/lib/server/club-reviews.ts';
-import {initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
+import {createSalonReviews,reviewEligible} from '../src/lib/server/salon-reviews.ts';
+import {initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
 const venue={...initialInventory.venues.find(v=>v.connection==='mixin'),published:true};
 const courtId=venue.courts[0].id,key=scheduleKey(venue.id,'2026-12-01',courtId);
 const order={time:'20:00',duration:60,price:1000,state:'reserved',available:false,courtId,orderNumber:'MX00000001',visitorId:'demo-athlete',customer:{firstName:'نام',lastName:'خصوصی',phone:'09000000000'},payment:{received:1000}};
 const data={...initialInventory,venues:[venue],schedules:{[key]:[order]}};
 const now=Date.parse('2026-12-01T21:00:00+03:30');
 test('reviews require owned paid uncancelled booking after its end and discrete stars',async()=>{
- const db=new PGlite();try{const r=await createClubReviews(db),input={orderNumber:order.orderNumber,stars:4,comment:'خوب بود'};
+ const db=new PGlite();try{const r=await createSalonReviews(db),input={orderNumber:order.orderNumber,stars:4,comment:'خوب بود'};
  await assert.rejects(r.submit(data,venue.id,'other',input,now));
  await assert.rejects(r.submit(data,venue.id,'demo-athlete',input,now-1));
  for(const stars of [0,6,1.5,'5'])await assert.rejects(r.submit(data,venue.id,'demo-athlete',{...input,stars},now));
@@ -20,7 +20,7 @@ test('reviews require owned paid uncancelled booking after its end and discrete 
  }finally{await db.close();}
 });
 test('review edits are unique per booking, public details omit identity and replies are venue scoped',async()=>{
- const db=new PGlite();try{const r=await createClubReviews(db),input={orderNumber:order.orderNumber,stars:2,comment:'نیاز به بهبود'};
+ const db=new PGlite();try{const r=await createSalonReviews(db),input={orderNumber:order.orderNumber,stars:2,comment:'نیاز به بهبود'};
  const saved=await r.submit(data,venue.id,'demo-athlete',input,now);
  await assert.rejects(r.moderate('other',{id:saved.id,action:'reply',text:'پاسخ'}));
  await r.moderate(venue.id,{id:saved.id,action:'reply',text:'پیگیری می کنیم'});

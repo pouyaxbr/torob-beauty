@@ -6,7 +6,7 @@ import {
   putSlot,
   changeSlot,
   scheduleKey,
-} from "../src/lib/sport/demo-inventory.ts";
+} from "../src/lib/booking/demo-inventory.ts";
 const base = {
   time: "09:00",
   duration: 60,

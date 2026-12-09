@@ -1,11 +1,11 @@
 "use client";
 
-import { number } from "../../lib/sport/catalog";
+import { number } from "../../lib/booking/catalog";
 import { categories, type BeautyCategory } from "../../lib/beauty/catalog";
 import { Choice } from "../mixin/controls";
 import CategoryIcon from "./category-icon";
-import Icon from "../sport/icon";
-import TimeSlotGrid, { type TimeSlotView } from "../sport/time-slot-grid";
+import Icon from "../discovery/icon";
+import TimeSlotGrid, { type TimeSlotView } from "../discovery/time-slot-grid";
 
 type ServiceOption = { id: string; label: string; duration?: number; maxDuration?: number };
 

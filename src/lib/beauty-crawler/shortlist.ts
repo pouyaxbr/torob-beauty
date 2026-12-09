@@ -2,8 +2,8 @@ import shortlist from "./shortlist.json" with { type: "json" };
 import { categories, services, publicServicesFor, type Audience } from "../beauty/catalog.ts";
 import type { BeautyVenue } from "../beauty/demo.ts";
 import { compactSalonAddress } from "../beauty/address.ts";
-import { validCoordinate } from "../sport/location.ts";
-import { neighborhoodAt, tehranNeighborhoodLabel } from "../sport/neighborhoods.ts";
+import { validCoordinate } from "../booking/location.ts";
+import { neighborhoodAt, tehranNeighborhoodLabel } from "../booking/neighborhoods.ts";
 
 export function shortlistedBeautyVenues(): BeautyVenue[] {
   return Object.entries(shortlist).map(([id, row]) => {

@@ -1,31 +1,43 @@
 import {createHash,timingSafeEqual} from "node:crypto";
 import {createInventoryStore,InventoryError} from "./inventory-store.ts";
-import type {Database} from "./database.ts";
+import type {Database, SqlExecutor} from "./database.ts";
 import { compactSalonAddress } from "../beauty/address.ts";
-import { neighborhoodAt } from "../sport/neighborhoods.ts";
+import { neighborhoodAt } from "../booking/neighborhoods.ts";
+import type {InventorySnapshot} from "../booking/inventory-actions.ts";
+import {createInventoryOutbox, inventoryWebhookConfig} from "./inventory-webhook.ts";
+
 async function limitedBody(request:Request,limit:number){
  const reader=request.body?.getReader();if(!reader)return "";
  let bytes=0;const chunks:Uint8Array[]=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>limit){await reader.cancel();throw new InventoryError("درخواست بیش از حد بزرگ است.",413);}chunks.push(value);}}finally{reader.releaseLock();}
  return Buffer.concat(chunks).toString("utf8");
 }
-export async function createInventoryService(db:Database,key:string){
+export async function createInventoryService(db:Database,key:string, webhook = inventoryWebhookConfig()){
  if(key.length<24)throw Error("Inventory service key must be configured");
-const store = await createInventoryStore(db);
+const outbox = webhook && await createInventoryOutbox(db, webhook);
+const store = await createInventoryStore(db, Date.now, outbox ? publishInventory : undefined);
 const { createMixinAccounts } =
   await import("./mixin-accounts.ts");
-const { scopedInventory } = await import("../sport/mixin-model.ts");
+const { scopedInventory } = await import("../booking/mixin-model.ts");
 const accounts = await createMixinAccounts(db);
-const { createCourtImages } = await import("./court-images.ts");
-const images = await createCourtImages(db);
+const { createResourceImages } = await import("./resource-images.ts");
+const images = await createResourceImages(db);
 const {createShopperAccounts,shopperOrders}=await import("./shopper-account.ts");
 const shoppers=await createShopperAccounts(db);
-const {createClubReviews,reviewEligible}=await import("./club-reviews.ts");
-const reviews=await createClubReviews(db);
-const {createExternalCatalog}=await import("./external-catalog.ts");
-const external=await createExternalCatalog(db);
-const {createClubHandoff}=await import("./club-handoff.ts");
-const handoff=await createClubHandoff(db);
+const {createSalonReviews,reviewEligible}=await import("./salon-reviews.ts");
+const reviews=await createSalonReviews(db, outbox ? publishCurrentInventory : undefined);
+async function publishInventory(tx: SqlExecutor, snapshot: InventorySnapshot) {
+  await outbox?.enqueue(tx, await reviews.enrich(snapshot, tx));
+}
+async function publishCurrentInventory(tx: SqlExecutor) {
+  const { rows: [snapshot] } = await tx.query<InventorySnapshot>(
+    "select data,revision from sport_demo_inventory where id=1 for update",
+  );
+  await publishInventory(tx, snapshot);
+}
+if (outbox) await db.transaction(publishCurrentInventory);
+const {createBookingHandoff}=await import("./booking-handoff.ts");
+const handoff=await createBookingHandoff(db);
 const {createBeautyCatalog}=await import("./beauty-catalog.ts");
 const beautyCatalog=await createBeautyCatalog(db);
 const {createReferralCatalog}=await import("./referral-catalog.ts");
@@ -59,12 +71,14 @@ const referralCatalog=await createReferralCatalog(db);
   )
     return reply(401, { error: "unauthorized" });
   const url = new URL(request.url);
+  if (url.pathname === "/inventory-webhook-deliver" && request.method === "POST") {
+    return reply(200, { delivery: outbox ? await outbox.deliver() : "disabled" });
+  }
   const token = request.headers.get("x-mixin-session") || undefined;
   if(url.pathname==="/referral-catalog"&&request.method==="GET")return reply(200,await referralCatalog.read());
   if(url.pathname==="/referral-crawl"&&request.method==="POST")return reply(200,await referralCatalog.run());
   if(url.pathname==="/beauty-catalog"&&request.method==="GET")return reply(200,await beautyCatalog.publicList());
   if(url.pathname==="/beauty-crawl"&&request.method==="POST")return reply(200,await beautyCatalog.run());
-  if(url.pathname==="/crawl" && request.method==="POST")return reply(200,await external.run());
   if (url.pathname !== "/inventory") {
     try {
       const account = await accounts.current(
@@ -144,10 +158,6 @@ const referralCatalog=await createReferralCatalog(db);
         if (token) await accounts.logout(token);
         return reply(200, { ok: true });
       }
-      if(url.pathname==="/source-click"){
-        if(!await consumeAttempt("click:"+(request.headers.get("x-client-address")||"local"),100))return reply(429,{error:"too_many_requests"});
-        return await external.click(input)?reply(200,{ok:true}):reply(400,{error:"invalid_source"});
-      }
       if(url.pathname==="/issue-handoff"){
         if(input.visitorId!=="demo-athlete")return reply(401,{error:"ابتدا وارد حسابت شو."});
         const snapshot=await store.read();
@@ -168,8 +178,8 @@ const referralCatalog=await createReferralCatalog(db);
         try{return reply(200,{profile:await shoppers.update(input.visitorId,input)});}catch(e){return reply(400,{error:e instanceof Error?e.message:"درخواست انجام نشد."});}
       }
       if(url.pathname==="/public-discount") {
-        const {discountQuote}=await import("../sport/discounts.ts");
-        const {todayTehran}=await import("../sport/club-calendar.ts");
+        const {discountQuote}=await import("../booking/discounts.ts");
+        const {todayTehran}=await import("../booking/calendar.ts");
         const snapshot=await store.read(),venue=snapshot.data.venues.find(v=>v.id===input.venueId && v.published);
         if(!venue)return reply(404,{error:"سالن پیدا نشد."});
         try{return reply(200,{discount:discountQuote(venue.discounts,input.code,input.subtotal,todayTehran())});}catch(e){return reply(400,{error:e instanceof Error?e.message:"درخواست انجام نشد."});}
@@ -230,7 +240,7 @@ const referralCatalog=await createReferralCatalog(db);
     }
   }
   try {
-    if (request.method === "GET") return reply(200, await external.enrich(await reviews.enrich(await store.read())));
+    if (request.method === "GET") return reply(200, await reviews.enrich(await store.read()));
     if (request.method !== "PATCH")
       return reply(405, { error: "method_not_allowed" });
     const body=await limitedBody(request,32768);

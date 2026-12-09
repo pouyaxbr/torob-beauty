@@ -1,17 +1,17 @@
 "use client";
 import {useState} from "react";
 import type {BookingOrder} from "../../lib/beauty/booking-orders";
-import {price, type Venue} from "../../lib/sport/catalog";
-import {orderTotal, paymentLabels, paymentStatus} from "../../lib/sport/orders";
-import type {DemoInventory} from "../../lib/sport/demo-inventory";
-import type {InventoryAction} from "../../lib/sport/inventory-actions";
+import {price, type Venue} from "../../lib/booking/catalog";
+import {orderTotal, paymentLabels, paymentStatus} from "../../lib/booking/orders";
+import type {DemoInventory} from "../../lib/booking/demo-inventory";
+import type {InventoryAction} from "../../lib/booking/inventory-actions";
 import ReservationEditor from "./reservation-editor";
 import OrderDetails, {CancelOrder} from "./order-details";
 import OrderAppointments from "./order-appointments";
-import Icon from "../sport/icon";
-import {todayTehran} from "../../lib/sport/club-calendar";
+import Icon from "../discovery/icon";
+import {todayTehran} from "../../lib/booking/calendar";
 import {ConfirmDialog} from "./modal";
-import type {Order} from "../../lib/sport/orders";
+import type {Order} from "../../lib/booking/orders";
 
 export default function BookingOrderDetails({order, venue, data, pending, mode, onSave, onClose}:{
   order: BookingOrder;

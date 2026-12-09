@@ -1,20 +1,20 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { number, type Venue } from "../../lib/sport/catalog";
-import { facilityOptions, serviceCatalog, sportsOptions } from "../../lib/sport/mixin-model";
+import { number, type Venue } from "../../lib/booking/catalog";
+import { facilityOptions, serviceCatalog, sportsOptions } from "../../lib/booking/mixin-model";
 import {
   themeColors,
-  type ClubAppearance,
-} from "../../lib/sport/club-calendar";
-import { suggestRegions } from "../../lib/sport/location";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
+  type SiteAppearance,
+} from "../../lib/booking/calendar";
+import { suggestRegions } from "../../lib/booking/location";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
 import LocationPicker, { type ClubLocation } from "./location-picker";
 import { Choice, NumberInput } from "./controls";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import {beautySetup,beautyServiceOptions} from "../../lib/beauty/mixin";
 import {audiences,type Audience} from "../../lib/beauty/catalog";
 import {beautyAmenities} from "../../lib/beauty/demo";
-export default function ClubSettings({
+export default function SalonSettings({
   venue,
   pending,
   onSave,
@@ -27,7 +27,7 @@ export default function ClubSettings({
   pending: boolean;
   onSave: (action: InventoryAction, message: string) => Promise<boolean>;
   children?: ReactNode;
-  onAppearance?: (a: ClubAppearance) => void;
+  onAppearance?: (a: SiteAppearance) => void;
 }) {
   const setup=beautySetup(venue.beauty);
   const [accepted,setAccepted]=useState<Audience[]>(setup.audiences || [setup.audience]);
@@ -41,10 +41,10 @@ export default function ClubSettings({
   });
   const [sports, setSports] = useState(venue.sports),
     [amenities, setAmenities] = useState(venue.amenities);
-  const [appearance, _setAppearance] = useState<ClubAppearance>(
+  const [appearance, _setAppearance] = useState<SiteAppearance>(
     venue.appearance || { mode: "light", color: "red" },
   );
-  const setAppearance = (a: ClubAppearance) => {
+  const setAppearance = (a: SiteAppearance) => {
     _setAppearance(a);
     onAppearance?.(a);
   };

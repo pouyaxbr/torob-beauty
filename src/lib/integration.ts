@@ -3,8 +3,9 @@ import { timingSafeEqual } from "node:crypto";
 
 export function mode() {
   const value = process.env.SITE_MODE;
-  if (value !== "sport" && value !== "mixin") throw new Error("SITE_MODE must be sport or mixin");
-  return value;
+  if (value === "mixin") return value;
+  if (value === "beauty" || value === "sport" || value === undefined) return "beauty";
+  throw new Error("SITE_MODE must be beauty or mixin");
 }
 
 export function allowed(request: Request, key: "INTEGRATION_SECRET" | "DEMO_ADMIN_KEY" | "INVENTORY_SERVICE_KEY" | "CRON_SECRET") {

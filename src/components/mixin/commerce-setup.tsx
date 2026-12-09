@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import type { Venue } from "../../lib/sport/catalog";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import {connectedGateways,gatewayLabels,type GatewayType} from "../../lib/sport/payment-gateways";
+import type { Venue } from "../../lib/booking/catalog";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
+import {connectedGateways,gatewayLabels,type GatewayType} from "../../lib/booking/payment-gateways";
 import {Choice} from "./controls";
 import Modal from "./modal";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 export default function CommerceSetup({venue,pending,onSave}:{venue:Venue;pending:boolean;onSave:(a:InventoryAction,m:string)=>Promise<boolean>}) {
   const [step,setStep]=useState<"enamad"|"gateway"|null>(null);
   const [gatewayTypes,setGatewayTypes]=useState<GatewayType[]>(connectedGateways(venue));

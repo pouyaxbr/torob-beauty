@@ -1,10 +1,10 @@
 "use client";
 import OrderAppointments from "./order-appointments";
-import Icon from "../sport/icon";
-import {dateLabel,price,number,type Venue} from "../../lib/sport/catalog";
-import {clockLabel,minutesOf} from "../../lib/sport/filters";
+import Icon from "../discovery/icon";
+import {dateLabel,price,number,type Venue} from "../../lib/booking/catalog";
+import {clockLabel,minutesOf} from "../../lib/booking/filters";
 import {persianDigits} from "../../lib/shared/numbers";
-import {paymentLabels} from "../../lib/sport/orders";
+import {paymentLabels} from "../../lib/booking/orders";
 export type ShopperReceiptData={courtId?:string;items?:ShopperReceiptData[];reviewEligible?:boolean;review?:{stars:number;comment:string};orderNumber?:string;date:string;time:string;duration:number;courtName?:string;orderStatus:string;total:number;basePrice?:number;customerName?:string;phone?:string;paymentStatus:string;createdAt?:string;paidAt?:string;gateway?:string;extras:{name:string;quantity:number;price:number;unit?:string}[];discount?:{code:string;amount:number};reference?:string};
 function timestamp(value:string|undefined){return value && !Number.isNaN(Date.parse(value)) ? new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tehran"}).format(new Date(value)) : "";}
 export default function ShopperReceipt({order,venue}:{order:ShopperReceiptData;venue:Venue}){

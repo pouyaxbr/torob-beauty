@@ -6,8 +6,8 @@ import {
   suggestRegions,
   validCoordinate,
   type Region,
-} from "../../lib/sport/location";
-import Icon from "../sport/icon";
+} from "../../lib/booking/location";
+import Icon from "../discovery/icon";
 const Map = dynamic(() => import("./location-map"), {
   ssr: false,
   loading: () => (

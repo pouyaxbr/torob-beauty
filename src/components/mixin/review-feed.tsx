@@ -1,6 +1,6 @@
 "use client";
-import Icon from "../sport/icon";
-import { number } from "../../lib/sport/catalog";
+import Icon from "../discovery/icon";
+import { number } from "../../lib/booking/catalog";
 export type PublicReview = {
   id: string;
   name: string;

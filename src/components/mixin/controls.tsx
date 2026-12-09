@@ -1,7 +1,7 @@
 "use client";
 import * as Slider from "@radix-ui/react-slider";
 import type { ReactNode, InputHTMLAttributes } from "react";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import { latinDigits, persianDigits } from "../../lib/shared/numbers";
 export function Choice({
   selected,

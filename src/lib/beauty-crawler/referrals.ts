@@ -1,13 +1,13 @@
 import { load, type CheerioAPI } from "cheerio";
-import { robotsAllowed } from "../crawler/runner.ts";
+import { robotsAllowed } from "./robots.ts";
 import { compactSalonAddress } from "../beauty/address.ts";
 import { services as serviceCatalog, publicServicesFor, type Audience } from "../beauty/catalog.ts";
 import type { BeautyVenue, ExternalAppointment } from "../beauty/demo.ts";
-import { validDate } from "../sport/club-calendar.ts";
-import { validCoordinate } from "../sport/location.ts";
-import { neighborhoodAt } from "../sport/neighborhoods.ts";
+import { validDate } from "../booking/calendar.ts";
+import { validCoordinate } from "../booking/location.ts";
+import { neighborhoodAt } from "../booking/neighborhoods.ts";
 import { mapService, masterAmenities, money, normalized } from "./normalize.ts";
-import { structuredSalonOffers } from "./parse.ts";
+import { structuredSalonOffers, structuredSalonDetails } from "./parse.ts";
 import { shortlistedBeautyVenues } from "./shortlist.ts";
 
 export const referralPages = {
@@ -21,7 +21,8 @@ export const referralPages = {
 
 export type ReferralId = keyof typeof referralPages;
 type Observed = NonNullable<BeautyVenue["source"]>["services"][number];
-export type ReferralObservation = { services: Observed[]; appointments: ExternalAppointment[]; amenities: string[]; addons?: string[]; address?: string; coverage?: { serviceId: string; dates: string[] } };
+export const referralIds = Object.keys(referralPages) as ReferralId[];
+export type ReferralObservation = { pages?: string[]; coordinate?: [number, number]; phone?: string; bookingUrl?: string; services: Observed[]; appointments: ExternalAppointment[]; amenities: string[]; addons?: string[]; address?: string; coverage?: { serviceId: string; dates: string[] } };
 
 const currencyPattern = /([\d٬,]+)(?:\s*تا\s*[\d٬,]+)?\s*(تومان|ریال)/;
 function duration(text: string) {
@@ -50,8 +51,7 @@ function master(name: string, audience: Audience, price: number | null, minutes:
 
 const livewireServiceSelector = "button[wire\\:key^='service-'][wire\\:click^='selectService(']";
 
-function livewireOffers(html: string, audience: Audience) {
-  const $ = load(html);
+function livewireOffers($: CheerioAPI, audience: Audience) {
   return $(livewireServiceSelector).toArray().flatMap(element => {
     const button = $(element);
     const parts = button.children("span");
@@ -85,7 +85,7 @@ function goodiflowDays($: CheerioAPI): SourceDay[] {
             if (!validDate(day?.date) || typeof day.closed !== "boolean" || !Array.isArray(day.slots)) return [];
             const slots = day.slots as {available?:boolean;startMinute:number;durationMinutes:number;haircutPriceToman?:unknown;addons?:unknown}[];
             if (slots.some(slot => typeof slot?.available !== "boolean")) return [];
-            if (day.closed) return [{ date: day.date, appointments: [], addons: [] }];
+            if (day.closed) return slots.some(slot => slot.available) ? [] : [{ date: day.date, appointments: [], addons: [] }];
             const appointments: ExternalAppointment[] = slots.flatMap(slot => {
               const {startMinute, durationMinutes} = slot;
               const price = money(slot.haircutPriceToman, "IRT");
@@ -105,17 +105,19 @@ function goodiflowDays($: CheerioAPI): SourceDay[] {
         }
         return Object.values(record).flatMap(visit);
       };
-      return visit(row);
+      const days = visit(row);
+      if (days.length && new Set(days.map(day => day.date)).size === days.length) return days;
     } catch { continue; }
   }
   return [];
 }
 
-export function parseReferralPage(id: ReferralId, html: string, audience: Audience): ReferralObservation {
+export function parseReferralPage(id: ReferralId | null, html: string, audience: Audience): ReferralObservation {
   const $ = load(html);
   const explicitAmenities = $("[itemprop=amenityFeature] [itemprop=name], [data-amenity], .salon-amenities li").map((_, el) =>
     $(el).attr("content") || $(el).attr("data-amenity") || $(el).text()).get();
-  const amenities = masterAmenities(explicitAmenities).amenities;
+  const details = structuredSalonDetails($);
+  const amenities = masterAmenities([...explicitAmenities, ...details.amenities]).amenities;
   const services = new Map<string, Observed>();
   function addService(service: Observed | null) {
     if (!service?.serviceId) return;
@@ -128,10 +130,10 @@ export function parseReferralPage(id: ReferralId, html: string, audience: Audien
     if (category && service?.category !== category) return;
     addService(service);
   }
-  const offers = livewireOffers(html, audience);
+  const offers = livewireOffers($, audience);
   if (offers.length) {
     for (const service of offers) addService(service);
-  } else if (id === "farimah") {
+  } else if ($(".work-name").length && $(".price-box").length) {
     const sections: Record<string, Observed["category"]> = {
       "مانیکور":"nails", "پدیکور":"nails", "ناخن کاشت":"nails", "مو":"hair", "درمان مو":"hair",
       "مژه و ابرو":"lashes", "اکستنشن":"lashes", "آرایش":"makeup", "پوست":"skin",
@@ -154,9 +156,24 @@ export function parseReferralPage(id: ReferralId, html: string, audience: Audien
     menu.find("a").filter((_, el) => normalized($(el).text()) === "شینیون").each((_, el) => add($(el).text()));
     if (/پاکسازی و مراقبت پوست/.test(normalized($("footer").text()))) add("پاکسازی پوست");
   }
+  const serviceAliases: Record<string, string> = {
+    "کوتاهی": "کوتاهی مو", "کراتین": "کراتین مو", "مش": "هایلایت مو", "بافت": "بافت مو",
+  };
+  $("section").each((_, element) => {
+    const section = $(element);
+    if (!section.find("h4").toArray().some(title => /^خدمات\s*\(مو\)$/.test(normalized($(title).text())))) return;
+    section.find("a.product__item .product__price").each((_, title) => {
+      const label = normalized($(title).text());
+      add(serviceAliases[label] ?? label, "", "", "hair");
+    });
+  });
   const footer = normalized($("footer").text());
   const address = id === "nourzha" ? footer.match(/(?:ارتباطی با ما)\s*(تهران،.{15,150}?)(?=۰۹۱۲|0912|beauty\.)/)?.[1].trim()
     : id === "kati-jafari" ? footer.match(/آدرس:\s*(.{12,145}?)(?=پشتیبانی:|شماره تماس:)/)?.[1].trim() : undefined;
+  const fullAddress = (address || details.address)?.replace(/^تهران(?:[،,]\s*تهران)+(?=[،,]|$)/, "تهران")
+    .replace(/پلاک\s+پلاک/g, "پلاک");
+  const bookingUrl = id === "nourzha" ? $("a[href]").toArray().map(element => $(element).attr("href"))
+    .find(url => url === "https://nourzha.vaghteghabli.com/auth/login?returnUrl=%2Forder") : undefined;
   for (const offer of structuredSalonOffers($)) {
     const service = master(offer.name, audience, offer.price, offer.durationMinutes);
     if (service?.serviceId && !services.has(service.serviceId)) addService(service);
@@ -166,7 +183,8 @@ export function parseReferralPage(id: ReferralId, html: string, audience: Audien
   const addons = [...new Set(days.flatMap(day => day.addons))];
   const coverage = days.length ? { serviceId: "haircut", dates: days.map(day => day.date) } : undefined;
   if (coverage) add("اصلاح مو");
-  return { services: [...services.values()], appointments, amenities, addons, coverage, ...(address ? {address: address.startsWith("تهران") ? address : "تهران، " + address} : {}) };
+  return { services: [...services.values()], appointments, amenities, addons, coverage, ...(fullAddress ? {address: fullAddress.startsWith("تهران") ? fullAddress : "تهران، " + fullAddress} : {}),
+    ...(details.phone ? {phone: details.phone} : {}), ...(details.coordinate ? {coordinate: details.coordinate} : {}), ...(bookingUrl ? {bookingUrl} : {}) };
 }
 
 export function applyReferralObservation(venue: BeautyVenue, id: ReferralId, observation: ReferralObservation, observedAt: string): BeautyVenue {
@@ -177,18 +195,29 @@ export function applyReferralObservation(venue: BeautyVenue, id: ReferralId, obs
   const combined = new Map(previous.map(service => [service.serviceId, service]));
   for (const service of observation.services) {
     const fallback = combined.get(service.serviceId);
-    combined.set(service.serviceId, service.price === null && fallback?.price ? fallback : service);
+    combined.set(service.serviceId, { ...service,
+      price: service.price ?? fallback?.price ?? null,
+      priceObservedAt: service.price === null ? fallback?.priceObservedAt : observedAt,
+      durationMinutes: service.durationMinutes ?? fallback?.durationMinutes ?? null,
+    });
   }
   const services = serviceCatalog.flatMap(({ id }) => {
     const service = combined.get(id);
     return service ? [service] : [];
   });
   const fullAddress = observation.address || venue.fullAddress;
-  const district = fullAddress ? compactSalonAddress(fullAddress, venue.coordinate ? neighborhoodAt(venue.coordinate) : undefined) : venue.district;
-  return { ...venue, district, fullAddress, amenities: [...new Set([...venue.amenities,...observation.amenities])],
+  const coordinate = venue.coordinate ?? observation.coordinate ?? null;
+  const district = fullAddress ? compactSalonAddress(fullAddress, coordinate ? neighborhoodAt(coordinate) : undefined) : venue.district;
+  return { ...venue, district, fullAddress, coordinate, amenities: [...new Set([...venue.amenities,...observation.amenities])],
     categories: [...new Set([...venue.categories, ...services.flatMap(service => service.category ? [service.category] : [])])],
-    source: { ...venue.source, services, appointments: observation.appointments, addons: observation.addons, coverage: observation.coverage, observedAt, priceUrl: observation.services.some(service => service.price !== null) ? referralPages[id] : venue.source.priceUrl },
-  };
+    source: { ...venue.source, services,
+      phone: observation.phone ?? venue.source.phone,
+      bookingUrl: observation.bookingUrl ?? venue.source.bookingUrl,
+      priceUrl: observation.services.some(service => service.price !== null) ? referralPages[id] : venue.source.priceUrl,
+      ...(observation.coverage ? { appointments: observation.appointments, addons: observation.addons,
+        coverage: observation.coverage, observedAt } : {}),
+      profileObservedAt: observedAt,
+    } };
 }
 
 export function selectedReferral(id: ReferralId) {
@@ -229,8 +258,8 @@ export async function enrichReferralAddress(venue: BeautyVenue, endpoint: string
   return venue;
 }
 
-async function referralText(url: URL, maxBytes: number) {
-  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000),
+async function referralText(url: URL, maxBytes: number, signal: AbortSignal) {
+  const response = await fetch(url, { redirect: "manual", signal,
     headers: { "User-Agent": "TorobBeautyDemoBot/0.1" } });
   if (!response.ok) {
     await response.body?.cancel();
@@ -252,13 +281,58 @@ async function referralText(url: URL, maxBytes: number) {
   return { status: response.status, text: Buffer.concat(chunks).toString("utf8") };
 }
 
-export async function fetchReferralObservation(id: ReferralId, audience: Audience) {
-  const url = new URL(referralPages[id]);
-  const robots = await referralText(new URL("/robots.txt", url), 128000);
-  if (![200, 404].includes(robots.status) || !robotsAllowed(robots.text, url.pathname, "torobbeautydemobot")) {
+export async function inspectReferralPage(url: URL, audience: Audience, id: ReferralId | null = null) {
+  // Requests originate only from the reviewed registry or a path on a reviewed origin.
+  if (!Object.values(referralPages).some(page => new URL(page).origin === url.origin) ||
+      url.username || url.password) throw Error("source_not_registered");
+  const signal = AbortSignal.timeout(15000);
+  const robots = await referralText(new URL("/robots.txt", url), 128000, signal);
+  const allowed = (path: string) => robotsAllowed(robots.text, path, "torobbeautydemobot");
+  if (![200, 404].includes(robots.status) || !allowed(url.pathname + url.search)) {
     throw Error("robots_unavailable_or_disallowed");
   }
-  const page = await referralText(url, 3000000);
+  const page = await referralText(url, 3000000, signal);
   if (page.status !== 200) throw Error("http_" + page.status);
-  return parseReferralPage(id, page.text, audience);
+  const observation = parseReferralPage(id, page.text, audience);
+  observation.pages = [url.href];
+  if (id === "kati-jafari") {
+    const $ = load(page.text);
+    const category = $("section").filter((_, element) =>
+      $(element).find("h4").toArray().some(title => normalized($(title).text()) === "لیست خدمات"),
+    ).find("a").filter((_, element) => normalized($(element).text()) === "مو").first().attr("href");
+    if (category && URL.canParse(category, url)) {
+      const target = new URL(category, url);
+      if (target.origin === url.origin && !target.username && !target.password && /^\/\d+$/.test(target.pathname) &&
+          !target.search && allowed(target.pathname)) {
+        const secondary = await referralText(target, 3000000, signal).catch(() => undefined);
+        if (secondary?.status === 200) {
+          observation.pages.push(target.href);
+          const services = parseReferralPage(null, secondary.text, audience).services;
+          const existing = new Set(observation.services.map(service => service.serviceId));
+          observation.services.push(...services.filter(service => !existing.has(service.serviceId)));
+        }
+      }
+    }
+  }
+  return observation;
+}
+
+export function fetchReferralObservation(id: ReferralId, audience: Audience) {
+  return inspectReferralPage(new URL(referralPages[id]), audience, id);
+}
+
+export function hasReferralEvidence(observation: ReferralObservation) {
+  return !!(observation.coverage?.dates.length || observation.services.length ||
+    observation.amenities.length || observation.address || observation.phone || observation.bookingUrl || observation.coordinate);
+}
+
+export function newerReferral(current: BeautyVenue, candidate?: BeautyVenue | null) {
+  if (candidate?.id !== current.id) return current;
+  const time = (value?: string) => Date.parse(value ?? "") || 0;
+  const [profile, other] = time(candidate.source?.profileObservedAt ?? candidate.source?.observedAt) >=
+    time(current.source?.profileObservedAt ?? current.source?.observedAt) ? [candidate, current] : [current, candidate];
+  if (!profile.source || !other.source?.coverage ||
+      time(other.source.observedAt) <= time(profile.source.observedAt)) return profile;
+  const { appointments, addons, coverage, observedAt } = other.source;
+  return { ...profile, source: { ...profile.source, appointments, addons, coverage, observedAt } };
 }

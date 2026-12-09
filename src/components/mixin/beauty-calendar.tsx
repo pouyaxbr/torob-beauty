@@ -1,13 +1,13 @@
 "use client";
 import {useState} from 'react';
-import type {Venue} from '../../lib/sport/catalog';
-import {number} from '../../lib/sport/catalog';
+import type {Venue} from '../../lib/booking/catalog';
+import {number} from '../../lib/booking/catalog';
 import {beautySetup,workingCalendars,type BeautyCalendar as Program} from '../../lib/beauty/mixin';
-import {rollingCalendarDates,weekdays,type WeeklySlot} from '../../lib/sport/club-calendar';
-import type {InventoryAction} from '../../lib/sport/inventory-actions';
+import {rollingCalendarDates,weekdays,type WeeklySlot} from '../../lib/booking/calendar';
+import type {InventoryAction} from '../../lib/booking/inventory-actions';
 import {Choice,TimeInput} from './controls';
 import Modal,{ConfirmDialog,FormActions} from './modal';
-import Icon from '../sport/icon';
+import Icon from '../discovery/icon';
 import {persianDigits} from '../../lib/shared/numbers';
 import {requestId} from '../../lib/shared/request-id';
 export default function BeautyCalendar({venue,pending,onSave,onSettings,onStaff,onServices}:{venue:Venue;pending:boolean;onSave:(a:InventoryAction,m:string)=>Promise<boolean>;onSettings:()=>void;onStaff:()=>void;onServices:()=>void}){

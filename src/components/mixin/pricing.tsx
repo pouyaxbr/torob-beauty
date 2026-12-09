@@ -2,10 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import torobBeauty from "../../assets/brand/torob-beauty.svg";
 import { mixinPath } from "../../lib/mixin-path";
-import { reservationPlan } from "../../lib/sport/mixin-model";
-import { torobBonusDays } from "../../lib/sport/discounts";
-import { number } from "../../lib/sport/catalog";
-import Icon from "../sport/icon";
+import { reservationPlan } from "../../lib/booking/mixin-model";
+import { torobBonusDays } from "../../lib/booking/discounts";
+import { number } from "../../lib/booking/catalog";
+import Icon from "../discovery/icon";
 import CategoryIcon from "../beauty/category-icon";
 import BookingWordmark from "./booking-wordmark";
 

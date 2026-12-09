@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { shortAddress, validCoordinate } from "../../../lib/sport/location";
-import { neighborhoodAt } from "../../../lib/sport/neighborhoods";
+import { shortAddress, validCoordinate } from "../../../lib/booking/location";
+import { neighborhoodAt } from "../../../lib/booking/neighborhoods";
 export const runtime = "nodejs";
 const cache = new Map<string, { address: string; expires: number }>();
 let lastRequest = 0;

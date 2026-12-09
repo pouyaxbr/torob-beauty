@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import type { Venue } from "../../lib/sport/catalog";
-import { number } from "../../lib/sport/catalog";
+import type { Venue } from "../../lib/booking/catalog";
+import { number } from "../../lib/booking/catalog";
 import { beautySetup, type BeautyStaff } from "../../lib/beauty/mixin";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
 import { requestId } from "../../lib/shared/request-id";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
 // Same cards, actions and editor shell as Courts; staff has no photo or ground attributes.
 export default function Staff({

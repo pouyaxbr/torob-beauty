@@ -1,9 +1,9 @@
-import type {DemoInventory} from '../sport/demo-inventory.ts';
+import type {DemoInventory} from '../booking/demo-inventory.ts';
 import type {BeautyVenue} from './demo.ts';
 import {beautySetup,beautyServiceOptions} from './mixin.ts';
-import {installmentAvailable} from '../sport/club-presentation.ts';
+import {installmentAvailable} from '../booking/presentation.ts';
 import {compactSalonAddress} from './address.ts';
-import {hasTorobOffer} from '../sport/discounts.ts';
+import {hasTorobOffer} from '../booking/discounts.ts';
 export function liveBeautyVenues(data:DemoInventory):BeautyVenue[]{
  return data.venues.filter(v=>v.beauty && v.connection==='mixin' && v.published && v.torobStatus==='connected').map(venue=>{
   const setup=beautySetup(venue.beauty),options=beautyServiceOptions(setup.audiences || setup.audience).filter(s=>!s.legacy&&setup.serviceIds.includes(s.id)&&!setup.disabledServiceIds.includes(s.id));

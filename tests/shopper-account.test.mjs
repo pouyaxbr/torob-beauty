@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {PGlite} from '@electric-sql/pglite';
 import {shopperOrders,createShopperAccounts} from '../src/lib/server/shopper-account.ts';
-import {initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
+import {initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
 test('shopper orders are scoped to both identity and venue and never include internal notes or another customer',()=>{
  const v=initialInventory.venues[0],court=v.courts[0],order={time:'20:00',duration:60,price:1000,state:'reserved',available:false,courtId:court.id,orderNumber:'MX01',visitorId:'demo-athlete',internalNote:'private',customer:{firstName:'secret',lastName:'name',phone:'09111111111'}};
  const data={...initialInventory,venues:[v],schedules:{[scheduleKey(v.id,'2026-12-03',court.id)]:[order,{...order,time:'21:00',visitorId:'other',orderNumber:'MX02'}],[scheduleKey('other-venue','2026-12-03',court.id)]:[{...order,orderNumber:'MX03'}]}};

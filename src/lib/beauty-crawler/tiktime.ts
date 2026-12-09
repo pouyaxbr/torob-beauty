@@ -1,5 +1,5 @@
-import { robotsAllowed } from "../crawler/runner.ts";
-import { todayTehran, validDate } from "../sport/club-calendar.ts";
+import { robotsAllowed } from "./robots.ts";
+import { todayTehran, validDate } from "../booking/calendar.ts";
 
 const storePath = "/api/v1/site/store/loooi/";
 const origin = "https://api.tiktimeapp.ir";

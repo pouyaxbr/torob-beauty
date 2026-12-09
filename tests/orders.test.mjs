@@ -1,15 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyInventoryAction } from "../src/lib/sport/inventory-actions.ts";
-import { initialInventory } from "../src/lib/sport/demo-inventory.ts";
+import { applyInventoryAction } from "../src/lib/booking/inventory-actions.ts";
+import { initialInventory } from "../src/lib/booking/demo-inventory.ts";
 import {
   orderTotal,
   paymentStatus,
   filterOrders,
   emptyOrderFilters,
   venueOrders,
-} from "../src/lib/sport/orders.ts";
-import { scopedInventory } from "../src/lib/sport/mixin-model.ts";
+} from "../src/lib/booking/orders.ts";
+import { scopedInventory } from "../src/lib/booking/mixin-model.ts";
 const base = initialInventory.venues.find((v) => v.id === "sarv");
 const venue = {
   ...base,
@@ -167,7 +167,7 @@ test("orders filters combine dimensions, alternatives and normalized customer se
 
 test("order numbers are sequential, immutable on payment and never reused after cancellation", async () => {
   const { backfillOrderNumbers, formatOrderNumber } =
-    await import("../src/lib/sport/orders.ts");
+    await import("../src/lib/booking/orders.ts");
   let next = applyInventoryAction(data, action);
   assert.equal(next.schedules[key][0].orderNumber, "MX00000001");
   const paid = applyInventoryAction(next, {

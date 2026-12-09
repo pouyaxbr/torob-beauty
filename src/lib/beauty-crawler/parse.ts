@@ -1,3 +1,4 @@
+import { validCoordinate } from "../booking/location.ts";
 import {load,type CheerioAPI} from 'cheerio';
 import {createHash} from 'node:crypto';
 import {normalized,canonicalSalonName,shortSalonAddress,telephone,mapService,categoryHints,masterAmenities,money} from './normalize.ts';
@@ -13,6 +14,7 @@ function offers(businessSchema: any): Omit<ObservedService, "serviceId" | "categ
  ];
  return catalog.flatMap(offer => {
   const item = offer?.itemOffered || offer;
+  if (array(item?.["@type"]).includes("Product")) return [];
   const name = normalized(item?.name);
   if (!name) return [];
   const price = money(offer.price ?? offer.priceSpecification?.minPrice ?? offer.lowPrice ?? item.offers?.price,
@@ -26,6 +28,19 @@ function offers(businessSchema: any): Omit<ObservedService, "serviceId" | "categ
    durationMinutes: duration ? Number(duration[1]) : null,
   }];
  });
+}
+export function structuredSalonDetails($: CheerioAPI) {
+ const records = schemas($).filter(business);
+ const salon = records.length === 1 ? records[0] : undefined;
+ const coordinate = [Number(salon?.geo?.latitude), Number(salon?.geo?.longitude)];
+ const address = normalized(typeof salon?.address === "string" ? salon.address : salon?.address?.streetAddress);
+ return {
+  address: address && !/^تهران(?:[،,]\s*تهران)*$/.test(address) ? address : undefined,
+  coordinate: validCoordinate(coordinate) ? coordinate : undefined,
+  phone: telephone(salon?.telephone) || undefined,
+  amenities: array(salon?.amenityFeature).filter(feature => feature?.value !== false)
+    .map(feature => normalized(feature?.name)).filter(Boolean),
+ };
 }
 export function structuredSalonOffers($: CheerioAPI) {
  return schemas($).filter(business).flatMap(offers);

@@ -1,17 +1,17 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {clubPresentation,matchesBookingBenefits,installmentAvailable} from '../src/lib/sport/club-presentation.ts';
-import {offerPrice,offerSubtotal} from '../src/lib/sport/discounts.ts';
-import {initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
-import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
-import {todayTehran} from '../src/lib/sport/club-calendar.ts';
+import {bookingPresentation,matchesBookingBenefits,installmentAvailable} from '../src/lib/booking/presentation.ts';
+import {offerPrice,offerSubtotal} from '../src/lib/booking/discounts.ts';
+import {initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
+import {applyInventoryAction} from '../src/lib/booking/inventory-actions.ts';
+import {todayTehran} from '../src/lib/booking/calendar.ts';
 import {randomUUID} from 'node:crypto';
 test('Torob entry preserves chosen mode while club color stays red and direct entry keeps club mode',()=>{
  const a={mode:'dark',color:'blue'};
- assert.deepEqual(clubPresentation(a,'torob','light'),{mode:'light',color:'red'});
- assert.deepEqual(clubPresentation(a,'torob','dark'),{mode:'dark',color:'red'});
- assert.deepEqual(clubPresentation(a,null,null),{mode:'dark',color:'blue'});
- assert.deepEqual(clubPresentation(undefined,null,null),{mode:'light',color:'red'});
- assert.deepEqual(clubPresentation(undefined,'torob','invalid'),{mode:'light',color:'red'});
+ assert.deepEqual(bookingPresentation(a,'torob','light'),{mode:'light',color:'red'});
+ assert.deepEqual(bookingPresentation(a,'torob','dark'),{mode:'dark',color:'red'});
+ assert.deepEqual(bookingPresentation(a,null,null),{mode:'dark',color:'blue'});
+ assert.deepEqual(bookingPresentation(undefined,null,null),{mode:'light',color:'red'});
+ assert.deepEqual(bookingPresentation(undefined,'torob','invalid'),{mode:'light',color:'red'});
 });
 test('installment badges require gateway evidence for Mixin and explicit evidence for external sites',()=>{
  const venue=initialInventory.venues[0],sample={...venue,connection:'external',installments:true,torobOffer:undefined};

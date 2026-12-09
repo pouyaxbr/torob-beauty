@@ -1,16 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyInventoryAction } from "../src/lib/sport/inventory-actions.ts";
+import { applyInventoryAction } from "../src/lib/booking/inventory-actions.ts";
 import {
   initialInventory,
   managedSlots,
   publicManagedSlots,
-} from "../src/lib/sport/demo-inventory.ts";
+} from "../src/lib/booking/demo-inventory.ts";
 import {
   calendarDates,
   bookingDateAllowed,
   themeColors,
-} from "../src/lib/sport/club-calendar.ts";
+} from "../src/lib/booking/calendar.ts";
 const base = initialInventory.venues.find((v) => v.id === "sarv");
 const venue = {
   ...base,
@@ -193,7 +193,7 @@ test("all six light/dark accent pairs keep normal button text above 4.5:1 contra
 });
 
 test("weekly prices are independent for each weekday and private customer data is stripped", async () => {
-  const { scopedInventory } = await import("../src/lib/sport/mixin-model.ts");
+  const { scopedInventory } = await import("../src/lib/booking/mixin-model.ts");
   const c = {
     ...calendar,
     rows: [
@@ -389,7 +389,7 @@ test("editing a calendar updates only its future generated availability and pres
 });
 
 test("manual payment collection validates amount, protects cancellation and stays private", async () => {
-  const { scopedInventory } = await import("../src/lib/sport/mixin-model.ts");
+  const { scopedInventory } = await import("../src/lib/booking/mixin-model.ts");
   const identity = {
     venueId: venue.id,
     courtId: venue.courts[0].id,
@@ -458,8 +458,8 @@ test("manual payment collection validates amount, protects cancellation and stay
 
 test("rolling programs move with today and follow the settings window without daily writes", async () => {
   const { todayTehran, rollingCalendarDates } =
-    await import("../src/lib/sport/club-calendar.ts");
-  const { shiftDate } = await import("../src/lib/sport/catalog.ts");
+    await import("../src/lib/booking/calendar.ts");
+  const { shiftDate } = await import("../src/lib/booking/catalog.ts");
   const today = todayTehran(),
     courtId = venue.courts[0].id;
   const recurring = {
@@ -509,8 +509,8 @@ test("rolling programs move with today and follow the settings window without da
   assert.equal(JSON.stringify(state), snapshot);
 });
 test("rolling updates preserve bookings, closed sessions and overrides while future dates use new prices", async () => {
-  const { todayTehran } = await import("../src/lib/sport/club-calendar.ts");
-  const { shiftDate } = await import("../src/lib/sport/catalog.ts");
+  const { todayTehran } = await import("../src/lib/booking/calendar.ts");
+  const { shiftDate } = await import("../src/lib/booking/catalog.ts");
   const date = todayTehran(),
     courtId = venue.courts[0].id,
     identity = { venueId: venue.id, date, courtId };
@@ -605,7 +605,7 @@ test("rolling updates preserve bookings, closed sessions and overrides while fut
 });
 test("weekly validation catches overlapping days but permits different days and adjacent hours", async () => {
   const { validateWeeklyProgram } =
-    await import("../src/lib/sport/club-calendar.ts");
+    await import("../src/lib/booking/calendar.ts");
   const row = { start: "08:00", end: "09:00", price: 100000, days: [1] };
   assert.doesNotThrow(() =>
     validateWeeklyProgram([row, { ...row, days: [2] }]),
@@ -625,7 +625,7 @@ test("weekly validation catches overlapping days but permits different days and 
 });
 test("legacy calendar upgrade preserves private bookings and avoids silently merging conflicting templates", async () => {
   const { enableRollingCalendars } =
-    await import("../src/lib/sport/club-calendar.ts");
+    await import("../src/lib/booking/calendar.ts");
   const legacy = { ...data, venues: [{ ...venue, calendars: [calendar] }] };
   const upgraded = enableRollingCalendars(legacy);
   assert.equal(upgraded.venues[0].calendars[0].rolling, true);
@@ -645,7 +645,7 @@ test("legacy calendar upgrade preserves private bookings and avoids silently mer
 
 test("next weekly interval follows the previous duration, copies prices and supports the end of day", async () => {
   const { nextWeeklySlot, validateWeeklyProgram } =
-    await import("../src/lib/sport/club-calendar.ts");
+    await import("../src/lib/booking/calendar.ts");
   const previous = {
     start: "20:00",
     end: "21:30",
@@ -669,8 +669,8 @@ test("next weekly interval follows the previous duration, copies prices and supp
   assert.equal(nextWeeklySlot(midnight).start, "00:00");
 });
 test("deleting a recurring calendar removes free capacity and keeps bookings, closed slots and overrides", async () => {
-  const { todayTehran } = await import("../src/lib/sport/club-calendar.ts");
-  const { shiftDate } = await import("../src/lib/sport/catalog.ts");
+  const { todayTehran } = await import("../src/lib/booking/calendar.ts");
+  const { shiftDate } = await import("../src/lib/booking/catalog.ts");
   const date = todayTehran(),
     courtId = venue.courts[0].id,
     identity = { venueId: venue.id, date, courtId };
@@ -761,7 +761,7 @@ test("deleting a recurring calendar removes free capacity and keeps bookings, cl
 });
 
 test("weekly overlap error identifies both conflicting clock ranges", async () => {
-  const { validateWeeklyProgram } = await import("../src/lib/sport/club-calendar.ts");
+  const { validateWeeklyProgram } = await import("../src/lib/booking/calendar.ts");
   assert.throws(() => validateWeeklyProgram([
     { start:"08:00", end:"09:30", days:[0], price:100 },
     { start:"09:00", end:"10:00", days:[0], price:100 },
@@ -777,7 +777,7 @@ test("service capacity persists and rejects invalid counts", () => {
 });
 
 test("first approved Torob connection grants a single 30-day extension even after reconnecting", async () => {
-  const { trialPeriod } = await import("../src/lib/sport/mixin-model.ts");
+  const { trialPeriod } = await import("../src/lib/booking/mixin-model.ts");
   const pending = {...data, venues:[{...venue, published:true, torobStatus:"requested"}]};
   const action = {type:"site-status",venueId:venue.id,torobStatus:"connected"};
   const connected = applyInventoryAction(pending,action);
@@ -813,7 +813,7 @@ test("deleting an unused court cleans its calendar and capacity without changing
 });
 
 test("court availability is reversible, hides public slots and preserves programs and orders", async()=>{
- const { scopedInventory }=await import("../src/lib/sport/mixin-model.ts");
+ const { scopedInventory }=await import("../src/lib/booking/mixin-model.ts");
  const court=venue.courts[0];
  const fixture={...data,venues:[{...venue,published:true,torobStatus:"connected",calendars:[calendar]}],schedules:{[venue.id+"/2026-12-08/"+court.id]:[{time:"08:00",duration:90,price:500000,state:"open",available:true}]}};
  const off=applyInventoryAction(fixture,{type:"set-court-active",venueId:venue.id,courtId:court.id,active:false});
@@ -831,7 +831,7 @@ test("court availability is reversible, hides public slots and preserves program
 });
 
 test("zero equipment stock is valid and hidden publicly while ball collector ignores numeric capacity", async()=>{
- const { scopedInventory,serviceAvailable }=await import("../src/lib/sport/mixin-model.ts");
+ const { scopedInventory,serviceAvailable }=await import("../src/lib/booking/mixin-model.ts");
  const services=[{id:"racket-stock",name:"اجاره راکت",unit:"each",price:100,enabled:true,capacity:0},{id:"basket-stock",name:"سبد توپ",unit:"session",price:100,enabled:true,capacity:0},{id:"collector",name:"توپ جمع کن",unit:"session",price:100,enabled:true,capacity:0}];
  const fixture={...data,venues:[{...venue,amenities:services.map(s=>s.name),published:true,torobStatus:"connected"}]};
  const saved=applyInventoryAction(fixture,{type:"services",venueId:venue.id,services});

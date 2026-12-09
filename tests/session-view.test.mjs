@@ -5,7 +5,7 @@ import {
   filterSessions,
   emptySessionFilters,
   sessionEnd,
-} from "../src/lib/sport/session-view.ts";
+} from "../src/lib/booking/session-view.ts";
 const slots = [
   {
     time: "08:00",

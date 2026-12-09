@@ -1123,7 +1123,7 @@
   font-size: 12px;
   color: var(--muted);
 }
-.mx-club-site .mx-hero > .court-picture {
+.mx-booking-site .mx-hero > .court-picture {
   height: 300px;
   border-radius: 16px;
 }
@@ -1532,7 +1532,7 @@
   .mx-club-grounds h2 {
     font-size: 21px;
   }
-  .mx-club-site .mx-hero > .court-picture {
+  .mx-booking-site .mx-hero > .court-picture {
     height: 210px;
   }
   .mx-club-grounds .booking-date-nav {
@@ -2047,11 +2047,11 @@ button.mx-console-account {
 }
 
 /* Independent club-site theme: six accent pairs with accessible foregrounds. */
-.mx-club-site {
+.mx-booking-site {
   --shadow: 0 12px 40px #1e293b0a;
   background: var(--page);
 }
-.mx-club-site[data-theme="dark"] {
+.mx-booking-site[data-theme="dark"] {
   --page: #111722;
   --surface: #1a2230;
   --text: #edf1f8;
@@ -2061,17 +2061,17 @@ button.mx-console-account {
   --accent-soft: #29354a;
   color-scheme: dark;
 }
-.mx-club-site .mixin-primary {
+.mx-booking-site .mixin-primary {
   background: var(--accent);
   color: var(--on-accent);
 }
-.mx-club-site .mx-outline,
-.mx-club-site .mx-choice {
+.mx-booking-site .mx-outline,
+.mx-booking-site .mx-choice {
   background: var(--surface);
   color: var(--text);
   border-color: var(--line);
 }
-.mx-club-site .mx-marketing-header {
+.mx-booking-site .mx-marketing-header {
   position: sticky;
   top: 0;
   z-index: 30;
@@ -2098,66 +2098,66 @@ button.mx-console-account {
   border-radius: 10px;
   display: flex;
 }
-.mx-club-site .mx-marketing-header nav {
+.mx-booking-site .mx-marketing-header nav {
   margin-inline-start: auto;
 }
-.mx-club-site .mx-marketing-header nav a {
+.mx-booking-site .mx-marketing-header nav a {
   border: 0;
   background: transparent;
   padding: 0;
   color: var(--muted);
   font-size: 12px;
 }
-.mx-club-site .mx-theme-toggle {
+.mx-booking-site .mx-theme-toggle {
   padding: 10px;
   min-width: 42px;
 }
-.mx-club-site .mx-hero {
+.mx-booking-site .mx-hero {
   padding: 48px 0;
   gap: 40px;
 }
-.mx-club-site .mx-hero h1 {
+.mx-booking-site .mx-hero h1 {
   font-size: clamp(28px, 3vw, 42px);
   line-height: 1.55;
 }
-.mx-club-site .mx-hero p {
+.mx-booking-site .mx-hero p {
   display: flex;
   align-items: baseline;
   gap: 8px;
   font-size: 14px;
   margin: 16px 0;
 }
-.mx-club-site .mx-hero .mixin-primary {
+.mx-booking-site .mx-hero .mixin-primary {
   margin-top: 24px;
 }
-.mx-club-site .mx-trust {
+.mx-booking-site .mx-trust {
   margin-top: 20px;
   gap: 16px;
 }
-.mx-club-site .mx-kicker {
+.mx-booking-site .mx-kicker {
   color: var(--accent);
   font-size: 12px;
   margin-bottom: 12px;
 }
-.mx-club-site .mx-club-grounds {
+.mx-booking-site .mx-club-grounds {
   background: var(--surface);
   padding: 28px;
   margin-bottom: 24px;
   scroll-margin-top: 100px;
   box-shadow: var(--shadow);
 }
-.mx-club-site .mx-club-grounds h2 {
+.mx-booking-site .mx-club-grounds h2 {
   font-size: 22px;
 }
-.mx-club-site .mx-choice.selected {
+.mx-booking-site .mx-choice.selected {
   color: var(--accent);
   border-color: var(--accent);
   background: var(--soft);
 }
-.mx-club-site .mx-site-slots {
+.mx-booking-site .mx-site-slots {
   grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
 }
-.mx-club-site .mx-site-slots > button {
+.mx-booking-site .mx-site-slots > button {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2168,81 +2168,81 @@ button.mx-console-account {
   background: var(--surface);
   color: var(--text);
 }
-.mx-club-site .mx-site-slots > button.selected {
+.mx-booking-site .mx-site-slots > button.selected {
   border-color: var(--accent);
   background: var(--soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.mx-club-site .mx-site-slots strong {
+.mx-booking-site .mx-site-slots strong {
   font-size: 19px;
   line-height: 1.6;
 }
-.mx-club-site .mx-site-slots span {
+.mx-booking-site .mx-site-slots span {
   font-size: 13px;
 }
-.mx-club-site .mx-site-slots small {
+.mx-booking-site .mx-site-slots small {
   font-size: 11px;
   color: var(--accent);
 }
-.mx-club-site .mx-site-slots .unavailable {
+.mx-booking-site .mx-site-slots .unavailable {
   background: var(--soft);
   color: var(--muted);
 }
-.mx-club-site .mx-booking-window {
+.mx-booking-site .mx-booking-window {
   display: flex;
   gap: 8px;
   align-items: center;
   font-size: 12px;
   margin: 20px 0 0;
 }
-.mx-club-site .mx-value-grid {
+.mx-booking-site .mx-value-grid {
   margin: 0 0 40px;
   gap: 20px;
   scroll-margin-top: 100px;
 }
-.mx-club-site .mx-value-grid article {
+.mx-booking-site .mx-value-grid article {
   background: var(--surface);
   padding: 24px;
   border: 1px solid var(--line);
 }
-.mx-club-site .mx-value-grid h3 {
+.mx-booking-site .mx-value-grid h3 {
   font-size: 16px;
   margin-bottom: 12px;
 }
-.mx-club-site .mx-value-grid p {
+.mx-booking-site .mx-value-grid p {
   font-size: 13px;
   margin: 8px 0;
 }
-.mx-club-site .mx-value-grid article > svg {
+.mx-booking-site .mx-value-grid article > svg {
   color: var(--accent);
   margin-bottom: 12px;
 }
-.mx-club-site .mx-badge {
+.mx-booking-site .mx-badge {
   color: var(--muted);
   border: 1px solid var(--line);
   background: var(--soft);
 }
-.mx-club-site .mx-club-phone {
+.mx-booking-site .mx-club-phone {
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--accent);
   margin: 16px 0;
 }
-.mx-club-site .mx-footer {
+.mx-booking-site .mx-footer {
   background: var(--surface);
   border-color: var(--line);
   padding: 24px;
 }
-.mx-club-site .mx-footer strong {
+.mx-booking-site .mx-footer strong {
   color: var(--text);
   font-size: 16px;
 }
-.mx-club-site .mx-footer p {
+.mx-booking-site .mx-footer p {
   font-size: 12px;
   margin: 6px 0 0;
 }
-.mx-club-site .mx-site-reservation {
+.mx-booking-site .mx-site-reservation {
   border-top: 1px solid var(--line);
   padding-top: 24px;
   margin-top: 24px;
@@ -2316,23 +2316,23 @@ button.mx-console-account {
 .mx-site-total strong {
   font-size: 20px;
 }
-.mx-club-site .mx-site-policy {
+.mx-booking-site .mx-site-policy {
   font-size: 12px;
   white-space: pre-line;
   margin: 20px 0 0;
 }
-.mx-club-site .mx-inline-note {
+.mx-booking-site .mx-inline-note {
   background: var(--soft);
   border-color: var(--line);
   color: var(--muted);
   margin: 20px 0 0;
 }
-.mx-club-site .mx-draft-banner {
+.mx-booking-site .mx-draft-banner {
   background: var(--soft);
   color: var(--text);
 }
 @media (hover: hover) and (pointer: fine) {
-  .mx-club-site .mx-site-slots > button:not(:disabled):hover {
+  .mx-booking-site .mx-site-slots > button:not(:disabled):hover {
     border-color: var(--accent);
   }
   .mx-profile-popover button:hover,
@@ -2383,12 +2383,12 @@ button.mx-console-account {
   .mx-week-table table {
     min-width: 850px;
   }
-  .mx-club-site .mx-marketing-header {
+  .mx-booking-site .mx-marketing-header {
     padding: 14px 16px;
     gap: 12px;
     flex-wrap: wrap;
   }
-  .mx-club-site .mx-marketing-header .mx-club-brand {
+  .mx-booking-site .mx-marketing-header .mx-club-brand {
     flex: 1;
   }
   .mx-club-brand strong {
@@ -2397,7 +2397,7 @@ button.mx-console-account {
   .mx-club-logo {
     padding: 8px;
   }
-  .mx-club-site .mx-marketing-header nav {
+  .mx-booking-site .mx-marketing-header nav {
     order: 3;
     width: 100%;
     margin: 0;
@@ -2405,31 +2405,31 @@ button.mx-console-account {
     border-top: 1px solid var(--line);
     gap: 24px;
   }
-  .mx-club-site .mx-marketing-header nav a {
+  .mx-booking-site .mx-marketing-header nav a {
     display: flex;
     padding: 0;
     font-size: 12px;
   }
-  .mx-club-site .mx-hero {
+  .mx-booking-site .mx-hero {
     gap: 24px;
     padding: 28px 0;
   }
-  .mx-club-site .mx-club-grounds {
+  .mx-booking-site .mx-club-grounds {
     padding: 18px;
   }
-  .mx-club-site .mx-club-grounds h2 {
+  .mx-booking-site .mx-club-grounds h2 {
     font-size: 19px;
   }
-  .mx-club-site .mx-site-slots {
+  .mx-booking-site .mx-site-slots {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mx-club-site .mx-site-slots > button {
+  .mx-booking-site .mx-site-slots > button {
     padding: 14px 10px;
   }
-  .mx-club-site .mx-value-grid {
+  .mx-booking-site .mx-value-grid {
     gap: 16px;
   }
-  .mx-club-site .mx-club-hero > .court-picture {
+  .mx-booking-site .mx-club-hero > .court-picture {
     height: 190px;
   }
 }
@@ -2445,7 +2445,7 @@ button.mx-console-account {
   font-size: 16px !important;
   margin: 0 0 16px;
 }
-.mx-club-site .mx-trust svg {
+.mx-booking-site .mx-trust svg {
   color: var(--accent);
 }
 @media (max-width: 700px) {
@@ -2591,7 +2591,7 @@ button.mx-console-account {
   object-fit: contain;
 }
 .mx-console .mixin-primary,
-.mx-club-site .mixin-primary {
+.mx-booking-site .mixin-primary {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -2778,11 +2778,11 @@ button.mx-console-account {
 }
 @media (hover: hover) and (pointer: fine) {
   .mx-console .mixin-primary:hover,
-  .mx-club-site .mixin-primary:hover {
+  .mx-booking-site .mixin-primary:hover {
     background: var(--accent-hover, var(--accent));
   }
   .mx-console .mx-choice:not(:disabled):hover,
-  .mx-club-site .mx-choice:not(:disabled):hover {
+  .mx-booking-site .mx-choice:not(:disabled):hover {
     background: var(--soft);
     border-color: var(--accent);
   }
@@ -2859,7 +2859,7 @@ button.mx-console-account {
   color: var(--on-accent);
   background: var(--accent);
 }
-.mx-console .mixin-embedded .sport-dialog h2 {
+.mx-console .mixin-embedded .discovery-dialog h2 {
   font-size: 18px;
   margin: 0;
 }
@@ -5395,7 +5395,7 @@ button.mx-dashboard-row {
 :root { --mobile-input-size:14px; }
 html[data-mobile-field-size="16"] { --mobile-input-size:16px; }
 @media(max-width:700px) {
- .mx-console input:not([type="checkbox"]):not([type="radio"]),.mx-console select,.mx-console textarea,.mx-entry input,.mx-entry select,.mx-entry textarea,.mx-club-site input:not([type="checkbox"]):not([type="radio"]),.mx-club-site select,.mx-club-site textarea { font-size:var(--mobile-input-size); }
+ .mx-console input:not([type="checkbox"]):not([type="radio"]),.mx-console select,.mx-console textarea,.mx-entry input,.mx-entry select,.mx-entry textarea,.mx-booking-site input:not([type="checkbox"]):not([type="radio"]),.mx-booking-site select,.mx-booking-site textarea { font-size:var(--mobile-input-size); }
 }
 
 /* Club storefront: booking first, saved club theme, shared selectors and date picker. */
@@ -5659,9 +5659,9 @@ html[data-mobile-field-size="16"] { --mobile-input-size:16px; }
 .mx-shopper-profile > button { min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; }
 .mx-shopper-profile .mx-shopper-logout { color:#b42318; background:#dc26260d; border-color:#dc262630; }
 .mx-client-slot-price del { display:block; font-size:11px; font-weight:400; color:var(--muted); }
-.sport-offer-banner { display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--soft); color:var(--accent); font-size:13px; font-weight:500; border:1px solid var(--line); border-radius:8px; }
-.sport-offer-banner .optional-tag { margin-inline-start:auto; color:var(--accent); }
-.mx-client-main > .sport-offer-banner { margin-bottom:20px; }
+.discovery-offer-banner { display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--soft); color:var(--accent); font-size:13px; font-weight:500; border:1px solid var(--line); border-radius:8px; }
+.discovery-offer-banner .optional-tag { margin-inline-start:auto; color:var(--accent); }
+.mx-client-main > .discovery-offer-banner { margin-bottom:20px; }
 @media(max-width:700px) { .mx-torob-offer-banner { flex-wrap:wrap; }.mx-torob-offer-banner > div { flex:1; }.mx-torob-offer-banner > button { margin-inline-start:auto; }.mx-payment-result-actions { display:grid; grid-template-columns:minmax(0,1fr); }.mx-account-tabs { top:-16px; }.mx-client-payable strong { font-size:16px; } }
 .mx-client-gateway .mx-choice,.mx-client-voucher-box > summary { font-size:13px; font-weight:500; }
 .mx-client-gateway .mx-choice { justify-content: flex-start; text-align: start; }
@@ -5755,7 +5755,7 @@ html[data-mobile-field-size="16"] .mx-client-voucher { --mx-checkout-field-size:
 .mx-console[data-theme] :is(.mx-calendar-delete-action,.mx-ground-delete,.mx-week-delete) { color:var(--mx-status-danger-text); background:var(--mx-status-danger-bg); border-color:color-mix(in srgb,var(--mx-status-danger-text) 30%,var(--line)); }
 .mx-discount-value-row > .mx-badge { align-self:center; }
 .mx-client-intro { position:relative; padding:24px; border:1px solid var(--line); background:var(--surface); border-radius:12px; overflow:hidden; }
-.mx-client-intro:has(.sport-ribbon-corner) { padding-inline-end:78px; }.mx-client-intro>.rating{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px;}.mx-client-intro>.rating small{font-size:12px;color:var(--muted);}
+.mx-client-intro:has(.discovery-ribbon-corner) { padding-inline-end:78px; }.mx-client-intro>.rating{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px;}.mx-client-intro>.rating small{font-size:12px;color:var(--muted);}
 .mx-client-reviews-block { grid-column:1/-1; border:1px solid var(--line); border-radius:12px; padding:24px; background:var(--surface); }.mx-client-reviews-block>.mx-club-reviews{margin:0;}
 .mx-reviews-empty { padding:36px 18px; gap:10px; border:0; }.mx-reviews-empty h3{font-size:15px;}.mx-reviews-empty p{margin:0;font-size:13px;line-height:1.9;}
 .mx-booking-extra del { color:var(--muted); font-size:11px; margin-inline-end:8px; }.mx-booking-extra-copy>span{display:flex;flex-wrap:wrap;gap:4px;}
@@ -5771,7 +5771,7 @@ html[data-mobile-field-size="16"] .mx-client-voucher { --mx-checkout-field-size:
 @media(max-width:600px){.mx-panel-loading{padding:18px;}.mx-skeleton-stats{grid-template-columns:1fr 1fr;gap:14px;}.mx-skeleton-columns,.mx-skeleton-cards,.mx-skeleton-form{grid-template-columns:1fr;}.mx-panel-skeleton{gap:18px;}.mx-loading-lab{padding:18px;}}
 @media(prefers-reduced-motion:reduce){.mx-panel-skeleton i,.mx-loading-dots i{animation:none;}}
 .mx-client-intro { margin-block:24px; }.mx-client-intro>.rating{margin-bottom:10px;}
-@media(max-width:600px){.mx-client-intro{margin-block:18px;padding:18px;}.mx-client-intro:has(.sport-ribbon-corner){padding-inline-end:64px;}.mx-client-reviews-block{padding:18px;}}
+@media(max-width:600px){.mx-client-intro{margin-block:18px;padding:18px;}.mx-client-intro:has(.discovery-ribbon-corner){padding-inline-end:64px;}.mx-client-reviews-block{padding:18px;}}
 .mx-client-gallery>.is-photo-ticket { top:12px; right:12px; font-size:12px; max-width:none; }
 .mx-client-reviews-block { grid-column:1; width:100%; min-width:0; }
 .mx-review-item { padding:18px; border:0; border-radius:10px; background:var(--soft); margin-top:16px; }
@@ -5792,14 +5792,14 @@ html[data-mobile-field-size="16"] .mx-client-voucher { --mx-checkout-field-size:
 .mx-connect-view { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:9px 14px; margin-block:12px; font-size:13px; }
 .mx-loading-shell>aside { position:sticky; top:0; height:100dvh; min-height:0; align-self:start; }
 @media(max-width:700px) and (max-height:720px){.ghost-shell-nav{gap:8px;}.ghost-shell-nav>div>.ghost-square{height:32px;width:32px;}.mx-loading-shell>aside{gap:12px;}.ghost-shell-brand>.ghost-square{height:36px;width:36px;}}
-.mx-client-intro-bottom { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px; }.mx-client-intro-bottom>.mx-client-sports{margin:0;}.mx-client-intro-bottom>.sport-installment-badge{margin-inline-start:auto;}
+.mx-client-intro-bottom { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px; }.mx-client-intro-bottom>.mx-client-sports{margin:0;}.mx-client-intro-bottom>.discovery-installment-badge{margin-inline-start:auto;}
 .mx-reviews-module { margin:0; }.mx-reviews-module .mx-panel-title h2 { font-size:20px;margin:0; }.mx-reviews-module>.mx-orders-toolbar{margin-block:20px;}.mx-reviews-module>.mx-review-item{background:var(--surface);border:1px solid var(--line);}.mx-review-owner-actions{align-items:center;}.mx-review-owner-actions>button:first-child{min-width:118px;justify-content:center;}.mx-console[data-theme] .mx-review-report,.mx-console[data-theme] .mx-connect-disconnect { display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;min-width:42px;height:42px;padding:0;color:var(--mx-status-danger-text);background:var(--mx-status-danger-bg);border-color:color-mix(in srgb,var(--mx-status-danger-text) 30%,var(--line)); }.mx-review-report:disabled{opacity:.45;}.mx-review-filter-section{margin:0;padding:0 0 24px;}.mx-review-filter-section+.mx-review-filter-section{border-top:1px solid var(--line);padding-top:24px;}.mx-review-filter-section h3{font-size:14px;margin:0 0 14px;}.mx-review-reply-context{background:var(--soft);padding:16px;border-radius:8px;font-size:13px;}.mx-review-reply-context p{margin:8px 0 0;line-height:1.9;}.mx-review-error{display:grid;gap:14px;justify-items:start;font-size:13px;}.mx-review-message{color:var(--muted);font-size:13px;}.mx-connect-actions{display:flex;align-items:center;gap:10px;margin-block:16px;}.mx-connect-actions .mx-connect-view{margin:0;height:42px;}.ghost-reviews{display:grid;gap:18px;}.ghost-review{display:grid;gap:16px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
 @media(max-width:700px){.mx-console{--mx-nav-item-size:40px;--mx-nav-gap:6px;}.mx-reviews-module .mx-panel-title h2{font-size:18px;}}
 @media(max-width:700px) and (max-height:700px){.mx-console{--mx-nav-item-size:36px;--mx-nav-gap:5px;}}
 @media(max-width:700px) and (max-height:640px){.mx-console{--mx-nav-item-size:32px;--mx-nav-gap:4px;}}
 @media(max-width:700px) and (max-height:540px){.mx-console{--mx-nav-item-size:28px;--mx-nav-gap:2px;}}
-.mx-client-intro:has(.sport-ribbon-corner) .mx-client-intro-bottom { margin-inline-end:-54px; }
-@media(max-width:600px){.mx-client-intro:has(.sport-ribbon-corner) .mx-client-intro-bottom{margin-inline-end:-46px;}}
+.mx-client-intro:has(.discovery-ribbon-corner) .mx-client-intro-bottom { margin-inline-end:-54px; }
+@media(max-width:600px){.mx-client-intro:has(.discovery-ribbon-corner) .mx-client-intro-bottom{margin-inline-end:-46px;}}
 
 /* Shared full-width mobile action rows, including reversible review reports. */
 .mx-review-score-status { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }

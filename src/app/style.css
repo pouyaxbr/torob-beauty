@@ -79,7 +79,7 @@ input::-webkit-search-cancel-button {
 [hidden] {
   display: none !important;
 }
-.sport-app {
+.discovery-app {
   --accent: #d73948;
   --accent-soft: #fff1f2;
   --on-accent: #fff;
@@ -95,7 +95,7 @@ input::-webkit-search-cancel-button {
   color: var(--text);
   min-height: 100vh;
 }
-.sport-app[data-mode="dark"] {
+.discovery-app[data-mode="dark"] {
   --page: #15202b;
   --surface: #212b36;
   --text: #f1f5f9;
@@ -141,7 +141,7 @@ input::-webkit-search-cancel-button {
 .notice-separator {
   opacity: 0.6;
 }
-.sport-header {
+.discovery-header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -153,29 +153,29 @@ input::-webkit-search-cancel-button {
   align-items: center;
   gap: 36px;
 }
-.sport-brand {
+.discovery-brand {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 210px;
 }
-.sport-brand img {
+.discovery-brand img {
   width: 44px;
   height: 44px;
   object-fit: contain;
 }
-.sport-brand strong {
+.discovery-brand strong {
   font-size: 25px;
   letter-spacing: -0.8px;
   color: var(--accent);
   line-height: 1.2;
 }
-.sport-brand strong span {
+.discovery-brand strong span {
   color: var(--text);
   font-size: 20px;
   font-weight: 600;
 }
-.sport-brand small {
+.discovery-brand small {
   display: block;
   font-size: 10px;
   color: var(--muted);
@@ -366,7 +366,7 @@ input::-webkit-search-cancel-button {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-.sport-option {
+.discovery-option {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -386,36 +386,36 @@ input::-webkit-search-cancel-button {
     background 0.15s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sport-option:hover {
+  .discovery-option:hover {
     background: var(--soft);
     border-color: var(--control-line);
   }
 }
-.sport-option.selected {
+.discovery-option.selected {
   border: 1.5px solid var(--accent);
   background: var(--accent-soft);
 }
-.sport-symbol {
+.discovery-symbol {
   height: 49px;
   width: 49px;
   display: grid;
   place-items: center;
   color: var(--text);
 }
-.sport-option.selected .sport-symbol,
-.sport-option.selected strong {
+.discovery-option.selected .discovery-symbol,
+.discovery-option.selected strong {
   color: var(--accent);
 }
-.sport-option strong {
+.discovery-option strong {
   font-size: 13px;
   font-weight: 600;
 }
-.sport-sub {
+.discovery-sub {
   color: var(--muted);
   font-size: 10px;
   min-height: 21px;
 }
-.coming .sport-symbol {
+.coming .discovery-symbol {
   color: var(--muted);
 }
 .soon-label {
@@ -1224,7 +1224,7 @@ fieldset:disabled .date-trigger {
   font-size: 12px;
   min-height: 44px;
 }
-.sport-footer {
+.discovery-footer {
   border-top: 1px solid var(--line);
   margin-top: 28px;
   padding: 24px 0;
@@ -1234,21 +1234,21 @@ fieldset:disabled .date-trigger {
   color: var(--muted);
   font-size: 11px;
 }
-.sport-footer > span {
+.discovery-footer > span {
   font-weight: 700;
   font-size: 14px;
   color: var(--text);
 }
-.sport-footer > a {
+.discovery-footer > a {
   margin-right: auto;
   display: flex;
   gap: 6px;
   align-items: center;
 }
-.sport-footer p {
+.discovery-footer p {
   font-size: 10px;
 }
-.sport-dialog {
+.discovery-dialog {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0;
@@ -1259,11 +1259,11 @@ fieldset:disabled .date-trigger {
   width: 550px;
   box-shadow: 0 22px 70px #0003;
 }
-.sport-dialog::backdrop {
+.discovery-dialog::backdrop {
   background: #14202c80;
   backdrop-filter: blur(3px);
 }
-.sport-dialog[open] {
+.discovery-dialog[open] {
   animation: appear 0.16s ease-out;
 }
 .dialog-title {
@@ -1637,7 +1637,7 @@ fieldset:disabled .date-trigger {
   align-items: center;
   justify-content: space-between;
 }
-.sport-toast {
+.discovery-toast {
   position: fixed;
   z-index: 2000;
   bottom: 24px;
@@ -1653,7 +1653,7 @@ fieldset:disabled .date-trigger {
   gap: 16px;
   font-size: 12px;
 }
-.sport-toast button {
+.discovery-toast button {
   display: grid;
   place-items: center;
   border: 0;
@@ -1731,7 +1731,7 @@ fieldset:disabled .date-trigger {
   .header-inner {
     gap: 22px;
   }
-  .sport-brand {
+  .discovery-brand {
     min-width: 180px;
   }
   .schedule-fields {
@@ -1770,13 +1770,13 @@ fieldset:disabled .date-trigger {
     gap: 18px;
     padding: 18px 20px;
   }
-  .sport-brand {
+  .discovery-brand {
     min-width: 170px;
   }
-  .sport-brand strong {
+  .discovery-brand strong {
     font-size: 23px;
   }
-  .sport-brand strong span {
+  .discovery-brand strong span {
     font-size: 18px;
   }
   .account-button span {
@@ -1799,7 +1799,7 @@ fieldset:disabled .date-trigger {
   .sports-rail {
     gap: 10px;
   }
-  .sport-option {
+  .discovery-option {
     flex-basis: 145px;
     min-height: 132px;
   }
@@ -1891,20 +1891,20 @@ fieldset:disabled .date-trigger {
     flex-wrap: wrap;
     gap: 14px;
   }
-  .sport-brand {
+  .discovery-brand {
     flex: 1;
   }
-  .sport-brand img {
+  .discovery-brand img {
     height: 37px;
     width: 37px;
   }
-  .sport-brand strong {
+  .discovery-brand strong {
     font-size: 23px;
   }
-  .sport-brand strong span {
+  .discovery-brand strong span {
     font-size: 18px;
   }
-  .sport-brand small {
+  .discovery-brand small {
     font-size: 9px;
   }
   .header-actions {
@@ -1983,25 +1983,25 @@ fieldset:disabled .date-trigger {
     padding-bottom: 12px;
     padding-left: 14px;
   }
-  .sport-option {
+  .discovery-option {
     flex: 0 0 116px;
     min-height: 126px;
     padding: 13px 8px;
     gap: 6px;
     border-radius: 8px;
   }
-  .sport-option strong {
+  .discovery-option strong {
     font-size: 11px;
   }
-  .sport-symbol {
+  .discovery-symbol {
     width: 42px;
     height: 42px;
   }
-  .sport-symbol svg {
+  .discovery-symbol svg {
     width: 31px;
     height: 31px;
   }
-  .sport-sub {
+  .discovery-sub {
     font-size: 9px;
   }
   .slider-controls .icon-button {
@@ -2324,22 +2324,22 @@ fieldset:disabled .date-trigger {
     padding: 19px 6px;
     align-items: start;
   }
-  .sport-footer {
+  .discovery-footer {
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 20px;
     padding: 20px 0;
   }
-  .sport-footer > span {
+  .discovery-footer > span {
     font-size: 13px;
   }
-  .sport-footer p {
+  .discovery-footer p {
     font-size: 9px;
   }
-  .sport-footer > a {
+  .discovery-footer > a {
     font-size: 10px;
   }
-  .sport-dialog {
+  .discovery-dialog {
     max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 24px);
     border-radius: 10px;
@@ -2393,7 +2393,7 @@ fieldset:disabled .date-trigger {
   .calendar-grid button {
     height: 38px;
   }
-  .sport-toast {
+  .discovery-toast {
     bottom: 15px;
     left: 15px;
     max-width: calc(100vw - 30px);
@@ -2487,12 +2487,12 @@ fieldset:disabled .date-trigger {
 .wizard-actions .find-button {
   width: auto;
 }
-.sport-option:disabled {
+.discovery-option:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sport-option:disabled:hover {
+  .discovery-option:disabled:hover {
     border-color: var(--line);
     background: var(--surface);
     transform: none;
@@ -3164,11 +3164,11 @@ fieldset:disabled .date-trigger {
     flex-wrap: nowrap;
     gap: 10px;
   }
-  .sport-brand {
+  .discovery-brand {
     min-width: 0;
     flex: 0 1 auto;
   }
-  .sport-brand strong {
+  .discovery-brand strong {
     white-space: nowrap;
   }
   .header-actions {
@@ -3326,7 +3326,7 @@ fieldset:disabled .date-trigger {
   transform: none !important;
   flex-shrink: 0;
 }
-.sport-header.is-sticky {
+.discovery-header.is-sticky {
   position: sticky;
   top: 0;
   z-index: 850;
@@ -3391,10 +3391,10 @@ fieldset:disabled .date-trigger {
   width: 100%;
 }
 .results-section {
-  scroll-margin-top: calc(var(--sport-header-height, 150px) + 20px);
+  scroll-margin-top: calc(var(--discovery-header-height, 150px) + 20px);
 }
 .sticky-discovery {
-  top: calc(var(--sport-header-height, 150px) + 8px);
+  top: calc(var(--discovery-header-height, 150px) + 8px);
   padding: 8px 0;
 }
 .results-title {
@@ -3516,7 +3516,7 @@ fieldset:disabled .date-trigger {
   flex-shrink: 0;
 }
 .venue-card {
-  scroll-margin-top: calc(var(--sport-header-height, 150px) + 125px);
+  scroll-margin-top: calc(var(--discovery-header-height, 150px) + 125px);
 }
 .carousel-footer {
   display: flex;
@@ -3597,7 +3597,7 @@ fieldset:disabled .date-trigger {
 }
 
 /* Spacing scale: 4, 8, 12, 16, 24 and 32px. */
-.sport-app {
+.discovery-app {
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -4249,7 +4249,7 @@ fieldset:disabled .date-trigger {
 /* Filter context stays available only after an active selection. */
 .sticky-discovery.has-selected-filters {
   position: sticky;
-  top: calc(var(--sport-header-height, 150px) + 8px);
+  top: calc(var(--discovery-header-height, 150px) + 8px);
   z-index: 20;
   isolation: isolate;
 }
@@ -4569,7 +4569,7 @@ fieldset:disabled .date-trigger {
   min-height: 18px;
   width: 18px;
 }
-.mixin-main button:not(.sport-dialog button):not(.booking-date-nav button):not(.mx-session-panel button) {
+.mixin-main button:not(.discovery-dialog button):not(.booking-date-nav button):not(.mx-session-panel button) {
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 8px;
@@ -4774,7 +4774,7 @@ fieldset:disabled .date-trigger {
   align-items: center;
   gap: 6px;
 }
-.breadcrumb-sport-icon {
+.breadcrumb-discovery-icon {
   width: 1em;
   height: 1em;
   color: currentColor;
@@ -4784,7 +4784,7 @@ fieldset:disabled .date-trigger {
   gap: 8px;
   justify-content: flex-start;
 }
-.sport-option,
+.discovery-option,
 .service-options button,
 .quick-chip,
 .court-choice,
@@ -4813,7 +4813,7 @@ fieldset:disabled .date-trigger {
 }
 
 /* Header controls share a 42px outline height in every viewport. */
-.sport-header .account-button,
+.discovery-header .account-button,
 .header-discovery .booking-date-nav {
   height: 42px;
   min-height: 42px;
@@ -4828,7 +4828,7 @@ fieldset:disabled .date-trigger {
 }
 
 /* Keep the same header available during every onboarding step. */
-.sport-header {
+.discovery-header {
   position: sticky;
   top: 0;
   z-index: 850;
@@ -4900,23 +4900,6 @@ fieldset:disabled .date-trigger {
   color: var(--muted);
   font-size: 13px;
 }
-.mixin-unlock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-.mixin-unlock label {
-  display: grid;
-  gap: 8px;
-  flex: 1;
-  min-width: 220px;
-}
-.mixin-unlock small {
-  flex-basis: 100%;
-  color: #64748b;
-  font-size: 12px;
-}
 /* Availability is separated from the calendar footer by one consistent spacing unit. */
 .calendar-availability {
   margin: 8px 20px 16px;
@@ -4968,11 +4951,11 @@ fieldset:disabled .date-trigger {
 }
 
 /* The middle column is the actual space between the brand and account controls. */
-.sport-header.is-sticky {
+.discovery-header.is-sticky {
   display: block;
   overflow-anchor: none;
 }
-.sport-header .header-inner {
+.discovery-header .header-inner {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   gap: 12px 24px;
@@ -4980,18 +4963,18 @@ fieldset:disabled .date-trigger {
   width: 100%;
   box-sizing: border-box;
 }
-.sport-header .sport-brand {
+.discovery-header .discovery-brand {
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
   width: max-content;
 }
-.sport-header .header-actions {
+.discovery-header .header-actions {
   grid-column: 3;
   grid-row: 1;
   margin: 0;
 }
-.sport-header .header-inner > .header-discovery {
+.discovery-header .header-inner > .header-discovery {
   grid-column: 1 / -1;
   grid-row: 2;
   width: 100%;
@@ -5000,7 +4983,7 @@ fieldset:disabled .date-trigger {
   margin: 0;
   min-width: 0;
 }
-.sport-header .header-discovery .search-summary {
+.discovery-header .header-discovery .search-summary {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -5008,13 +4991,13 @@ fieldset:disabled .date-trigger {
   padding: 0;
   margin: 0;
 }
-.sport-header .header-discovery .summary-choices {
+.discovery-header .header-discovery .summary-choices {
   width: max-content;
   align-self: flex-start;
   gap: 7px;
   white-space: nowrap;
 }
-.sport-header .header-discovery .booking-date-nav {
+.discovery-header .header-discovery .booking-date-nav {
   display: grid;
   grid-template-columns: var(--date-side-width, 54px) minmax(0, 1fr) var(
       --date-side-width,
@@ -5028,67 +5011,67 @@ fieldset:disabled .date-trigger {
   gap: 8px;
   height: 42px;
 }
-.sport-header .header-discovery .date-trigger {
+.discovery-header .header-discovery .date-trigger {
   width: 100%;
   min-width: 0;
   justify-content: center;
   gap: 6px;
 }
-.sport-header .header-discovery .date-neighbor:first-child {
+.discovery-header .header-discovery .date-neighbor:first-child {
   justify-self: start;
 }
-.sport-header .header-discovery .date-neighbor:last-child {
+.discovery-header .header-discovery .date-neighbor:last-child {
   justify-self: end;
 }
-.sport-header .header-discovery .date-neighbor {
+.discovery-header .header-discovery .date-neighbor {
   min-width: 22px;
   gap: 4px;
   font-size: 11px;
 }
-.sport-header .header-discovery .date-trigger > span {
+.discovery-header .header-discovery .date-trigger > span {
   font-size: 12px;
 }
-.sport-header .header-discovery .date-neighbor-label {
+.discovery-header .header-discovery .date-neighbor-label {
   display: inline-block;
   max-width: calc(60px * var(--neighbor-reveal, 1));
   opacity: var(--neighbor-reveal, 1);
   overflow: hidden;
 }
-.sport-header .header-discovery .date-weekday {
+.discovery-header .header-discovery .date-weekday {
   max-width: calc(90px * var(--weekday-reveal, 1));
   margin-inline-end: calc(4px * var(--weekday-reveal, 1));
   opacity: var(--weekday-reveal, 1);
   overflow: hidden;
 }
-.sport-header.is-inline-ribbon .header-inner > .header-discovery {
+.discovery-header.is-inline-ribbon .header-inner > .header-discovery {
   grid-column: 2;
   grid-row: 1;
 }
-.sport-header.is-inline-ribbon .header-discovery .search-summary {
+.discovery-header.is-inline-ribbon .header-discovery .search-summary {
   flex-direction: row;
   justify-content: center;
   align-items: center;
   gap: var(--ribbon-group-gap, 16px);
 }
-.sport-header.is-inline-ribbon .header-discovery .summary-choices {
+.discovery-header.is-inline-ribbon .header-discovery .summary-choices {
   align-self: center;
 }
-.sport-header.is-inline-ribbon .header-discovery .booking-date-nav {
+.discovery-header.is-inline-ribbon .header-discovery .booking-date-nav {
   width: var(--date-width);
   flex: 0 0 var(--date-width);
 }
-.sport-header.has-adaptive-ribbon .header-discovery .search-summary {
+.discovery-header.has-adaptive-ribbon .header-discovery .search-summary {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: var(--ribbon-group-gap, 16px);
 }
-.sport-header.has-adaptive-ribbon .summary-choices {
+.discovery-header.has-adaptive-ribbon .summary-choices {
   position: static;
   align-self: center;
 }
-.sport-header.has-adaptive-ribbon .header-discovery .booking-date-nav {
+.discovery-header.has-adaptive-ribbon .header-discovery .booking-date-nav {
   position: static;
   width: var(--date-width);
   flex: 0 0 var(--date-width);
@@ -5099,7 +5082,7 @@ fieldset:disabled .date-trigger {
   overflow-anchor: none;
 }
 @media (max-width: 600px) {
-  .sport-header .header-inner {
+  .discovery-header .header-inner {
     padding: 12px 16px;
     column-gap: 16px;
   }
@@ -5346,83 +5329,75 @@ fieldset:disabled .date-trigger {
     padding: 16px;
   }
 }
-.venue-card > .sport-offer-banner { margin:0 0 16px; }
+.venue-card > .discovery-offer-banner { margin:0 0 16px; }
 .card-start-price > del { display:block; color:var(--muted); font-size:12px; font-weight:400; }
 
 /* Promotional ribbon stays inside the card, clear of the title and actions. */
 .venue-card { position:relative; }
-.sport-ribbon-corner { position:absolute; inset:0 auto auto 0; width:112px; height:112px; overflow:hidden; pointer-events:none; border-start-end-radius:inherit; z-index:1; }
-.sport-discount-ribbon { position:absolute; top:24px; left:-38px; width:164px; height:30px; display:flex; align-items:center; justify-content:center; gap:5px; transform:rotate(-45deg); background:color-mix(in srgb,#d73948 var(--offer-strength),#682530); color:#fff; font-size:12px; font-weight:700; box-shadow:0 2px 5px #0002; }
-.venue-card:has(.sport-ribbon-corner) .card-heading { padding-inline-end:44px; }
-.sport-court-photo { display:block; width:100%; height:100%; object-fit:cover; }
-.selected-court-picture > .sport-court-photo { aspect-ratio:1.5; height:auto; }
-.court-thumbnails .sport-court-photo { aspect-ratio:1.5; }
+.discovery-ribbon-corner { position:absolute; inset:0 auto auto 0; width:112px; height:112px; overflow:hidden; pointer-events:none; border-start-end-radius:inherit; z-index:1; }
+.discovery-discount-ribbon { position:absolute; top:24px; left:-38px; width:164px; height:30px; display:flex; align-items:center; justify-content:center; gap:5px; transform:rotate(-45deg); background:color-mix(in srgb,#d73948 var(--offer-strength),#682530); color:#fff; font-size:12px; font-weight:700; box-shadow:0 2px 5px #0002; }
+.venue-card:has(.discovery-ribbon-corner) .card-heading { padding-inline-end:44px; }
+.discovery-court-photo { display:block; width:100%; height:100%; object-fit:cover; }
+.selected-court-picture > .discovery-court-photo { aspect-ratio:1.5; height:auto; }
+.court-thumbnails .discovery-court-photo { aspect-ratio:1.5; }
 
-.sport-discount-ribbon { background:color-mix(in srgb,#d73948 var(--offer-strength),transparent); box-shadow:0 2px 5px #0002; text-shadow:0 1px 2px #57101d88; }
+.discovery-discount-ribbon { background:color-mix(in srgb,#d73948 var(--offer-strength),transparent); box-shadow:0 2px 5px #0002; text-shadow:0 1px 2px #57101d88; }
 /* Pale ribbons keep their label readable rather than fading text with the background. */
-.sport-ribbon-corner { isolation:isolate; }
-.sport-discount-ribbon::before { content:""; position:absolute; inset:0; background:#7d1622; opacity:.12; z-index:-1; }
-.sport-installment-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; color:var(--text); background:var(--soft); font-size:12px; font-weight:500; }
-.sport-installment-badge small { font-size:11px; color:var(--muted); }
-.sport-slot-original { display:block; color:var(--muted); font-size:11px; font-weight:400; }
-.sport-reviews-disclosure { margin-block:16px; font-size:13px; }
-.sport-reviews-disclosure > summary { cursor:pointer; color:var(--accent); }
-.sport-offers-lab { min-height:100dvh; padding:32px; }
-.sport-offers-lab > header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
-.sport-offers-lab h1 { font-size:20px; margin:0; }.sport-offers-lab header p { color:var(--muted); font-size:13px; }
-.sport-offers-examples { display:grid; gap:24px; max-width:920px; margin:auto; }.sport-offers-examples .card-heading h3 { margin:0; font-size:16px; }
-@media(max-width:600px){.sport-offers-lab{padding:18px;}.sport-offers-lab>header{align-items:flex-start;flex-direction:column;}.sport-offers-lab h1{font-size:18px;}}
-.sport-discount-ribbon { color:var(--ribbon-ink,#fff); text-shadow:none; }
-[data-mode="dark"] .sport-discount-ribbon { color:#fff; }
+.discovery-ribbon-corner { isolation:isolate; }
+.discovery-discount-ribbon::before { content:""; position:absolute; inset:0; background:#7d1622; opacity:.12; z-index:-1; }
+.discovery-installment-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; color:var(--text); background:var(--soft); font-size:12px; font-weight:500; }
+.discovery-installment-badge small { font-size:11px; color:var(--muted); }
+.discovery-slot-original { display:block; color:var(--muted); font-size:11px; font-weight:400; }
+.discovery-reviews-disclosure { margin-block:16px; font-size:13px; }
+.discovery-reviews-disclosure > summary { cursor:pointer; color:var(--accent); }
+.discovery-discount-ribbon { color:var(--ribbon-ink,#fff); text-shadow:none; }
+[data-mode="dark"] .discovery-discount-ribbon { color:#fff; }
 .mx-review-order-prompt { margin-inline-start:auto; color:var(--accent); font-size:12px; }
 .detail-slots button > small { font-size:11px; font-weight:400; color:var(--muted); }
 
 /* One Torob red for all discount tiers. */
-.sport-discount-ribbon,[data-mode="dark"] .sport-discount-ribbon { background:#d73948; color:#fff; text-shadow:none; }
-.sport-discount-ribbon::before { display:none; }
-.sport-card-signals { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }.sport-card-signals .sport-installment-badge{padding:2px 6px;font-size:11px;}.sport-card-signals .sport-installment-badge svg{width:14px;height:14px;}
-.venue-dialog>.sport-detail-tabs.mx-account-tabs { flex:0 0 auto; position:static; margin:0; padding:0 24px; background:var(--surface); border-bottom:1px solid var(--line); top:auto; z-index:4; }
-.sport-detail-tabs>button { display:flex; align-items:center; justify-content:center; min-height:48px; font-size:14px; }
-.sport-service-original { color:var(--muted); font-size:11px; display:block; }
-@media(max-width:600px){.venue-dialog>.sport-detail-tabs.mx-account-tabs{padding-inline:18px;}}
+.discovery-discount-ribbon,[data-mode="dark"] .discovery-discount-ribbon { background:#d73948; color:#fff; text-shadow:none; }
+.discovery-discount-ribbon::before { display:none; }
+.discovery-card-signals { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }.discovery-card-signals .discovery-installment-badge{padding:2px 6px;font-size:11px;}.discovery-card-signals .discovery-installment-badge svg{width:14px;height:14px;}
+.venue-dialog>.discovery-detail-tabs.mx-account-tabs { flex:0 0 auto; position:static; margin:0; padding:0 24px; background:var(--surface); border-bottom:1px solid var(--line); top:auto; z-index:4; }
+.discovery-detail-tabs>button { display:flex; align-items:center; justify-content:center; min-height:48px; font-size:14px; }
+.discovery-service-original { color:var(--muted); font-size:11px; display:block; }
+@media(max-width:600px){.venue-dialog>.discovery-detail-tabs.mx-account-tabs{padding-inline:18px;}}
 
 /* A small contrasting ticket sits on the photograph, independent of the discount ribbon. */
 .venue-picture { position:relative; overflow:hidden; }
-.sport-installment-badge.is-photo-ticket { position:absolute; inset:10px 10px auto auto; z-index:2; display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:calc(100% - 16px); padding:7px 10px; border:0; border-radius:4px; background:#115e59; color:#fff; font-size:11px; font-weight:600; line-height:1.6; white-space:nowrap; pointer-events:none; filter:drop-shadow(0 2px 3px #0004); clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 3px) 50%,100% 65%,100% 100%,0 100%,0 65%,3px 50%,0 35%); }
+.discovery-installment-badge.is-photo-ticket { position:absolute; inset:10px 10px auto auto; z-index:2; display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:calc(100% - 16px); padding:7px 10px; border:0; border-radius:4px; background:#115e59; color:#fff; font-size:11px; font-weight:600; line-height:1.6; white-space:nowrap; pointer-events:none; filter:drop-shadow(0 2px 3px #0004); clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 3px) 50%,100% 65%,100% 100%,0 100%,0 65%,3px 50%,0 35%); }
 .is-photo-ticket svg { border-inline-end:1px dashed #fff8; padding-inline-end:5px; box-sizing:content-box; flex-shrink:0; width:14px;height:14px; }
 @media(max-width:600px){.venue-picture .is-photo-ticket { inset:8px auto auto 50%; transform:translateX(-50%); padding:5px 6px; gap:4px; font-size:10px; max-width:calc(100% - 8px); }.venue-picture .is-photo-ticket svg{width:12px;height:12px;padding-inline-end:4px;}}
-.sport-footer.sport-footer-expanded { display:block; margin-top:48px; padding:28px 0 0; border-top:1px solid var(--line); color:var(--text); text-align:right; }
-.sport-footer-top,.sport-footer-brand { display:flex; align-items:center; gap:14px; }.sport-footer-top{justify-content:space-between;gap:24px;margin-bottom:28px;}.sport-footer-brand>span{flex:0 0 48px;}.sport-footer-brand img{display:block;}.sport-footer-brand .footer-brand-dark{display:none;}[data-mode="dark"] .sport-footer-brand .footer-brand-light{display:none;}[data-mode="dark"] .sport-footer-brand .footer-brand-dark{display:block;}.sport-footer-brand strong{font-size:20px;line-height:1.6;font-weight:750;}.sport-footer-brand p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.9;}.sport-footer .sport-footer-parent{font-size:13px;white-space:nowrap;}
-.sport-footer-columns{display:grid;grid-template-columns:1fr 1fr minmax(280px,1.4fr);gap:40px;}.sport-footer-columns h3{margin:0 0 14px;font-size:14px;font-weight:600;line-height:1.8;}.sport-footer-columns nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;}.sport-footer-columns nav h3{margin-bottom:4px;}.sport-footer-columns nav a,.sport-footer-columns nav button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;line-height:1.8;background:none;border:0;padding:0;color:var(--muted);text-align:right;}.sport-footer-columns nav svg{flex-shrink:0;}.sport-footer-builder{display:flex;align-items:flex-start;gap:14px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--soft);}.sport-footer-builder-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);border-radius:8px;color:var(--accent);background:var(--surface);}.sport-footer-builder h3{margin-bottom:6px;}.sport-footer-builder p{font-size:13px;line-height:2;margin:0 0 16px;color:var(--muted);}.sport-footer .sport-footer-builder-cta{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:600;}.sport-footer-bottom{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding:18px 0;color:var(--muted);font-size:11px;}
-@media(hover:hover) and (pointer:fine){.sport-footer-columns nav a:hover,.sport-footer-columns nav button:hover{color:var(--accent);}}
-@media(max-width:760px){.sport-footer-columns{grid-template-columns:1fr 1fr;gap:28px 20px;}.sport-footer-builder{grid-column:1/-1;}.sport-footer-top{align-items:flex-start;}.sport-footer-brand strong{font-size:18px;}.sport-footer-brand p{font-size:12px;}.sport-footer-brand{gap:10px;}.sport-footer-brand>span{flex-basis:36px;}.sport-footer-brand img{width:36px;height:36px;}.sport-footer.sport-footer-expanded{margin-top:32px;padding-top:24px;}.sport-footer-bottom{font-size:11px;gap:8px;}}
+.discovery-footer.discovery-footer-expanded { display:block; margin-top:48px; padding:28px 0 0; border-top:1px solid var(--line); color:var(--text); text-align:right; }
+.discovery-footer-top,.discovery-footer-brand { display:flex; align-items:center; gap:14px; }.discovery-footer-top{justify-content:space-between;gap:24px;margin-bottom:28px;}.discovery-footer-brand>span{flex:0 0 48px;}.discovery-footer-brand img{display:block;}.discovery-footer-brand .footer-brand-dark{display:none;}[data-mode="dark"] .discovery-footer-brand .footer-brand-light{display:none;}[data-mode="dark"] .discovery-footer-brand .footer-brand-dark{display:block;}.discovery-footer-brand strong{font-size:20px;line-height:1.6;font-weight:750;}.discovery-footer-brand p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.9;}.discovery-footer .discovery-footer-parent{font-size:13px;white-space:nowrap;}
+.discovery-footer-columns{display:grid;grid-template-columns:1fr 1fr minmax(280px,1.4fr);gap:40px;}.discovery-footer-columns h3{margin:0 0 14px;font-size:14px;font-weight:600;line-height:1.8;}.discovery-footer-columns nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;}.discovery-footer-columns nav h3{margin-bottom:4px;}.discovery-footer-columns nav a,.discovery-footer-columns nav button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;line-height:1.8;background:none;border:0;padding:0;color:var(--muted);text-align:right;}.discovery-footer-columns nav svg{flex-shrink:0;}.discovery-footer-builder{display:flex;align-items:flex-start;gap:14px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--soft);}.discovery-footer-builder-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);border-radius:8px;color:var(--accent);background:var(--surface);}.discovery-footer-builder h3{margin-bottom:6px;}.discovery-footer-builder p{font-size:13px;line-height:2;margin:0 0 16px;color:var(--muted);}.discovery-footer .discovery-footer-builder-cta{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:600;}.discovery-footer-bottom{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding:18px 0;color:var(--muted);font-size:11px;}
+@media(hover:hover) and (pointer:fine){.discovery-footer-columns nav a:hover,.discovery-footer-columns nav button:hover{color:var(--accent);}}
+@media(max-width:760px){.discovery-footer-columns{grid-template-columns:1fr 1fr;gap:28px 20px;}.discovery-footer-builder{grid-column:1/-1;}.discovery-footer-top{align-items:flex-start;}.discovery-footer-brand strong{font-size:18px;}.discovery-footer-brand p{font-size:12px;}.discovery-footer-brand{gap:10px;}.discovery-footer-brand>span{flex-basis:36px;}.discovery-footer-brand img{width:36px;height:36px;}.discovery-footer.discovery-footer-expanded{margin-top:32px;padding-top:24px;}.discovery-footer-bottom{font-size:11px;gap:8px;}}
 /* The ticket and booking action remain on one line, with a fixed gap. */
 .card-booking-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex:0 0 auto; min-width:0; font-size:13px; }
 .card-booking-actions>button { flex:0 0 auto; width:auto; height:42px; min-height:42px; white-space:nowrap; font-size:inherit; line-height:1.6; }
 .card-booking-actions>button>svg { width:16px; height:16px; flex-shrink:0; }
-.sport-installment-badge { display:inline-flex; justify-content:center; height:42px; min-height:42px; padding:0 12px; gap:0; background:#202938; color:#fff; border:1px solid #202938; line-height:1.6; white-space:nowrap; flex:0 0 auto; font-size:13px; cursor:pointer; }
-[data-mode="dark"] .sport-installment-badge,[data-theme="dark"] .sport-installment-badge { background:#f1f5f9; color:#182231; border-color:#f1f5f9; }
-.sport-installment-badge>svg { width:16px; height:16px; flex-shrink:0; }
-.sport-installment-label { display:grid; grid-template-columns:0fr; opacity:0; transition:grid-template-columns .18s ease,opacity .18s ease,margin .18s ease; margin-inline-start:0; }
-.sport-installment-label>span { overflow:hidden; }
-.sport-installment-badge[aria-expanded="true"] .sport-installment-label { grid-template-columns:1fr; opacity:1; margin-inline-start:7px; }
-.sport-installment-badge:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.discovery-installment-badge { display:inline-flex; justify-content:center; height:42px; min-height:42px; padding:0 12px; gap:0; background:#202938; color:#fff; border:1px solid #202938; line-height:1.6; white-space:nowrap; flex:0 0 auto; font-size:13px; cursor:pointer; }
+[data-mode="dark"] .discovery-installment-badge,[data-theme="dark"] .discovery-installment-badge { background:#f1f5f9; color:#182231; border-color:#f1f5f9; }
+.discovery-installment-badge>svg { width:16px; height:16px; flex-shrink:0; }
+.discovery-installment-label { display:grid; grid-template-columns:0fr; opacity:0; transition:grid-template-columns .18s ease,opacity .18s ease,margin .18s ease; margin-inline-start:0; }
+.discovery-installment-label>span { overflow:hidden; }
+.discovery-installment-badge[aria-expanded="true"] .discovery-installment-label { grid-template-columns:1fr; opacity:1; margin-inline-start:7px; }
+.discovery-installment-badge:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .card-booking-footer:has(.card-booking-actions) { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; }
 .card-booking-actions { margin-inline-start:auto; }
-@media(prefers-reduced-motion:reduce){.sport-installment-label{transition:none;}}
-.sport-footer-brand .footer-brand-mark { display:block; filter:none; }
-.sport-footer.sport-footer-expanded { padding-bottom:28px; }
+@media(prefers-reduced-motion:reduce){.discovery-installment-label{transition:none;}}
+.discovery-footer-brand .footer-brand-mark { display:block; filter:none; }
+.discovery-footer.discovery-footer-expanded { padding-bottom:28px; }
 
-[data-mode="dark"] .sport-footer-brand .footer-brand-mark { filter:brightness(0) invert(1); }
- .sport-installment-badge { clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 3px) 50%,100% 65%,100% 100%,0 100%,0 65%,3px 50%,0 35%); }
+[data-mode="dark"] .discovery-footer-brand .footer-brand-mark { filter:brightness(0) invert(1); }
+ .discovery-installment-badge { clip-path:polygon(0 0,100% 0,100% 35%,calc(100% - 3px) 50%,100% 65%,100% 100%,0 100%,0 65%,3px 50%,0 35%); }
 
-.external-offers{display:grid;gap:16px;text-align:right;}.external-offers-note{font-size:13px;color:var(--muted);line-height:1.9;margin:0;}.external-offer{display:grid;gap:12px;border:1px solid var(--line);background:var(--soft);padding:16px;border-radius:10px;}.external-offer header,.external-offer-price{display:flex;align-items:center;justify-content:space-between;gap:12px;}.external-offer header strong{font-size:15px;}.external-offer>p{margin:0;font-size:13px;line-height:1.9;}.external-offer small{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}.external-offer-price{font-size:12px;}.external-offer-price strong{font-size:15px;}.external-offer>.primary-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;text-decoration:none;font-size:13px;}.sport-card-signals>small{font-size:11px;color:var(--muted);}
+.discovery-card-signals>small{font-size:11px;color:var(--muted);}
 [data-mode="dark"] .handoff-route>img{filter:brightness(0) invert(1);}
-/* External calendars inform the choice; only the source can confirm availability. */
-.external-preview{display:grid;gap:24px}.external-preview section{display:grid;gap:12px}.external-preview h3{margin:0;font-size:16px;font-weight:700}.external-preview p{margin:0}.external-slot-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.external-slot{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:var(--soft)}.external-slot strong{font-size:17px}.external-slot span{font-size:14px}.external-slot small{font-size:12px;color:var(--muted)}.external-service-list{border-radius:12px;background:var(--soft);padding:16px;display:grid;gap:16px}.external-service-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}.external-preview-gallery{position:relative}.external-preview-gallery img{width:100%;height:220px;object-fit:cover;border-radius:12px}.external-preview-gallery>div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:12px}.external-preview blockquote{margin:0;border-radius:12px;padding:16px;background:var(--soft);font-size:14px}.external-preview blockquote small{display:block;margin-top:8px;color:var(--muted)}
 .crawler-lab{max-width:1000px;margin:32px auto;padding:24px;color:#1e293b}.crawler-lab h1{font-size:24px}.crawler-lab form{display:grid;gap:12px;margin:24px 0}.crawler-lab input{height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:16px}.crawler-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:20px;border:1px solid #cbd5e1;border-radius:12px;font-size:13px;line-height:1.8;text-align:left}.crawler-lab .primary-button{background:#d73948;color:white;min-height:44px;border:0;border-radius:10px}
 
-.external-preview .court-selection{margin:0}.external-preview .court-facts:empty{display:none}
 .external-booking-footer .primary-button {
   width: 100%;
 }
@@ -5450,21 +5425,21 @@ fieldset:disabled .date-trigger {
   flex-shrink: 0;
 }
 /* A paired illustration keeps its own canvas instead of inheriting the mobile glyph width. */
-.beauty-app .sport-symbol { width:64px; height:49px; }
-.beauty-app .sport-symbol .beauty-category-icon.is-paired { width:64px; height:46px; max-width:none; }
+.beauty-app .discovery-symbol { width:64px; height:49px; }
+.beauty-app .discovery-symbol .beauty-category-icon.is-paired { width:64px; height:46px; max-width:none; }
 
 /* Layered category illustrations: large base + small foreground, theme-aware separation. */
 .beauty-category-icon {
   --category-cutout:var(--surface);
   --category-tint:color-mix(in srgb,var(--category-accent) 32%,var(--category-cutout));
 }
-.beauty-app .sport-option.selected .beauty-category-icon { --category-cutout:var(--accent-soft); }
+.beauty-app .discovery-option.selected .beauty-category-icon { --category-cutout:var(--accent-soft); }
 @media (hover:hover) and (pointer:fine) {
-  .beauty-app .sport-option:hover:not(.selected) .beauty-category-icon { --category-cutout:var(--soft); }
+  .beauty-app .discovery-option:hover:not(.selected) .beauty-category-icon { --category-cutout:var(--soft); }
 }
 
 /* Beauty-only content; shared controls keep the Sport styles unchanged. */
-.beauty-app .sport-symbol .beauty-category-icon {width:40px;height:40px;}
+.beauty-app .discovery-symbol .beauty-category-icon {width:40px;height:40px;}
 .beauty-results .beauty-venue-picture {display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--text);}
 .beauty-venue-picture .beauty-category-icon {width:46px;height:46px;}
 .beauty-salon-cover {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:180px;border-radius:12px;background:var(--soft);color:var(--muted);margin-bottom:20px;}

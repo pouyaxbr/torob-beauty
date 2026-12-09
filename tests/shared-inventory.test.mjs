@@ -6,11 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { createInventoryStore } from "../src/lib/server/inventory-store.ts";
-import { applyInventoryAction } from "../src/lib/sport/inventory-actions.ts";
+import { applyInventoryAction } from "../src/lib/booking/inventory-actions.ts";
 import {
   initialInventory,
   managedSlots,
-} from "../src/lib/sport/demo-inventory.ts";
+} from "../src/lib/booking/demo-inventory.ts";
 const venue = initialInventory.venues.find((v) => v.id === "sarv");
 const court = venue.courts[0];
 const date = "2026-12-01";

@@ -1,4 +1,4 @@
-import {robotsAllowed} from '../crawler/runner.ts';
+import {robotsAllowed} from './robots.ts';
 import {discoverProfiles,parseListing,parseProfile} from './parse.ts';
 import {mergeSalons} from './normalize.ts';
 import type {BeautySource,CrawlReport,SalonObservation} from './model.ts';

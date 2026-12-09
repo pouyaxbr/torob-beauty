@@ -1,16 +1,16 @@
 "use client";
 import { useState } from "react";
-import type { Venue } from "../../lib/sport/catalog";
-import { number, price } from "../../lib/sport/catalog";
+import type { Venue } from "../../lib/booking/catalog";
+import { number, price } from "../../lib/booking/catalog";
 import { beautySetup, beautyServiceOptions, type BeautyOffering } from "../../lib/beauty/mixin";
-import {weekdays} from "../../lib/sport/club-calendar";
+import {weekdays} from "../../lib/booking/calendar";
 import { categories, availableForNewSetup, serviceLabelForAudience, type Audience } from "../../lib/beauty/catalog";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
 import { Choice, NumberInput, TimeInput } from "./controls";
 import { nailOptionsFor } from "../../lib/beauty/nail-extras";
 import ServiceAddOns from "./service-add-ons";
 import Modal, { ConfirmDialog, FormActions } from "./modal";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import CategoryIcon from "../beauty/category-icon";
 // Reuses the existing service cards and modal controls.
 export default function BeautyServices({

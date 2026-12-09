@@ -5,12 +5,12 @@ import {
   ProductSkeleton,
   ResultsSkeleton,
   SummarySkeleton,
-} from "../../../components/sport/loading";
+} from "../../../components/discovery/loading";
 export default function LoadingPreview() {
   const [dark, setDark] = useState(false);
   return (
     <main
-      className="sport-app loading-preview"
+      className="discovery-app loading-preview"
       data-mode={dark ? "dark" : "light"}
       dir="rtl"
     >

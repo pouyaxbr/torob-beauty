@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useId } from "react";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 export default function OrderMenu({
   orderNumber,
   editable,

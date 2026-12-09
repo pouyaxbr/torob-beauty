@@ -4,7 +4,7 @@ import {
   calendarMonth,
   persianDate,
   shiftDate,
-} from "../src/lib/sport/catalog.ts";
+} from "../src/lib/booking/catalog.ts";
 
 test("Persian calendar preserves leap day and crosses Nowruz correctly", () => {
   assert.deepEqual(persianDate("2025-03-20"), {
@@ -27,7 +27,7 @@ test("calendar rows start on Saturday and every displayed day belongs to its mon
 });
 
 test("changing the time filter never changes the price or availability of a slot", async () => {
-  const { slotsFor, venues } = await import("../src/lib/sport/catalog.ts");
+  const { slotsFor, venues } = await import("../src/lib/booking/catalog.ts");
   for (const venue of venues.filter((v) => v.connection !== "contact")) {
     const all = slotsFor(venue, "2026-12-01", "tennis", "all");
     for (const range of ["morning", "afternoon", "evening"]) {

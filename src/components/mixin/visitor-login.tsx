@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Modal from "./modal";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 
 export type Visitor = { id: string; name: string };
 

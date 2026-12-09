@@ -1,7 +1,7 @@
 import { quoteNailExtras } from "./nail-extras.ts";
-import type { Venue, Court } from "../sport/catalog.ts";
-import type { DemoInventory, ManagedSlot } from "../sport/demo-inventory.ts";
-import { bookingDateAllowed, slotHasStarted, todayTehran } from "../sport/club-calendar.ts";
+import type { Venue, Court } from "../booking/catalog.ts";
+import type { DemoInventory, ManagedSlot } from "../booking/demo-inventory.ts";
+import { bookingDateAllowed, slotHasStarted, todayTehran } from "../booking/calendar.ts";
 import { beautySetup, beautyServiceOptions } from "./mixin.ts";
 
 // UI adapter: keeps the existing calendar, order and payment components.

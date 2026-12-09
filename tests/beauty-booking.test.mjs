@@ -2,11 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
-import {initialInventory,managedSlots} from '../src/lib/sport/demo-inventory.ts';
-import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
-import {todayTehran,rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';
+import {initialInventory,managedSlots} from '../src/lib/booking/demo-inventory.ts';
+import {applyInventoryAction} from '../src/lib/booking/inventory-actions.ts';
+import {todayTehran,rollingCalendarDates} from '../src/lib/booking/calendar.ts';
 import {beautyPanelData,beautyResourceId,beautySlots,beautyVenue} from '../src/lib/beauty/appointments.ts';
-import {venueOrders} from '../src/lib/sport/orders.ts';
+import {venueOrders} from '../src/lib/booking/orders.ts';
 import {createInventoryStore} from '../src/lib/server/inventory-store.ts';
 function fixture(){
  const source=initialInventory.venues.find(v=>v.connection==='mixin'),dates=rollingCalendarDates(30),staffId='staff-'+randomUUID();

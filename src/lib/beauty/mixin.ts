@@ -4,7 +4,7 @@ import {
   validateWeeklyProgram,
   validDate,
   type WeeklySlot,
-} from "../sport/club-calendar.ts";
+} from "../booking/calendar.ts";
 export type BeautyStaff = { id: string; name: string; active: boolean };
 export type BeautyCalendar = {
   id: string;

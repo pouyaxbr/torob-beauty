@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { number } from "../../lib/sport/catalog";
+import { number } from "../../lib/booking/catalog";
 import { RatingSummary } from "../mixin/review-feed";
 
 type PlacesResult = {

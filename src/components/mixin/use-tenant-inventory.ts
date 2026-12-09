@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   InventoryAction,
   InventorySnapshot,
-} from "../../lib/sport/inventory-actions";
-import type { MixinAccount } from "../../lib/sport/mixin-model";
-import { initialInventory } from "../../lib/sport/demo-inventory";
+} from "../../lib/booking/inventory-actions";
+import type { MixinAccount } from "../../lib/booking/mixin-model";
+import { initialInventory } from "../../lib/booking/demo-inventory";
 export function useTenantInventory() {
   const [state, setState] = useState({
     ...({

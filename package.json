@@ -11,11 +11,7 @@
     "test:deployment": "node scripts/check-deployment.mjs",
     "dev:design": "node scripts/dev-design.mjs",
     "dev:inventory": "node --env-file=.env.local scripts/inventory-server.mjs",
-    "crawl": "node --env-file=.env.local scripts/crawl-sources.mjs",
-    "crawl:inspect": "node scripts/inspect-crawler.mjs",
-    "crawl:audit": "node scripts/audit-alo-varzesh.mjs",
     "crawl:worker": "node --env-file=.env.local scripts/crawl-worker.mjs",
-    "crawl:report": "node scripts/render-crawler-audit.mjs",
     "crawl:beauty": "node scripts/crawl-beauty.mjs",
     "crawl:referrals": "node scripts/crawl-referrals.mjs"
   },

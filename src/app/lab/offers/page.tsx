@@ -1,6 +1,0 @@
-"use client";
-import {useState} from 'react';
-import {DiscountRibbon,InstallmentBadge} from '../../../components/sport/promotions';
-import Court from '../../../components/sport/court-preview';
-import {price} from '../../../lib/sport/catalog';
-export default function OffersLab(){const [dark,setDark]=useState(false);return <main className="sport-app sport-offers-lab" data-mode={dark?'dark':'light'} dir="rtl"><header><div><h1>پیش نمایش تخفیف و رزرو قسطی</h1><p>نمونه نمایش؛ این شرایط روی رزرو باشگاه ها اعمال نمی شوند.</p></div><button className="secondary-button" onClick={()=>setDark(!dark)}>{dark?'حالت روشن':'حالت تاریک'}</button></header><div className="sport-offers-examples">{[10,40,70].map((percent,i)=><article className="venue-card" key={percent}><DiscountRibbon percent={percent}/><div className="venue-card-head"><div className="venue-picture"><Court color={i===1?'blue':'clay'} sport="tennis"/></div><div className="card-heading"><h3>{['باشگاه تنیس سرو','مجموعه راکتی آفتاب','باشگاه ورزشی مهر'][i]}</h3><p>تنیس - تهران</p></div></div><div className="card-booking-footer"><div className="card-start-price"><del>{price(1000000)}</del><strong>{price(1000000*(1-percent/100))}</strong></div><div className="card-booking-actions">{i!==1&&<InstallmentBadge/>}<button className="primary-button" type="button">رزرو سریع</button></div></div></article>)}</div></main>;}

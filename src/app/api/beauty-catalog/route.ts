@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { BeautyVenue } from "../../../lib/beauty/demo";
 import { shortlistedBeautyVenues } from "../../../lib/beauty-crawler/shortlist";
 import { serviceUrl } from "../../../lib/service-url";
+import { newerReferral } from "../../../lib/beauty-crawler/referrals";
 import { json } from "../../../lib/integration";
 
 export const runtime = "nodejs";
@@ -25,28 +26,22 @@ export async function GET(request: Request) {
     if (local) {
       try {
         const snapshot: Record<string, { venue?: BeautyVenue }> = JSON.parse(await readFile(join(process.cwd(), "work/referrals/catalog.json"), "utf8"));
-        venues = venues.map(venue => {
-          const observed = venue.source?.id ? snapshot[venue.source.id]?.venue : undefined;
-          if (venue.source?.id === "goodiflow" && !observed?.source?.coverage?.dates.length) return venue;
-          return observed ?? venue;
-        });
+        venues = venues.map(venue => newerReferral(venue, venue.source?.id ? snapshot[venue.source.id]?.venue : undefined));
       } catch { /* The shortlist remains available. */ }
     }
-    let referralPilot = null;
     if (pilot) {
       try {
         const response = await readService("/referral-catalog");
         if (response?.ok) {
-          const saved = await response.json() as { venue: BeautyVenue | null; report: unknown };
-          if (saved.venue?.id === "shortlist-goodiflow") venues = venues.map(venue =>
-            venue.id === saved.venue!.id && (
-              !venue.source?.observedAt || Date.parse(saved.venue!.source?.observedAt ?? "") >= Date.parse(venue.source.observedAt)
-            ) ? saved.venue! : venue);
-          referralPilot = saved.report;
+          const saved = await response.json() as { id: string; venue: BeautyVenue | null }[];
+          if (Array.isArray(saved)) {
+            const byId = new Map(saved.map(row => [row.id, row.venue]));
+            venues = venues.map(venue => newerReferral(venue, byId.get(venue.source?.id ?? "")));
+          }
         }
       } catch { /* Serve the selected links if the read service is unavailable. */ }
     }
-    return json({ venues, ...(pilot ? { referralPilot } : {}) });
+    return json({ venues });
   }
   try {
     const response = await readService("/beauty-catalog");

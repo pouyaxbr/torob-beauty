@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { createInventoryStore } from "../src/lib/server/inventory-store.ts";
-import { createCourtImages } from "../src/lib/server/court-images.ts";
+import { createResourceImages } from "../src/lib/server/resource-images.ts";
 import { createMixinAccounts } from "../src/lib/server/mixin-accounts.ts";
-import { scopedInventory } from "../src/lib/sport/mixin-model.ts";
-import { managedSlots } from "../src/lib/sport/demo-inventory.ts";
+import { scopedInventory } from "../src/lib/booking/mixin-model.ts";
+import { managedSlots } from "../src/lib/booking/demo-inventory.ts";
 test("account, session, onboarding and owner isolation persist in PostgreSQL", async () => {
   const db = new PGlite();
   try {
@@ -93,7 +93,7 @@ test("account, session, onboarding and owner isolation persist in PostgreSQL", a
         ),
       (e) => e.status === 403,
     );
-    const images = await createCourtImages(db);
+    const images = await createResourceImages(db);
     const photo = await images.upload(own, {
       mime: "image/png",
       data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6l0sAAAAASUVORK5CYII=",

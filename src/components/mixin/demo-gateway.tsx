@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from 'react';
-import Icon from '../sport/icon';
-import {price} from '../../lib/sport/catalog';
+import Icon from '../discovery/icon';
+import {price} from '../../lib/booking/catalog';
 export default function DemoGateway(){
  const [data,setData]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const token=typeof window==='undefined'?'':new URLSearchParams(window.location.search).get('token')||'';

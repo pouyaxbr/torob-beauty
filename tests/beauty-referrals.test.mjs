@@ -62,8 +62,8 @@ test("goodiflow time and haircut price are visible only for the verified day and
 });
 
 test("a verified referral time remains available when its price is missing", async () => {
-  const { todayTehran } = await import("../src/lib/sport/club-calendar.ts");
-  const { shiftDate } = await import("../src/lib/sport/catalog.ts");
+  const { todayTehran } = await import("../src/lib/booking/calendar.ts");
+  const { shiftDate } = await import("../src/lib/booking/catalog.ts");
   const { daySummary, pricedBeautySlots, referralDayKnown } = await import("../src/lib/beauty/demo.ts");
   const now = Date.now();
   const date = shiftDate(todayTehran(now), 1);
@@ -97,22 +97,22 @@ test("pilot persists checked days, removes taken appointments, and retains the p
       if (!response) throw Error("http_503");
       return response;
     }, () => now);
-    assert.deepEqual((await catalog.read()).report, null);
-    const runs = await Promise.all([catalog.run(), catalog.run()]);
+    assert.deepEqual((await catalog.read()).find(row => row.id === "goodiflow").report, null);
+    const runs = await Promise.all([catalog.runOne("goodiflow"), catalog.runOne("goodiflow")]);
     assert.deepEqual(runs.map(r=>r.status).sort(), ["ok","skipped"]);
-    let saved = await catalog.read();
+    let saved = (await catalog.read()).find(row => row.id === "goodiflow");
     assert.equal(demoSlots(saved.venue,selection,date,now).length,1);
     now += 900001;
     response = {...response,appointments:[]};
-    assert.equal((await catalog.run()).appointments,0);
-    saved = await catalog.read();
+    assert.equal((await catalog.runOne("goodiflow")).appointments,0);
+    saved = (await catalog.read()).find(row => row.id === "goodiflow");
     assert.deepEqual(demoSlots(saved.venue,selection,date,now),[]);
     assert.equal(referralDayKnown(saved.venue,date,["haircut"],now),true);
     assert.equal(referralDayKnown(saved.venue,"2026-12-18",["haircut"],now),false);
     now += 900001;
     response = null;
-    assert.equal((await catalog.run()).reason,"http_503");
-    const after = await catalog.read();
+    assert.equal((await catalog.runOne("goodiflow")).reason,"http_503");
+    const after = (await catalog.read()).find(row => row.id === "goodiflow");
     assert.equal(after.venue.source.observedAt,saved.venue.source.observedAt);
     assert.equal(referralDayKnown(after.venue,date,["haircut"],now+3600000),false);
   } finally { await db.close(); }
@@ -125,4 +125,51 @@ test("a valid closed day and a changed booking-page schema yield different resul
   assert.deepEqual(good.coverage.dates,["2026-12-17"]);
   assert.deepEqual(good.appointments,[]);
   assert.equal(parseReferralPage("goodiflow","<html>جدول تغییر کرده</html>","men").coverage,undefined);
+});
+
+test("checked availability and price evidence retain independent freshness", async () => {
+  const { newerReferral } = await import("../src/lib/beauty-crawler/referrals.ts");
+  const { referralDayKnown, venueServices } = await import("../src/lib/beauty/demo.ts");
+  const initial = selectedReferral("goodiflow");
+  const date = "2026-12-17", time = Date.parse(date + "T06:00:00+03:30");
+  const checked = applyReferralObservation(initial, "goodiflow", {
+    services: [{ serviceId: "haircut", category: "hair", name: "اصلاح مو", durationMinutes: 45, price: 600000 }],
+    appointments: [], amenities: [], coverage: { serviceId: "haircut", dates: [date] },
+  }, new Date(time).toISOString());
+  const metadata = applyReferralObservation(initial, "goodiflow", {
+    services: [], appointments: [], amenities: ["پارکینگ"],
+  }, new Date(time + 500).toISOString());
+  const merged = newerReferral(checked, metadata);
+  assert.equal(referralDayKnown(merged, date, ["haircut"], time + 600), true);
+  assert.equal(referralDayKnown(merged, date, ["haircut"], time + 3600001), false);
+  assert.deepEqual(merged.amenities, ["پارکینگ"]);
+
+  const staticPrice = checked.source.services.find(service => service.serviceId === "haircut");
+  const stale = { ...checked, source: { ...checked.source, services: [
+    { ...staticPrice, priceObservedAt: new Date(Date.now() - 86400001).toISOString() },
+  ] } };
+  assert.equal(venueServices(stale, { audience: "men", category: "hair", date })[0].price, 0);
+});
+
+test("referral refresh isolates source failures and stores observed services without fabricating coverage", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { createReferralCatalog } = await import("../src/lib/server/referral-catalog.ts");
+  const db = new PGlite();
+  try {
+    const catalog = await createReferralCatalog(db, async id => {
+      if (id === "farimah") throw Error("http_429");
+      return { amenities: [], appointments: [], services: id === "doctorcut" ? [
+        { serviceId: "beard", category: "hair", name: "اصلاح ریش", price: 170000, durationMinutes: 15 },
+      ] : [] };
+    });
+    const run = await catalog.run();
+    assert.equal(run.reports.length, 6);
+    const rows = new Map((await catalog.read()).map(row => [row.id, row]));
+    assert.equal(rows.get("farimah").report.reason, "http_429");
+    assert.equal(rows.get("farimah").venue, null);
+    assert.equal(rows.get("doctorcut").report.availability, "unknown");
+    assert.equal(rows.get("doctorcut").venue.source.services.find(s => s.serviceId === "beard").price, 170000);
+    assert.equal(rows.get("loooi").report.reason, "no_mapped_public_data");
+    assert.equal((await catalog.run()).status, "skipped");
+  } finally { await db.close(); }
 });

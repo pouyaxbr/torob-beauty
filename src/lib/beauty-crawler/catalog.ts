@@ -1,5 +1,5 @@
 import type { BeautyVenue } from "../beauty/demo.ts";
-import { tehranNeighborhoodLabel } from "../sport/neighborhoods.ts";
+import { tehranNeighborhoodLabel } from "../booking/neighborhoods.ts";
 import type { MergedSalon } from "./model.ts";
 import { sourceLabels } from "./model.ts";
 import { canonicalSalonName, mapService, masterAmenities, mergeSalons, telephone } from "./normalize.ts";

@@ -4,7 +4,7 @@ import { serviceUrl } from '../src/lib/service-url.ts';
 const base = process.env.INVENTORY_SERVICE_URL, key = process.env.INVENTORY_SERVICE_KEY;
 if (!base || !key) throw Error('Inventory service configuration is missing');
 const domain = process.argv.includes('--referrals') ? 'referrals' : process.env.CRAWL_DOMAIN;
-const path = domain === 'referrals' ? '/referral-crawl' : domain === 'sport' ? '/crawl' : '/beauty-crawl';
+const path = domain === 'referrals' ? '/referral-crawl' : '/beauty-crawl';
 const interval = 15 * 60 * 1000;
 
 async function run() {

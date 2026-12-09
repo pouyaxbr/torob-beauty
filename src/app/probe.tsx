@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Slot = { id: string; title: string; starts_at: string; available: boolean; updated_at: string };
 
-export default function Probe({ mode }: { mode: "sport" | "mixin" }) {
+export default function Probe({ mode }: { mode: "beauty" | "mixin" }) {
   const [slots, setSlots] = useState<Slot[]>([]);
   const [key, setKey] = useState("");
   const [message, setMessage] = useState("در حال دریافت اطلاعات");
@@ -66,11 +66,11 @@ export default function Probe({ mode }: { mode: "sport" | "mixin" }) {
     <label>رمز تست برای تغییر داده<input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} /></label>
     <p role="status">{message}</p>
     <button onClick={() => void refresh()}>بازخوانی</button>
-    {mode === "sport" && <><button disabled={busy || !key} onClick={() => void checkConcurrency()}>آزمون ۸ رزرو همزمان</button><p role="status">{testResult}</p></>}
+    {mode === "beauty" && <><button disabled={busy || !key} onClick={() => void checkConcurrency()}>آزمون ۸ رزرو همزمان</button><p role="status">{testResult}</p></>}
     <ul>{slots.map(slot => <li key={slot.id}>
       <strong>{slot.title}</strong><span>{new Date(slot.starts_at).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })}</span>
       <span>{slot.available ? "آزاد" : "بسته یا رزروشده"}</span>
-      <button disabled={busy || !key || (mode === "sport" && !slot.available)} onClick={() => void act(slot)}>
+      <button disabled={busy || !key || (mode === "beauty" && !slot.available)} onClick={() => void act(slot)}>
         {mode === "mixin" ? (slot.available ? "بستن سانس" : "باز کردن سانس آزاد") : "رزرو آزمایشی"}
       </button>
     </li>)}</ul>

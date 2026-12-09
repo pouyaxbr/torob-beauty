@@ -5,10 +5,10 @@ import {
   matchesRegions,
   validCoordinate,
   shortAddress,
-} from "../src/lib/sport/location.ts";
-import { matchesVenue } from "../src/lib/sport/filters.ts";
-import { venues } from "../src/lib/sport/catalog.ts";
-import { neighborhoodAt, containsPolygon } from "../src/lib/sport/neighborhoods.ts";
+} from "../src/lib/booking/location.ts";
+import { matchesVenue } from "../src/lib/booking/filters.ts";
+import { venues } from "../src/lib/booking/catalog.ts";
+import { neighborhoodAt, containsPolygon } from "../src/lib/booking/neighborhoods.ts";
 test("location tags can overlap and either region finds the same venue", () => {
   const coordinate = [35.774, 51.467];
   const regions = suggestRegions(coordinate);

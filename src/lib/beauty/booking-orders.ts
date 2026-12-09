@@ -1,4 +1,4 @@
-import {orderTotal,venueOrders,type Order,type OrderFilters,filterOrders} from '../sport/orders.ts';
+import {orderTotal,venueOrders,type Order,type OrderFilters,filterOrders} from '../booking/orders.ts';
 export type BookingOrder=Order&{items:Order[]};
 // A booking order owns a public number; its appointments retain internal identities for edits and reviews.
 export function bookingOrders(rows:Order[]):BookingOrder[]{
@@ -23,13 +23,13 @@ export function filterBookingOrders(rows:BookingOrder[],filters:OrderFilters,que
   return filterOrders(group.items,{...filters,amount:null},query).length>0||(String(group.orderNumber||'').toLowerCase().includes(query.trim().toLowerCase())&&filterOrders(group.items,{...filters,amount:null},'').length>0);
  });
 }
-export function backfillBookingOrderNumbers(data:import('../sport/demo-inventory.ts').DemoInventory){
+export function backfillBookingOrderNumbers(data:import('../booking/demo-inventory.ts').DemoInventory){
  const refs=new Map<string,string>();
  for(const venue of data.venues){
   for(const order of bookingOrders(venueOrders(data,venue.id))){if(order.bookingGroup&&order.orderNumber)refs.set(venue.id+'/'+order.bookingGroup,order.orderNumber);}
  }
  let changed=false;
- const update=(slot:import('../sport/demo-inventory.ts').ManagedSlot,venueId:string)=>{const number=slot.bookingGroup&&refs.get(venueId+'/'+slot.bookingGroup);if(number&&slot.bookingOrderNumber!==number){changed=true;return {...slot,bookingOrderNumber:number};}return slot;};
+ const update=(slot:import('../booking/demo-inventory.ts').ManagedSlot,venueId:string)=>{const number=slot.bookingGroup&&refs.get(venueId+'/'+slot.bookingGroup);if(number&&slot.bookingOrderNumber!==number){changed=true;return {...slot,bookingOrderNumber:number};}return slot;};
  const schedules=Object.fromEntries(Object.entries(data.schedules).map(([key,rows])=>[key,rows.map(s=>update(s,key.split('/')[0]))]));
  const archivedOrders=data.archivedOrders?.map(o=>({...o,...update(o,o.venueId)}));return changed?{...data,schedules,archivedOrders}:data;
 }

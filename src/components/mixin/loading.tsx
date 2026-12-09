@@ -1,5 +1,5 @@
 "use client";
-import Icon from '../sport/icon';
+import Icon from '../discovery/icon';
 export type PanelShape='reviews'|'dashboard'|'orders'|'sessions'|'cards'|'courts'|'services'|'discounts'|'calendar'|'form'|'settings'|'profile';
 const repeat=(n:number)=>Array.from({length:n},(_,i)=>i);
 function Ghost({kind='text'}:{kind?:string}){return <i className={'mx-ghost ghost-'+kind}/>;}

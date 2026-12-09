@@ -5,7 +5,7 @@ import {
   regionOptions,
   validCoordinate,
   suggestRegions,
-} from "../sport/location.ts";
+} from "../booking/location.ts";
 import {
   randomBytes,
   randomUUID,
@@ -14,9 +14,9 @@ import {
   createHash,
 } from "node:crypto";
 import type {Database} from "./database.ts";
-import type { MixinAccount } from "../sport/mixin-model.ts";
-import type { DemoInventory } from "../sport/demo-inventory.ts";
-import { reservationPlan, facilityOptions } from "../sport/mixin-model.ts";
+import type { MixinAccount } from "../booking/mixin-model.ts";
+import type { DemoInventory } from "../booking/demo-inventory.ts";
+import { reservationPlan, facilityOptions } from "../booking/mixin-model.ts";
 import { InventoryError } from "./inventory-store.ts";
 import { latinDigits } from "../shared/numbers.ts";
 const hash = (value: string) =>
@@ -175,8 +175,8 @@ export async function createMixinAccounts(db: Database) {
         torobStatus: "off" as const,
         name: input.clubName.trim(),
         district: input.district.trim(),
-        region: regions[0] as import("../sport/location.ts").Region,
-        regions: regions as import("../sport/location.ts").Region[],
+        region: regions[0] as import("../booking/location.ts").Region,
+        regions: regions as import("../booking/location.ts").Region[],
         coordinate: (input.coordinate || [35.72, 51.38]) as [number, number],
         sports: (beauty ? [] : [...new Set(input.sports)]) as ("tennis" | "padel")[],
         ...(beauty ? {beauty:validateBeautySetup({audience:accepted[0],audiences:accepted,serviceIds:[...new Set(input.serviceIds)] as string[],staff:[],calendars:[],disabledServiceIds:[]})} : {}),

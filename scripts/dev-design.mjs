@@ -47,7 +47,7 @@ const next = spawn(
     "--port",
     "3000",
   ],
-  { stdio: "inherit", env: { ...process.env, SITE_MODE: "sport" } },
+  { stdio: "inherit", env: { ...process.env, SITE_MODE: "beauty" } },
 );
 children.push(next);
 function stop() {

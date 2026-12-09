@@ -1,21 +1,21 @@
 "use client";
-import { serviceAvailable } from "../../lib/sport/mixin-model";
+import { serviceAvailable } from "../../lib/booking/mixin-model";
 import { useState } from "react";
 import {
   managedSlots,
   type DemoInventory,
   type ManagedSlot,
-} from "../../lib/sport/demo-inventory";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import { price, type Venue } from "../../lib/sport/catalog";
-import { todayTehran } from "../../lib/sport/club-calendar";
-import { orderTotal, type Order } from "../../lib/sport/orders";
-import { sessionSummary, sessionEnd } from "../../lib/sport/session-view";
-import { minutesOf, clockLabel } from "../../lib/sport/filters";
+} from "../../lib/booking/demo-inventory";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
+import { price, type Venue } from "../../lib/booking/catalog";
+import { todayTehran } from "../../lib/booking/calendar";
+import { orderTotal, type Order } from "../../lib/booking/orders";
+import { sessionSummary, sessionEnd } from "../../lib/booking/session-view";
+import { minutesOf, clockLabel } from "../../lib/booking/filters";
 import { Choice, NumberInput, StatusSwitch } from "./controls";
 import { FormActions } from "./modal";
 import BookingExtras from "./booking-extras";
-import DateNavigation from "../sport/date-navigation";
+import DateNavigation from "../discovery/date-navigation";
 import { BeautyAppointmentGrid, BeautyCategoryPicker, BeautyServicePicker } from "../beauty/booking-options";
 import { beautyResource, beautyResourceId, beautyServiceDuration } from "../../lib/beauty/appointments";
 import { beautyServiceOptions, beautySetup } from "../../lib/beauty/mixin";

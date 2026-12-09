@@ -2,12 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
-import {initialInventory} from '../src/lib/sport/demo-inventory.ts';
-import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
-import {rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';
+import {initialInventory} from '../src/lib/booking/demo-inventory.ts';
+import {applyInventoryAction} from '../src/lib/booking/inventory-actions.ts';
+import {rollingCalendarDates} from '../src/lib/booking/calendar.ts';
 import {beautyResourceId,beautySlots,beautyPanelData,beautyServiceDuration} from '../src/lib/beauty/appointments.ts';
 import {validateBeautySetup,workingCalendars} from '../src/lib/beauty/mixin.ts';
-import {venueOrders} from '../src/lib/sport/orders.ts';
+import {venueOrders} from '../src/lib/booking/orders.ts';
 import {createInventoryStore} from '../src/lib/server/inventory-store.ts';
 import {createDemoPayments} from '../src/lib/server/demo-payment.ts';
 function fixture(){
@@ -126,8 +126,8 @@ test('time-specific prices use start time and weekday, reject overlapping rules 
  setup.offerings[0].priceRules=[{start:'10:00',end:'11:00',days:null,price:1}];assert.throws(()=>validateBeautySetup(setup),/روزها/);
 });
 test('handoff carries multiple validated appointments once and rejects customer time overlaps',async()=>{
- const {createClubHandoff}=await import('../src/lib/server/club-handoff.ts');const db=new PGlite();
- try{const handoff=await createClubHandoff(db),f=fixture();f.venue.torobStatus='connected';
+ const {createBookingHandoff}=await import('../src/lib/server/booking-handoff.ts');const db=new PGlite();
+ try{const handoff=await createBookingHandoff(db),f=fixture();f.venue.torobStatus='connected';
  const items=[{specialist:f.staffId,service:'haircut',date:f.date,time:'10:00'},{specialist:f.staffId,service:'color',date:f.date,time:'13:00'}];
  const token=await handoff.issue(f.data,{visitorId:'demo-athlete',venueId:f.venue.id,selection:{...items[0],items}});
  const consumed=await handoff.consume(token),query=new URL(consumed.path,'http://test').searchParams;

@@ -1,20 +1,20 @@
 "use client";
 import OrderAppointments from "./order-appointments";
-import type {Order} from "../../lib/sport/orders";
+import type {Order} from "../../lib/booking/orders";
 import { useState } from "react";
-import type { ManagedSlot } from "../../lib/sport/demo-inventory";
-import type { InventoryAction } from "../../lib/sport/inventory-actions";
-import { price, number, dateLabel, type Venue } from "../../lib/sport/catalog";
+import type { ManagedSlot } from "../../lib/booking/demo-inventory";
+import type { InventoryAction } from "../../lib/booking/inventory-actions";
+import { price, number, dateLabel, type Venue } from "../../lib/booking/catalog";
 import { persianDigits } from "../../lib/shared/numbers";
 import {
   orderTotal,
   paymentStatus,
   paymentLabels,
   sourceLabels,
-} from "../../lib/sport/orders";
+} from "../../lib/booking/orders";
 import { StatusSwitch, NumberInput } from "./controls";
 import Modal, { FormActions } from "./modal";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import { useToast } from "./toasts";
 type Props = {
   items?:Order[];

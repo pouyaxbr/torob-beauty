@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import brand from "../../assets/brand/torob-beauty.svg";
 import mono from "../../assets/brand/torob-beauty-mono.svg";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import CategoryIcon from "./category-icon";
-import DatePicker from "../sport/date-picker";
+import DatePicker from "../discovery/date-picker";
 import VisitorLogin, { type Visitor } from "../mixin/visitor-login";
-import { bookingDateAllowed, todayTehran } from "../../lib/sport/club-calendar";
-import { number, shiftDate } from "../../lib/sport/catalog";
+import { bookingDateAllowed, todayTehran } from "../../lib/booking/calendar";
+import { number, shiftDate } from "../../lib/booking/catalog";
 import {
   audiences,
   categories,
@@ -16,9 +16,9 @@ import {
 } from "../../lib/beauty/catalog";
 import BeautyResults from "./results";
 import {useBeautyInventory} from "./use-beauty-inventory";
-import SportFooter from "../sport/footer";
-import DateNavigation from "../sport/date-navigation";
-import { useResponsiveRibbon } from "../sport/use-responsive-ribbon";
+import BeautyFooter from "../discovery/footer";
+import DateNavigation from "../discovery/date-navigation";
+import { useResponsiveRibbon } from "../discovery/use-responsive-ribbon";
 import { daySummary } from "../../lib/beauty/demo";
 export default function BeautyDiscovery({ today: initialToday }: { today: string }) {
   const inventory=useBeautyInventory();
@@ -72,7 +72,7 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
     if (!header.current) return;
     const observer = new ResizeObserver(() =>
       root.current?.style.setProperty(
-        "--sport-header-height",
+        "--discovery-header-height",
         `${header.current?.getBoundingClientRect().height || 0}px`,
       ),
     );
@@ -93,7 +93,7 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
     try {
       setDark(
         (localStorage.getItem("torob-appearance") ||
-          localStorage.getItem("torob-sport-appearance")) === "dark",
+          localStorage.getItem("torob-discovery-appearance")) === "dark",
       );
     } catch {}
   }, []);
@@ -118,15 +118,15 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
   return (
     <div
       ref={root}
-      className="sport-app beauty-app"
+      className="discovery-app beauty-app"
       data-mode={dark ? "dark" : "light"}
     >
       <a className="skip-link" href="#discovery">
         رفتن به انتخاب خدمت
       </a>
-      <header ref={header} className="sport-header is-sticky">
+      <header ref={header} className="discovery-header is-sticky">
         <div className="header-inner">
-          <a href="/" className="sport-brand" aria-label="صفحه اصلی ترب بیوتی">
+          <a href="/" className="discovery-brand" aria-label="صفحه اصلی ترب بیوتی">
             <img
               src={dark ? mono.src : brand.src}
               width={44}
@@ -305,7 +305,7 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
                         type="button"
                         key={c.id}
                         className={
-                          "sport-option " +
+                          "discovery-option " +
                           (selection.category === c.id ? "selected" : "") +
                           (!c.active ? " coming" : "")
                         }
@@ -322,11 +322,11 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
                           })
                         }
                       >
-                        <span className="sport-symbol">
+                        <span className="discovery-symbol">
                           <CategoryIcon category={c.id} />
                         </span>
                         <strong>{c.label}</strong>
-                        <span className="sport-sub">
+                        <span className="discovery-sub">
                           {!c.active && (
                             <span className="soon-label">به زودی</span>
                           )}
@@ -396,7 +396,7 @@ export default function BeautyDiscovery({ today: initialToday }: { today: string
             onNotify={setMessage}
           /></>
         )}
-        <SportFooter beauty mixinBase={process.env.NEXT_PUBLIC_MIXIN_URL || ""} onCategory={id=>{const category=categories.find(c=>c.id===id);if(!category?.active)return;setSelection({...selection,category:category.id,serviceId:null});if(!selection.audience){setReview(false);setStep(1);}else setReview(true);window.scrollTo({top:0,behavior:"smooth"});}}/>
+        <BeautyFooter mixinBase={process.env.NEXT_PUBLIC_MIXIN_URL || ""} onCategory={id=>{const category=categories.find(c=>c.id===id);if(!category?.active)return;setSelection({...selection,category:category.id,serviceId:null});if(!selection.audience){setReview(false);setStep(1);}else setReview(true);window.scrollTo({top:0,behavior:"smooth"});}}/>
       </main>
       {message && (
         <div className="beauty-toast" role="status">

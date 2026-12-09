@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 export default function Modal({
   open,
   title,
@@ -45,7 +45,7 @@ export default function Modal({
   return (
     <dialog
       ref={ref}
-      className={"sport-dialog mx-dialog " + (wide ? "mx-dialog-wide" : "") + (side ? " mx-dialog-side" : "") + (footer || topContent ? " mx-dialog-framed" : "")}
+      className={"discovery-dialog mx-dialog " + (wide ? "mx-dialog-wide" : "") + (side ? " mx-dialog-side" : "") + (footer || topContent ? " mx-dialog-framed" : "")}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();

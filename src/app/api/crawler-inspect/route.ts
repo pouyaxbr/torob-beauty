@@ -1,6 +1,6 @@
 import { fetchReferralObservation, referralPages, selectedReferral, type ReferralId } from "../../../lib/beauty-crawler/referrals";
 import { inspectLoooiCalendar } from "../../../lib/beauty-crawler/tiktime";
-import { validDate, todayTehran } from "../../../lib/sport/club-calendar";
+import { validDate, todayTehran } from "../../../lib/booking/calendar";
 import { json } from "../../../lib/integration";
 
 export const runtime = "nodejs";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   try {
     const calendar = id === "loooi" ? await inspectLoooiCalendar(date) : undefined;
     const observation = id === "loooi" ? null : await fetchReferralObservation(id, selected.audiences[0]);
-    return json({ name: selected.name, input: url.href, source: calendar?.bookingUrl || referralPages[id],
+    return json({ availability: observation?.coverage?.dates.length ? "verified" : "unknown", name: selected.name, input: url.href, source: calendar?.bookingUrl || referralPages[id],
       saved: false, ...(observation ?? { services: [], appointments: [] }), calendar });
   } catch {
     return json({ error: "خواندن منبع در این تلاش موفق نبود. کمی بعد دوباره امتحان کنید." }, 502);

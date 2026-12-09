@@ -7,6 +7,8 @@ type Result = {
   error?: string;
   name?: string;
   source?: string;
+  availability?: "verified" | "unknown";
+  coverage?: { dates: string[] };
   services?: Service[];
   appointments?: { date: string; time: string; price: number | null }[];
   calendar?: {
@@ -71,6 +73,9 @@ export default function CrawlerLab({ sources }: { sources: string[] }) {
     {result?.name && <section>
       <h2>{result.name}</h2>
       <a href={result.source} target="_blank" rel="noreferrer">مشاهدهٔ منبع</a>
+      {result.availability === "verified"
+        ? <p>{number.format(result.coverage?.dates.length ?? 0)} روز بررسی شد. ساعت‌های آزاد در جدول می‌آیند.</p>
+        : <p>نوبت آزاد از این صفحه قابل تأیید نبود.</p>}
       {result.services?.length ? <ServiceTable rows={result.services} /> : null}
       {result.appointments?.length ? <div className="crawler-table"><table>
         <thead><tr><th>تاریخ</th><th>ساعت</th><th>مبلغ (تومان)</th></tr></thead>

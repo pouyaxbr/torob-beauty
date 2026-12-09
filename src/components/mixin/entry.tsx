@@ -4,7 +4,7 @@ import {mixinPath} from "../../lib/mixin-path";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import {PanelLoading} from "./loading";
 import LocationPicker, { type ClubLocation } from "./location-picker";
 import {audiences, categories, type Audience} from "../../lib/beauty/catalog";

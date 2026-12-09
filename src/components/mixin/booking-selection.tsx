@@ -2,8 +2,8 @@
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import Icon from "../sport/icon";
-import { dateLabel, number, price } from "../../lib/sport/catalog";
+import Icon from "../discovery/icon";
+import { dateLabel, number, price } from "../../lib/booking/catalog";
 
 export type SelectionLine = {
   id: string;

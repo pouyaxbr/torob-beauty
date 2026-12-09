@@ -1,8 +1,8 @@
 "use client";
 import { useId, useState } from "react";
-import type { MixinAccount } from "../../lib/sport/mixin-model";
+import type { MixinAccount } from "../../lib/booking/mixin-model";
 import { useToast } from "./toasts";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import Modal, { FormActions } from "./modal";
 import { NumberInput } from "./controls";
 

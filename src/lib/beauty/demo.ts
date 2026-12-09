@@ -1,10 +1,10 @@
 import { nailAppointmentSlots } from "./appointments.ts";
 import { nailExtraPrice, type NailExtraLine, type NailExtraRequest } from "./nail-extras.ts";
-import { offerSubtotal } from "../sport/discounts.ts";
-import type {DemoInventory} from "../sport/demo-inventory.ts";
-import {publicManagedSlots} from "../sport/demo-inventory.ts";
+import { offerSubtotal } from "../booking/discounts.ts";
+import type {DemoInventory} from "../booking/demo-inventory.ts";
+import {publicManagedSlots} from "../booking/demo-inventory.ts";
 import {beautyVenue,beautyResource} from "./appointments.ts";
-import type {Venue} from "../sport/catalog.ts";
+import type {Venue} from "../booking/catalog.ts";
 import {
   publicServicesFor,
   type Audience,
@@ -15,7 +15,7 @@ export type ExternalAppointment = { date: string; time: string; duration: number
 
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
-  source?:{id:string;url:string;label:string;observedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;appointments?:ExternalAppointment[];addons?:string[];coverage?:{serviceId:string;dates:string[]};services:Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes">[];attribution?:string|null};
+  source?:{id:string;url:string;label:string;observedAt?:string;profileObservedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;appointments?:ExternalAppointment[];addons?:string[];coverage?:{serviceId:string;dates:string[]};services:(Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes"> & {priceObservedAt?:string})[];attribution?:string|null};
   id: string;
   name: string;
   district: string;
@@ -183,7 +183,16 @@ export function venueServices(venue: BeautyVenue, selection: BeautySelection) {
     .filter((s) => venue.categories.includes(s.category) && (!venue.live || (venue.live.venue.beauty!.serviceIds.includes(s.id)&&!venue.live.venue.beauty!.disabledServiceIds.includes(s.id))) && (!venue.source || venue.source.services.some(v=>v.serviceId===s.id)))
     .filter((s) => venue.live || venue.source || Boolean(specs[s.id]))
     .map((s) => {
-      if(venue.source){const observed=venue.source.services.filter(v=>v.serviceId===s.id),prices=observed.flatMap(v=>v.price!==null?[v.price]:[]),durations=observed.flatMap(v=>v.durationMinutes!==null?[v.durationMinutes]:[]);return {...s,price:prices.length?Math.min(...prices):0,duration:durations.length?Math.min(...durations):0};}
+      if (venue.source) {
+        const observed = venue.source.services.filter(item => item.serviceId === s.id);
+        const now = Date.now();
+        const prices = observed.flatMap(item => {
+          const age = now - Date.parse(item.priceObservedAt ?? "");
+          return item.price !== null && (!item.priceObservedAt || (age >= 0 && age < 86400000)) ? [item.price] : [];
+        });
+        const durations = observed.flatMap(item => item.durationMinutes !== null ? [item.durationMinutes] : []);
+        return { ...s, price: prices.length ? Math.min(...prices) : 0, duration: durations.length ? Math.min(...durations) : 0 };
+      }
       if(venue.live){const setup=venue.live.venue.beauty!;if(setup.scheduleMode){const offers=(setup.offerings||[]).filter(o=>o.serviceId===s.id&&setup.staff.some(p=>p.id===o.staffId&&p.active));return {...s,duration:offers.length?Math.min(...offers.map(o=>o.duration)):0,price:offers.length?Math.min(...offers.flatMap(o=>[o.price,...(o.priceRules||[]).map(r=>r.price)])):0};}const rows=venue.live.venue.beauty!.calendars.filter(c=>c.serviceIds.includes(s.id)).flatMap(c=>c.rows),prices=rows.flatMap(r=>r.days.map(d=>r.dayPrices?.[String(d)] ?? r.price));return {...s,duration:rows.length?Math.min(...rows.map(r=>Number(r.end.slice(0,2))*60+Number(r.end.slice(3))-Number(r.start.slice(0,2))*60-Number(r.start.slice(3)))):0,price:prices.length?Math.min(...prices):0};}
       return ({
       ...s,

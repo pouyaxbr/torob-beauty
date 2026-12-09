@@ -9,7 +9,7 @@ import {beautySetup} from "../../lib/beauty/mixin";
 import { useEffect, useState, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Icon, { type IconName } from "../sport/icon";
+import Icon, { type IconName } from "../discovery/icon";
 import { ToastProvider, useToast } from "./toasts";
 import Staff from "./staff";
 import BeautyServices from "./beauty-services";
@@ -18,24 +18,24 @@ import {PanelLoading,SaveIndicator} from "./loading";
 import { ConfirmDialog } from "./modal";
 import CommerceSetup from "./commerce-setup";
 import Discounts from "./discounts";
-import ClubReviews from "./club-reviews";
+import SalonReviews from "./salon-reviews";
 import Profile from "./profile";
 import brand from "../../assets/brand/torob-beauty.svg";
 import {
   themeColors,
-  type ClubAppearance,
-} from "../../lib/sport/club-calendar";
-import ClubSettings from "./settings";
+  type SiteAppearance,
+} from "../../lib/booking/calendar";
+import SalonSettings from "./settings";
 import Orders from "./orders";
-import { CalendarEditor } from "./admin";
+import { AppointmentManager } from "./appointment-manager";
 import { useTenantInventory } from "./use-tenant-inventory";
-import { orderTotal,venueOrders } from "../../lib/sport/orders";
+import { orderTotal,venueOrders } from "../../lib/booking/orders";
 import {bookingOrders} from "../../lib/beauty/booking-orders";
 import {suggestedStarts} from "../../lib/beauty/slot-display";
-import { managedSlots } from "../../lib/sport/demo-inventory";
-import { number, price } from "../../lib/sport/catalog";
+import { managedSlots } from "../../lib/booking/demo-inventory";
+import { number, price } from "../../lib/booking/catalog";
 import { persianDigits } from "../../lib/shared/numbers";
-import { trialPeriod, type MixinAccount } from "../../lib/sport/mixin-model";
+import { trialPeriod, type MixinAccount } from "../../lib/booking/mixin-model";
 const navigation: { id: string; label: string; icon: IconName }[] = [
   { id: "dashboard", label: "داشبورد", icon: "dashboard" },
   { id: "orders", label: "سفارشات", icon: "orders" },
@@ -74,7 +74,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
   const notify = useToast();
   const [user, setUser] = useState(account);
   const [siteMenuOpen, setSiteMenuOpen] = useState(false),
-    [draftAppearance, setDraftAppearance] = useState<ClubAppearance | null>(
+    [draftAppearance, setDraftAppearance] = useState<SiteAppearance | null>(
       null,
     );
   const router = useRouter(),
@@ -591,11 +591,9 @@ function TenantConsole({ account }: { account: MixinAccount }) {
           {section === "calendar" && <BeautyCalendar venue={venue} pending={pending} onSave={act} onSettings={()=>{setSettingsTarget("booking-rules");setSection("settings");}} onStaff={()=>setSection("courts")} onServices={()=>setSection("services")}/>}
           {section === "sessions" &&
             (canManage ? (
-              <CalendarEditor
+              <AppointmentManager
                 key={venue.id}
                 client={{...client,data:bookingData}}
-                embedded
-                tab="calendar"
               />
             ) : (
               <Empty
@@ -613,7 +611,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
           )}
           {section === "services" && <BeautyServices venue={venue} pending={pending} onSave={act} onCalendar={()=>setSection("calendar")}/>}
           {section === "discounts" && <Discounts venue={venue} account={client.account || user} pending={pending} onSave={act}/>}
-          {section === "reviews" && <ClubReviews key={venue.id} venueId={venue.id} owner/>}
+          {section === "reviews" && <SalonReviews key={venue.id} venueId={venue.id} owner/>}
           {section === "orders" && (
             <Orders
               venue={bookingVenue}
@@ -642,7 +640,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                 <CommerceSetup venue={venue} pending={pending} onSave={act}/>
 
               </section>
-              <ClubSettings
+              <SalonSettings
                 beauty
                 key={venue.id}
                 venue={venue}
@@ -678,7 +676,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                       سایت سالن منتشر شده
                     </span>
                   </div>
-                  <div className="mx-connect-actions"><a className="mx-outline mx-connect-view" href={process.env.NEXT_PUBLIC_SPORT_URL || "/"} target="_blank" rel="noreferrer"><Icon name="external" size={17}/>مشاهده ترب بیوتی</a>{venue.torobStatus==="connected" && <button type="button" className="mx-outline mx-connect-disconnect" aria-label="قطع اتصال به ترب بیوتی" title="قطع اتصال" disabled={pending} onClick={()=>setDisconnectOpen(true)}><Icon name="unlink" size={19}/></button>}</div>
+                  <div className="mx-connect-actions"><a className="mx-outline mx-connect-view" href={process.env.NEXT_PUBLIC_BEAUTY_URL || process.env.NEXT_PUBLIC_SPORT_URL || "/"} target="_blank" rel="noreferrer"><Icon name="external" size={17}/>مشاهده ترب بیوتی</a>{venue.torobStatus==="connected" && <button type="button" className="mx-outline mx-connect-disconnect" aria-label="قطع اتصال به ترب بیوتی" title="قطع اتصال" disabled={pending} onClick={()=>setDisconnectOpen(true)}><Icon name="unlink" size={19}/></button>}</div>
                   {venue.torobStatus === "off" && (
                     <button
                       type="button"
@@ -721,7 +719,7 @@ function TenantConsole({ account }: { account: MixinAccount }) {
                   )}
 
                 </section>
-              </ClubSettings>
+              </SalonSettings>
             </>
           )}
         </div>

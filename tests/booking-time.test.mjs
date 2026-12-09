@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';import {PGlite} from '@electric-sql/pglite';
-import {slotHasStarted,todayTehran} from '../src/lib/sport/club-calendar.ts';
-import {publicManagedSlots,initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
+import {slotHasStarted,todayTehran} from '../src/lib/booking/calendar.ts';
+import {publicManagedSlots,initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
 import {createInventoryStore} from '../src/lib/server/inventory-store.ts';
 const date='2026-12-03',start=Date.parse(date+'T09:00:00+03:30');
 test('booking closes at the Tehran start instant and handles the UTC date boundary',()=>{

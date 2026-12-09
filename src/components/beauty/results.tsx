@@ -2,29 +2,29 @@
 import ReferralReviews from "./referral-reviews";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Icon from "../sport/icon";
+import Icon from "../discovery/icon";
 import CategoryIcon from "./category-icon";
 import {nailExtraRequests,nailOptionsFor} from "../../lib/beauty/nail-extras";
 import BookingExtras from "../mixin/booking-extras";
 import BookingSelection from "../mixin/booking-selection";
-import FitItems from "../sport/fit-items";
-import PriceRange from "../sport/price-range";
-import DateNavigation from "../sport/date-navigation";
-import FilterChoices, { BookingBenefits } from "../sport/filter-choices";
+import FitItems from "../discovery/fit-items";
+import PriceRange from "../discovery/price-range";
+import DateNavigation from "../discovery/date-navigation";
+import FilterChoices, { BookingBenefits } from "../discovery/filter-choices";
 import { BeautyAppointmentGrid, BeautyServicePicker } from "./booking-options";
-import ClubReviews from "../mixin/club-reviews";
-import {BrandLoader} from "../sport/loading";
-import EquipmentCarousel from "../sport/equipment-carousel";
+import SalonReviews from "../mixin/salon-reviews";
+import {BrandLoader} from "../discovery/loading";
+import RelatedProducts from "../discovery/related-products";
 import type {Visitor} from "../mixin/visitor-login";
-import type {DemoInventory} from "../../lib/sport/demo-inventory";
+import type {DemoInventory} from "../../lib/booking/demo-inventory";
 import {liveBeautyVenues} from "../../lib/beauty/live";
 import brand from "../../assets/brand/torob-beauty.svg";
 import mono from "../../assets/brand/torob-beauty-mono.svg";
 import ReviewFeed, { RatingSummary } from "../mixin/review-feed";
-import { DiscountRibbon, InstallmentBadge } from "../sport/promotions";
-import { number, price, shiftDate, dateLabel } from "../../lib/sport/catalog";
-import { matchesRegions, regionOptions } from "../../lib/sport/location";
-import { clockLabel } from "../../lib/sport/filters";
+import { DiscountRibbon, InstallmentBadge } from "../discovery/promotions";
+import { number, price, shiftDate, dateLabel } from "../../lib/booking/catalog";
+import { matchesRegions, regionOptions } from "../../lib/booking/location";
+import { clockLabel } from "../../lib/booking/filters";
 import {
   categories,
   audiences,
@@ -46,7 +46,7 @@ import {
   type BeautyVenue,
   type BeautySlot,
 } from "../../lib/beauty/demo";
-const VenueMap = dynamic(() => import("../sport/venue-map"), {
+const VenueMap = dynamic(() => import("../discovery/venue-map"), {
   ssr: false,
   loading: () => (
     <div
@@ -167,7 +167,7 @@ export default function BeautyResults({
         serviceIds.length > 0 &&
         (!r.venue.source||serviceIds.length===allServiceIds.length||venueServices(r.venue,selection).some(s=>serviceIds.includes(s.id))) &&
         matchesRegions(r.venue.coordinate, region) &&
-        (!amenities.length || amenities.every((a) => r.venue.amenities.includes(a))) &&
+        (!amenities.length || (r.venue.connection === "mixin" && amenities.every((a) => r.venue.amenities.includes(a)))) &&
         (!discount || r.venue.discount > 0) &&
         (!installments || r.venue.installments) &&
         ((!range && !time && (r.venue.connection === "contact"||!!r.venue.source)) ||
@@ -190,7 +190,7 @@ export default function BeautyResults({
         venue: {...r.venue,coordinate:r.venue.coordinate!},
         minimum: Number.isFinite(r.minimum) ? r.minimum : 0,
       })),
-    [JSON.stringify(filtered.map((r) => [r.venue.id, r.minimum]))],
+    [JSON.stringify(filtered.map((r) => [r.venue.id, r.venue.coordinate, r.minimum]))],
   );
   const serviceFiltered = serviceIds.length !== allServiceIds.length;
   const chips = [
@@ -334,7 +334,7 @@ export default function BeautyResults({
       }
       if(!venue)throw Error('سالن در دسترس نیست.');
       const items=chosenSlots.map(s=>({specialist:s.providerId,service:s.serviceId,date:s.date,time:s.time,...(s.nailExtras?.length ? {nailExtras:s.nailExtras} : {})})),first=items[0];
-      const response=await fetch('/api/club-handoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({venueId:venue.id,selection:{...first,items,theme:dark?'dark':'light',review:'1',source:'torob'}}),signal:AbortSignal.timeout(12000)});
+      const response=await fetch('/api/salon-handoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({venueId:venue.id,selection:{...first,items,theme:dark?'dark':'light',review:'1',source:'torob'}}),signal:AbortSignal.timeout(12000)});
       const result=await response.json();if(!response.ok)throw Error(result.error || 'انتقال انجام نشد.');
       window.location.assign(result.url);
     }catch(e){setHandoffError((e as Error).message);}finally{setHandoffLoading(false);}
@@ -542,12 +542,12 @@ export default function BeautyResults({
                     <Icon name="pin" size={15} />
                     {v.district}
                   </p>
-                  <div className="sport-card-signals">
+                  <div className="discovery-card-signals">
                     <RatingSummary rating={v.rating} count={v.reviews} />
                   </div>
                 </div>
               </div>
-              {v.amenities.length>0&&<FitItems
+              {v.connection === "mixin" && v.amenities.length>0&&<FitItems
                 className="card-amenities amenity-tags"
                 label="امکانات سالن"
                 items={v.amenities.map((a) => ({
@@ -658,11 +658,11 @@ export default function BeautyResults({
           })}
         </div>
       )}
-      <EquipmentCarousel beauty={selection.category!} audience={selection.audience!}/>
+      <RelatedProducts beauty={selection.category!} audience={selection.audience!}/>
       <dialog
         ref={filters}
         aria-label="فیلتر سالن ها"
-        className="sport-dialog filter-dialog"
+        className="discovery-dialog filter-dialog"
         onClick={(e) => {
           if (e.target === filters.current) filters.current.close();
         }}
@@ -754,7 +754,7 @@ export default function BeautyResults({
       <dialog
         ref={details}
         aria-label={detail?.name || "جزئیات سالن"}
-        className="sport-dialog venue-dialog"
+        className="discovery-dialog venue-dialog"
         onCancel={(e) => {
           e.preventDefault();
           setDetail(null);
@@ -776,7 +776,7 @@ export default function BeautyResults({
         </div>
         {!review && (
           <div
-            className="sport-detail-tabs mx-account-tabs"
+            className="discovery-detail-tabs mx-account-tabs"
             role="tablist"
             aria-label="جزئیات سالن"
           >
@@ -800,7 +800,7 @@ export default function BeautyResults({
           {handoffError && <p className="catalog-status" role="alert">{handoffError}</p>}
           {detail &&
             (tab === "reviews" ? (
-              detail.live ? <ClubReviews venueId={detail.id}/> : detail.source ? <ReferralReviews key={detail.id} id={detail.id} name={detail.name} rating={detail.rating} count={detail.reviews}/> : <ReviewFeed
+              detail.live ? <SalonReviews venueId={detail.id}/> : detail.source ? <ReferralReviews key={detail.id} id={detail.id} name={detail.name} rating={detail.rating} count={detail.reviews}/> : <ReviewFeed
                 title="نظرات کاربران"
                 emptyMessage="بعد از انجام خدمت، از بخش سفارشات تجربه ات را بنویس."
                 rows={
@@ -860,7 +860,7 @@ export default function BeautyResults({
                     )}
                   </div>
                 )}
-                {detail.amenities.length>0&&<section className="detail-amenities">
+                {detail.connection === "mixin" && detail.amenities.length>0&&<section className="detail-amenities">
                   <h3>امکانات سالن:</h3>
                   <div className="amenity-tags">
                     {detail.amenities.map((a) => (

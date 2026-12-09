@@ -5,9 +5,9 @@ import {PGlite} from '@electric-sql/pglite';
 import {createInventoryService} from '../src/lib/server/inventory-service.ts';
 import {salonPath,salonSiteData} from '../src/lib/beauty/site.ts';
 import {beautyResourceId} from '../src/lib/beauty/appointments.ts';
-import {managedSlots,initialInventory} from '../src/lib/sport/demo-inventory.ts';
-import {rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';
-import {migrateManagedDiscountCodes,torobOfferCode} from '../src/lib/sport/discounts.ts';
+import {managedSlots,initialInventory} from '../src/lib/booking/demo-inventory.ts';
+import {rollingCalendarDates} from '../src/lib/booking/calendar.ts';
+import {migrateManagedDiscountCodes,torobOfferCode} from '../src/lib/booking/discounts.ts';
 const key='test-service-key-for-beauty-site-12345';
 test('beauty onboarding, publication, public booking and owner order share the existing service',async()=>{
  const db=new PGlite();try{

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import Icon from "../sport/icon";
-import { validCoordinate } from "../../lib/sport/location";
+import Icon from "../discovery/icon";
+import { validCoordinate } from "../../lib/booking/location";
 export default function LocationMap({
   point,
   onPick,

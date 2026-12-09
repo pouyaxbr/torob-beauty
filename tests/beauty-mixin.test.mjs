@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {beautySetup,validateBeautySetup} from '../src/lib/beauty/mixin.ts';
-import {initialInventory} from '../src/lib/sport/demo-inventory.ts';
-import {applyInventoryAction} from '../src/lib/sport/inventory-actions.ts';
+import {initialInventory} from '../src/lib/booking/demo-inventory.ts';
+import {applyInventoryAction} from '../src/lib/booking/inventory-actions.ts';
 import {createInventoryStore} from '../src/lib/server/inventory-store.ts';
-import {todayTehran,rollingCalendarDates} from '../src/lib/sport/club-calendar.ts';
+import {todayTehran,rollingCalendarDates} from '../src/lib/booking/calendar.ts';
 function fixture(){const dates=rollingCalendarDates(14,todayTehran());const staffId='staff-'+randomUUID();return {audience:'women',staff:[{id:staffId,name:'نگار احمدی',active:true}],serviceIds:['haircut','color'],disabledServiceIds:[],calendars:[{id:'calendar-'+randomUUID(),name:'برنامه هفتگی',staffIds:[staffId],serviceIds:['haircut'],from:dates[0],to:dates.at(-1),rows:[{start:'10:00',end:'10:45',days:[0,1,2],price:450000,dayPrices:{0:450000,1:500000,2:450000}}]}]};}
 test('calendar keeps its day prices and links a specialist with services',()=>{const setup=fixture();assert.deepEqual(validateBeautySetup(setup).calendars[0].rows,setup.calendars[0].rows);assert.deepEqual(beautySetup().staff,[]);});
 test('unknown specialists, unavailable service categories and overlapping weekly ranges are rejected',()=>{

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {createInventoryService} from '../src/lib/server/inventory-service.ts';
-import {initialInventory,scheduleKey} from '../src/lib/sport/demo-inventory.ts';
-import {shiftDate} from '../src/lib/sport/catalog.ts';
-import {todayTehran} from '../src/lib/sport/club-calendar.ts';
+import {initialInventory,scheduleKey} from '../src/lib/booking/demo-inventory.ts';
+import {shiftDate} from '../src/lib/booking/catalog.ts';
+import {todayTehran} from '../src/lib/booking/calendar.ts';
 import {serviceUrl} from '../src/lib/service-url.ts';
 const key='inventory-service-test-key-32-characters';
 test('service URL preserves a cloud function prefix and local server routes',()=>{
