@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { publicServicesFor } from "../../../lib/beauty/catalog";
+import type { mapLoooiPackage } from "../../../lib/beauty-crawler/tiktime";
 
 type Service = { name: string; durationMinutes?: number; duration?: number; price?: number | null; sourcePrice?: number };
 type Result = {
@@ -10,6 +12,8 @@ type Result = {
   availability?: "verified" | "unknown";
   coverage?: { dates: string[] };
   services?: Service[];
+  packageMappings?: ReturnType<typeof mapLoooiPackage>[];
+  sourceNailPrices?: { name: string; price: number }[];
   appointments?: { date: string; time: string; price: number | null }[];
   calendar?: {
     note: string;
@@ -26,13 +30,38 @@ function ServiceTable({ rows, raw = false }: { rows: Service[]; raw?: boolean })
   return <div className="crawler-table"><table>
     <thead><tr><th>خدمت</th><th>مدت (دقیقه)</th><th>{raw ? "مبلغ خام منبع" : "مبلغ (تومان)"}</th></tr></thead>
     <tbody>{rows.map((row, index) => <tr key={index}><td>{row.name}</td>
-      <td>{display(row.durationMinutes ?? row.duration)}</td><td>{display(raw ? row.sourcePrice : row.price)}</td></tr>)}</tbody>
+      <td>{display(row.durationMinutes ?? row.duration)}</td><td>{(raw ? row.sourcePrice : row.price) == null ? "قیمت در سایت سالن" : display(raw ? row.sourcePrice : row.price)}</td></tr>)}</tbody>
   </table></div>;
 }
 
-export default function CrawlerLab({ sources }: { sources: string[] }) {
-  const [url, setUrl] = useState("");
-  const [date, setDate] = useState("");
+const packageStatus = {
+  base: "قیمت و ساعت در ترب برای اصلاح مو",
+  bundle: "ترکیبی، قابل رزرو در سایت سالن",
+  vip: "تعرفهٔ جداگانه در سایت سالن",
+  unknown: "نیازمند بررسی",
+};
+
+function PackageTable({ rows }: { rows: NonNullable<Result["packageMappings"]> }) {
+  const labels = new Map([...publicServicesFor("men", "hair"), ...publicServicesFor("men", "skin")]
+    .map(service => [service.id, service.label]));
+  return <div className="crawler-table">
+    <h3>نگاشت پکیج‌های لویی</h3>
+    <table>
+      <thead><tr><th>پکیج و شرح منبع</th><th>خدمات مرتبط در ترب</th><th>قیمت پکیج (تومان)</th><th>نحوهٔ نمایش</th></tr></thead>
+      <tbody>{rows.map((row, index) => <tr key={index}>
+        <td><strong>{row.name}</strong>{row.description && <p>{row.description}</p>}</td>
+        <td>{row.serviceIds.map(id => labels.get(id)).filter(Boolean).join("، ") || "—"}</td>
+        <td>{display(row.price)}</td><td>{packageStatus[row.kind]}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
+export default function CrawlerLab({ sources, initialUrl = "", initialDate = "" }: {
+  sources: string[]; initialUrl?: string; initialDate?: string;
+}) {
+  const [url, setUrl] = useState(initialUrl);
+  const [date, setDate] = useState(initialDate);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const json = result ? JSON.stringify(result, null, 2) : "";
@@ -74,15 +103,25 @@ export default function CrawlerLab({ sources }: { sources: string[] }) {
       <h2>{result.name}</h2>
       <a href={result.source} target="_blank" rel="noreferrer">مشاهدهٔ منبع</a>
       {result.availability === "verified"
-        ? <p>{number.format(result.coverage?.dates.length ?? 0)} روز بررسی شد. ساعت‌های آزاد در جدول می‌آیند.</p>
+        ? <p>{number.format(result.coverage?.dates.length ?? new Set(result.appointments?.map(slot => slot.date)).size)} روز با دادهٔ نوبت. ساعت‌های آزاد در جدول می‌آیند.</p>
         : <p>نوبت آزاد از این صفحه قابل تأیید نبود.</p>}
-      {result.services?.length ? <ServiceTable rows={result.services} /> : null}
+      {result.packageMappings?.length ? <PackageTable rows={result.packageMappings} />
+        : result.services?.length ? <ServiceTable rows={result.services} /> : null}
+      {result.sourceNailPrices?.length ? <div className="crawler-table">
+        <h3>قیمت‌های جداگانهٔ ناخن در سایت سالن</h3>
+        <table>
+          <thead><tr><th>عنوان در سایت سالن</th><th>مبلغ (تومان)</th></tr></thead>
+          <tbody>{result.sourceNailPrices.map(row => <tr key={row.name}>
+            <td>{row.name}</td><td>{display(row.price)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div> : null}
       {result.appointments?.length ? <div className="crawler-table"><table>
         <thead><tr><th>تاریخ</th><th>ساعت</th><th>مبلغ (تومان)</th></tr></thead>
         <tbody>{result.appointments.map((slot, index) => <tr key={index}>
           <td dir="ltr">{slot.date}</td><td>{slot.time}</td><td>{display(slot.price)}</td>
         </tr>)}</tbody></table></div> : null}
-      {result.calendar && <><p>{result.calendar.note}</p>{result.calendar.staff.map((staff, index) => <section key={index}>
+      {result.calendar && <details><summary>جزئیات تقویم و دادهٔ منبع</summary><p>{result.calendar.note}</p>{result.calendar.staff.map((staff, index) => <section key={index}>
         <h3>{staff.name}</h3>
         <ServiceTable rows={staff.services} raw />
         <div className="crawler-table"><table><thead><tr><th>تاریخ</th><th>ساعت کاری</th><th>ساعت‌های رزروشده</th></tr></thead>
@@ -92,7 +131,7 @@ export default function CrawlerLab({ sources }: { sources: string[] }) {
             <td>{day.reserved.map(slot => slot.start.slice(0, 5)).join("، ") || "—"}</td>
           </tr>)}</tbody>
         </table></div>
-      </section>)}</>}
+      </section>)}</details>}
     </section>}
     {result && <details>
       <summary>خروجی JSON</summary>

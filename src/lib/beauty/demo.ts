@@ -11,11 +11,12 @@ import {
   type BeautyCategory,
   type BeautySelection,
 } from "./catalog.ts";
+export type ExternalAddon = { category: BeautyCategory; name: string; price: number | null };
 export type ExternalAppointment = { date: string; time: string; duration: number; price: number | null; serviceId: string };
 
 export type BeautyVenue = {
   live?:{inventory:DemoInventory;venue:Venue};
-  source?:{id:string;url:string;label:string;observedAt?:string;profileObservedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;appointments?:ExternalAppointment[];addons?:string[];coverage?:{serviceId:string;dates:string[]};services:(Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes"> & {priceObservedAt?:string})[];attribution?:string|null};
+  source?:{id:string;url:string;label:string;observedAt?:string;profileObservedAt?:string;phone:string|null;bookingUrl:string|null;priceUrl?:string;appointments?:ExternalAppointment[];addons?:string[];serviceAddons?:ExternalAddon[];coverage?:{serviceId:string;dates:string[]};services:(Pick<import("../beauty-crawler/model.ts").ObservedService,"serviceId"|"name"|"category"|"price"|"durationMinutes"> & {priceObservedAt?:string})[];attribution?:string|null};
   id: string;
   name: string;
   district: string;

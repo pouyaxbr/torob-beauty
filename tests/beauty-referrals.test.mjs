@@ -173,3 +173,58 @@ test("referral refresh isolates source failures and stores observed services wit
     assert.equal((await catalog.run()).status, "skipped");
   } finally { await db.close(); }
 });
+
+test("the public Elementor price list separates Nourzha services from nail add-ons", () => {
+  const section = (title, items) => `<section><div><h2>${title} (تومان)</h2></div>
+    <div class="elementor-widget-price-list">${items.map(([name, price]) => `<div class="elementor-price-list-item">
+    <span class="elementor-price-list-title">${name}</span><span class="elementor-price-list-price">${price}</span>
+    </div>`).join("")}</div></section>`;
+  const page = section("خدمات مو", [["کوتاهی", "۱/۵۰۰/۰۰۰"], ["رنگ مو", "از ۱/۰۰۰/۰۰۰"]]) +
+    section("خدمات ناخن", [["مانیکور خشک", "۳۵۰/۰۰۰"], ["فرنچ ساده", "۳۵۰/۰۰۰"], ["پدیکور و ژلیش پا", "۹۵۰/۰۰۰"]]);
+  const report = parseReferralPage("nourzha", page, "women");
+  assert.deepEqual(report.services.map(service => [service.serviceId, service.price]),
+    [["haircut", 1500000], ["color", 1000000], ["gel-manicure", null], ["gel-pedicure", 950000]]);
+  assert.deepEqual(report.sourceNailPrices, [{ name: "مانیکور خشک", price: 350000 }]);
+  assert.deepEqual(report.serviceAddons, [{ category: "nails", name: "فرنچ", price: 350000 }]);
+  assert.deepEqual(report.appointments, []);
+});
+
+test("Kati shows open radios for mapped services and treats zero price as unknown", () => {
+  const slot = (time, unavailable) => `<div class="wokrkings" data-id="2026-12-19">
+    <label><input name="turn_id" ${unavailable ? "disabled" : ""}><p><strong>${time}:00</strong>
+    تا <strong>${time}:30</strong>${unavailable ? "رزرو شده" : ""}</p></label></div>`;
+  const page = `<form>${slot("13", false)}${slot("14", true)}
+    <label><input name="services_id_field[]"><div class="service-info">
+    <p class="title">شینیون</p><p class="price">0 تومان</p></div></label></form>`;
+  const report = parseReferralPage("kati-jafari", page, "women");
+  assert.deepEqual(report.appointments, [{ date: "2026-12-19", time: "13:00",
+    duration: 30, serviceId: "updo", price: null }]);
+  const venue = applyReferralObservation(selectedReferral("kati-jafari"), "kati-jafari", report, "2026-12-19T07:00:00Z");
+  assert.equal(venue.source.observedAt, "2026-12-19T07:00:00Z");
+  assert.equal(venue.source.coverage, undefined);
+});
+
+test("Loooi uses the base haircut price and excludes windows overlapping reservations", async () => {
+  const { mapLoooiCalendar } = await import("../src/lib/beauty-crawler/referrals.ts");
+  const { mapLoooiPackage } = await import("../src/lib/beauty-crawler/tiktime.ts");
+  const sourceBundle = mapLoooiPackage({ name: "پکیج 3", description: "هیرکات تخصصی+استایل+فیشال+ویتامینه",
+    duration: 120, sourcePrice: 5000000 });
+  assert.equal(sourceBundle.kind, "bundle");
+  assert.deepEqual(sourceBundle.serviceIds, ["haircut", "hair-styling", "skin-care"]);
+  const vip = mapLoooiPackage({ name: "وی‌آی پی", description: "نرخ اصلاح بصورت وی آی پی",
+    duration: 60, sourcePrice: 4000000 });
+  assert.equal(vip.kind, "vip");
+  assert.deepEqual(vip.serviceIds, ["haircut"]);
+  const date = "2026-12-12";
+  const report = mapLoooiCalendar({ date, bookingUrl: "https://tiktime.me/loooi", staff: [{
+    name: "متخصص", services: [
+      { name: "پکیج 1", description: "هیرکات تخصصی + استایل", duration: 60, sourcePrice: 2000000 },
+      { name: "پکیج 2", description: "هیرکات تخصصی + استایل + فیشال سطحی", duration: 60, sourcePrice: 3000000 },
+    ],
+    calendar: [{ date, workingHours: [{ start: "11:00:00", end: "14:00:00" }],
+      reserved: [{ start: "11:30:00", duration: 60, end: "12:30:00" }] }],
+  }] }, "men");
+  assert.deepEqual(report.services.map(service => [service.serviceId, service.price]), [["haircut", 2000000]]);
+  assert.deepEqual(report.appointments.map(slot => [slot.time, slot.price]), [["13:00", 2000000]]);
+  assert.equal(report.coverage, undefined);
+});

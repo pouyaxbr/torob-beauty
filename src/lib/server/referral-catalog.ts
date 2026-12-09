@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { BeautyVenue } from "../beauty/demo.ts";
 import {
-  applyReferralObservation, fetchReferralObservation, hasReferralEvidence, referralIds, referralPages, selectedReferral,
+  applyReferralObservation, fetchReferralObservation, hasReferralEvidence, referralIds, referralObservedDays, referralPages, selectedReferral,
   type ReferralId,
 } from "../beauty-crawler/referrals.ts";
 import type { Database } from "./database.ts";
@@ -57,10 +57,10 @@ export async function createReferralCatalog(db: Database, fetchObservation = fet
       const useful = hasReferralEvidence(observation);
       if (useful) venue = applyReferralObservation(selected, id, observation, observedAt);
       report = {
-        status: "ok", attemptedAt, observedAt, days: observation.coverage?.dates.length ?? 0,
+        status: "ok", attemptedAt, observedAt, days: referralObservedDays(observation),
         appointments: observation.appointments.length, services: observation.services.length,
         pricedServices: observation.services.filter(service => service.price !== null).length,
-        availability: observation.coverage?.dates.length ? "verified" : "unknown",
+        availability: referralObservedDays(observation) ? "verified" : "unknown",
         pages: observation.pages ?? [referralPages[id]],
         ...(!useful ? { reason: "no_mapped_public_data" } : {}),
       };

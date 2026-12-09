@@ -1,9 +1,10 @@
-import { fetchReferralObservation, referralPages, selectedReferral, type ReferralId } from "../../../lib/beauty-crawler/referrals";
-import { inspectLoooiCalendar } from "../../../lib/beauty-crawler/tiktime";
+import { fetchReferralObservation, mapLoooiCalendar, referralPages, selectedReferral, type ReferralId } from "../../../lib/beauty-crawler/referrals";
+import { inspectLoooiCalendar, mapLoooiPackage } from "../../../lib/beauty-crawler/tiktime";
 import { validDate, todayTehran } from "../../../lib/booking/calendar";
 import { json } from "../../../lib/integration";
 
 export const runtime = "nodejs";
+export const maxDuration = 45;
 let lastRequest = 0;
 
 export async function POST(request: Request) {
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   };
   const id = (Object.keys(referralPages) as ReferralId[]).find(key => {
     const venue = selectedReferral(key);
-    return [referralPages[key], venue?.source?.bookingUrl, ...(key === "loooi" ? ["https://tiktime.me/loooi"] : [])]
+    return [referralPages[key], venue?.source?.bookingUrl, ...(key === "loooi" ? ["https://tiktime.me/loooi"] : []), ...(key === "nourzha" ? ["https://nourzha.com/"] : [])]
       .some(link => link && canonical(link) === canonical(url.href));
   });
   const selected = id && selectedReferral(id);
@@ -36,9 +37,11 @@ export async function POST(request: Request) {
   lastRequest = Date.now();
   try {
     const calendar = id === "loooi" ? await inspectLoooiCalendar(date) : undefined;
-    const observation = id === "loooi" ? null : await fetchReferralObservation(id, selected.audiences[0]);
-    return json({ availability: observation?.coverage?.dates.length ? "verified" : "unknown", name: selected.name, input: url.href, source: calendar?.bookingUrl || referralPages[id],
-      saved: false, ...(observation ?? { services: [], appointments: [] }), calendar });
+    const observation = calendar ? mapLoooiCalendar(calendar, selected.audiences[0])
+      : await fetchReferralObservation(id, selected.audiences[0]);
+    const packageMappings = calendar?.staff.flatMap(staff => staff.services.map(mapLoooiPackage));
+    return json({ availability: observation.coverage?.dates.length || observation.appointments.length ? "verified" : "unknown", name: selected.name, input: url.href, source: calendar?.bookingUrl || referralPages[id],
+      saved: false, ...observation, packageMappings, calendar });
   } catch {
     return json({ error: "خواندن منبع در این تلاش موفق نبود. کمی بعد دوباره امتحان کنید." }, 502);
   }

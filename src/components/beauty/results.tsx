@@ -308,10 +308,10 @@ export default function BeautyResults({
   const listedServices = detail && detail.connection !== "mixin"
     ? venueServices(detail, selection)
     : [];
-  const listedAddons = detail?.connection === "external" &&
-    listedServices.some(service => service.id === detail.source?.coverage?.serviceId)
-    ? detail.source?.addons ?? []
-    : [];
+  const listedAddons = detail?.connection === "external" ? [...new Set([
+    ...(listedServices.some(service => service.id === detail.source?.coverage?.serviceId) ? detail.source?.addons ?? [] : []),
+    ...(detail.source?.serviceAddons ?? []).filter(addon => addon.category === selection.category).map(addon => addon.name),
+  ])] : [];
   const detailSpec = detail
     ? venueServices(detail, detailSelection).find((s) => s.id === detailService)
     : null;

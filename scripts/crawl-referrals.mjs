@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import {
   applyReferralObservation, enrichReferralAddress, fetchReferralObservation, hasReferralEvidence, inspectReferralPage,
-  parseReferralPage, referralIds, referralPages, selectedReferral,
+  parseReferralPage, referralIds, referralObservedDays, referralPages, selectedReferral,
 } from "../src/lib/beauty-crawler/referrals.ts";
 
 const args = process.argv.slice(2);
@@ -31,8 +31,8 @@ if (args.includes("--url") || args.includes("--file")) {
       if (useful) venue = applyReferralObservation(venue, id, observation, observedAt);
       if (args.includes("--geocode")) venue = await enrichReferralAddress(venue, process.env.GEOCODER_BASE_URL || "https://photon.komoot.io");
       return { id, status: useful ? "ok" : "no_public_data", source, attemptedAt, observedAt, pages: observation.pages,
-        availability: observation.coverage?.dates.length ? "verified" : "unknown",
-        days: observation.coverage?.dates.length ?? 0, services: observation.services.length,
+        availability: referralObservedDays(observation) ? "verified" : "unknown",
+        days: referralObservedDays(observation), services: observation.services.length,
         pricedServices: observation.services.filter(service => service.price !== null).length,
         appointments: observation.appointments.length, amenities: observation.amenities.length, venue };
     } catch (error) {
