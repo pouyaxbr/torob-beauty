@@ -12,7 +12,7 @@ export function useResponsiveRibbon(
     const ribbon = header?.querySelector<HTMLElement>(".header-discovery");
     const crumb = ribbon?.querySelector<HTMLElement>(".summary-choices");
     const inner = header?.querySelector<HTMLElement>(".header-inner");
-    const brand = header?.querySelector<HTMLElement>(".sport-brand");
+    const brand = header?.querySelector<HTMLElement>(".discovery-brand");
     const actions = header?.querySelector<HTMLElement>(".header-actions");
     const nav = ribbon?.querySelector<HTMLElement>(".booking-date-nav");
     if (
